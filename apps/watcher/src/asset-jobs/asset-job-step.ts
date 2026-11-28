@@ -17,16 +17,14 @@ import {
 import { type ClaimedAssetJob } from './claimed-asset-job';
 import { AssetPurposeHandler } from './asset-purpose.handler';
 import { ReferenceAnalysisHandler } from './reference-analysis.handler';
-import { TemplatePreviewHandler } from './template-preview.handler';
 import { VoiceSampleHandler } from './voice-sample.handler';
 
 /**
  * The watcher's asset-job step (docs/specs/2026-11-23-guided-creation-design.md section 1), shaped
  * like the curation step. The daemon loop calls `claimNext` only when no run is startable, after
  * the curation step, and awaits it to the job's final write, so a run, a curation and a job never
- * overlap and one job runs at a time across both kinds. The queue is the `requested` jobs of both
- * kinds, oldest request first; the api bounds it at 10 per kind. Template previews (2026-11-25)
- * join the same queue.
+ * overlap and one job runs at a time across both kinds. The queue is the `requested` jobs of every
+ * kind, oldest request first; the api bounds it at 10 per kind.
  *
  * - Sweep: before this process claims anything, and again on every scan, a `running` job whose
  *   claimant is gone ends `failed` / `claimant-gone`; it is never resumed. Gone means no claim, a
@@ -61,7 +59,6 @@ export class AssetJobStep {
     @Inject(AssetJobScanner) private readonly scanner: AssetJobScanner,
     @Inject(VoiceSampleHandler) private readonly voiceSamples: VoiceSampleHandler,
     @Inject(ReferenceAnalysisHandler) private readonly referenceAnalyses: ReferenceAnalysisHandler,
-    @Inject(TemplatePreviewHandler) private readonly templatePreviews: TemplatePreviewHandler,
     @Inject(AssetPurposeHandler) private readonly assetPurposes: AssetPurposeHandler,
     @Inject(ASSET_JOBS_CLOCK) private readonly clock: Clock,
     @Inject(ASSET_JOBS_PROCESS) private readonly daemonProcess: AssetJobProcess,
@@ -183,8 +180,6 @@ export class AssetJobStep {
         return this.voiceSamples.handle({ location, file }, signals);
       case 'reference-analysis':
         return this.referenceAnalyses.handle({ location, file }, signals);
-      case 'template-preview':
-        return this.templatePreviews.handle({ location, file }, signals);
       case 'asset-purpose':
         return this.assetPurposes.handle({ location, file }, signals);
     }

@@ -63,7 +63,7 @@ function recipe(limits: Recipe['limits'] = {}): Recipe {
     limits,
     rubric: [],
     checklist: [],
-    allowedKinds: ['template'],
+    allowedKinds: ['music'],
   };
 }
 

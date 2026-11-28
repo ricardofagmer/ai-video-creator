@@ -8,8 +8,6 @@ import { ScheduleRunsReader } from './schedule-runs.reader';
 import { ScheduleStore } from './schedule-store';
 import { selectBrief, type SlotGuardFacts, type SlotRecipeState } from './slot-decision';
 
-type SelectedBrief = ReturnType<typeof selectBrief>;
-
 export interface SlotFactsRequest {
   schedule: ScheduleFile;
   /** The evaluation instant; the month figure is read for this instant's local month (L9). */
@@ -18,8 +16,8 @@ export interface SlotFactsRequest {
 
 /**
  * Gathers the facts `decideSlot` needs for one schedule (SPEC 0006 section 5.6), reading only: the
- * slot log, the fired runs' `run.json`, the pinned recipe, its refs and its template's details
- * (Prisma reads, for the composition rules of the selected brief), and the
+ * slot log, the fired runs' `run.json`, the pinned recipe and its refs (Prisma reads), the
+ * composition rules of that recipe, and the
  * month-to-date figure from `CostLedgerService.monthToDateUsd`, the read the run preflight and the
  * curation spend gate use. Nothing here writes a file or SQLite.
  */
@@ -47,17 +45,15 @@ export class SlotFactsCollector {
         state: 'found',
         version,
         refsResolvable: unresolved.bindings.length === 0 && unresolved.references.length === 0,
-        compositionAllowed: await this.compositionAllowed(schedule, version, brief),
+        compositionAllowed: this.compositionAllowed(schedule, version),
       };
     }
     return { lastFiredRun, runsAtReview, brief, monthToDateUsd: await this.monthToDateOrNull(schedule, now), recipe };
   }
 
-  /** The composition rules for the brief this slot would fire; a conflict is logged by rule id only. */
-  private async compositionAllowed(schedule: ScheduleFile, version: RecipeVersionView, brief: SelectedBrief): Promise<boolean> {
-    const { recipe } = version;
-    const targets = brief === null ? [] : [brief.brief.targetDurationSec];
-    const conflicts = scheduleCompositionConflicts(recipe, await this.recipes.templateDetails(recipe), targets);
+  /** The composition rules of the recipe this slot would fire; a conflict is logged by rule id only. */
+  private compositionAllowed(schedule: ScheduleFile, version: RecipeVersionView): boolean {
+    const conflicts = scheduleCompositionConflicts(version.recipe);
     if (conflicts.length === 0) return true;
     this.logger.warn({
       event: 'schedule.composition-conflict',

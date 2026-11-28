@@ -183,7 +183,6 @@ export const commonEs: Messages<typeof commonPtBR> = {
     blockedHint: 'Mientras la lista tenga un elemento, el botón queda desactivado.',
     duplicateKind: {
       'ai-model': (count) => `Hay ${count} voces en el carrito, pero el preset usa solo una. Deja una.`,
-      template: (count) => `Hay ${count} plantillas en el carrito. Elige una.`,
       'brand-kit': (count) => `Hay ${count} kits de marca en el carrito. Elige uno.`,
       music: (count) => `Hay ${count} músicas en el carrito. Elige una.`,
     },
@@ -192,17 +191,9 @@ export const commonEs: Messages<typeof commonPtBR> = {
       scenes: 'Las escenas están activadas, pero el preset no tiene kit de marca.',
       narration: 'La narración está activada, pero el preset no tiene voz.',
       music: 'La música está activada, pero el preset no tiene pista.',
-      composition: 'La composición está activada, pero el preset no tiene plantilla.',
+      composition: 'La composición está activada, pero el preset no tiene kit de marca.',
     },
     musicModeConflict: 'La música está en "La IA decide", pero el preset todavía tiene una pista elegida. Elige la canción o deja que la IA decida.',
-    formatMismatch: {
-      aspect: (recipe, template) => `El preset es ${recipe} y la plantilla es ${template}.`,
-      canvas: (recipe, template) => `El preset tiene ${recipe} píxeles y la plantilla tiene ${template}.`,
-      fps: (recipe, template) => `El preset usa ${recipe} fps y la plantilla usa ${template} fps.`,
-    },
-    recipeRange: (range) =>
-      `La plantilla acepta de ${range.templateMin} a ${range.templateMax} s; el preset pide de ${range.requestedMin} a ${range.requestedMax} s.`,
-    runTarget: (range) => `La plantilla acepta de ${range.templateMin} a ${range.templateMax} s; el video pide ${range.requestedMax} s.`,
   },
   retry: 'Intentar de nuevo',
   cancel: 'Cancelar',

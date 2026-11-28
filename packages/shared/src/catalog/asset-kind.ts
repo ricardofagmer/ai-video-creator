@@ -3,7 +3,6 @@ import { KebabIdSchema } from '../common/ids';
 
 /** PRD 5.1. The tag vocabulary and this enum are the semantic layer of CatalogSearchTool (topology 3.3). */
 export const AssetKindSchema = z.enum([
-  'template',
   'ai-model',
   'reference',
   'prompt',

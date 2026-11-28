@@ -8,6 +8,7 @@ import { withScratchDir } from '../shared/scratch-dir';
 import { MusicPickRecordSchema, NarrationIndexSchema, type MusicPickRecord } from '../shared/stage-artifacts';
 import { type StageDependencies } from '../shared/stage-dependencies';
 import { readOptionalStageInput, readOwnOutput, sha256OfFile, stageOutput, type StageOutputSink } from '../shared/stage-io';
+import { needsPerson } from '../shared/stage-results';
 import { stageTexts } from '../shared/stage-texts';
 import { listMusicOptions } from './music-candidates';
 import { generateMusicTrack, generationLengthMs, musicGenerator } from './music-generation';
@@ -52,12 +53,34 @@ export async function autoMusicTrack(request: AutoRequest): Promise<AutoTrack> {
   return track;
 }
 
+/**
+ * A catalog track for the asked categories, else a generated one. When ElevenLabs refuses the
+ * generation, any catalog track is used so the run still finishes; the status code is logged.
+ */
 async function freshTrack(request: AutoRequest): Promise<AutoTrack> {
+  const { context } = request;
+  const matching = await catalogTrack(request, request.categories, null);
+  if (matching !== null) return matching;
+  const generated = await generatedTrack(request);
+  if (generated.status !== 'rejected') return generated;
+  context.report({ kind: 'tool', text: stageTexts.musicGenerationRejected(generated.httpStatus) });
+  const fallback = await catalogTrack(request, [], stageTexts.musicReasonGenerationRejected(generated.httpStatus));
+  if (fallback !== null) return fallback;
+  return {
+    status: 'refused',
+    failure: needsPerson({ kind: 'needs-person', stepKey: context.stepKey }, stageTexts.musicGenerationRefused(generated.httpStatus), stageTexts.musicAutoNoMatchWhatToDo),
+  };
+}
+
+/** null when no catalog track carries the categories (an empty list means every track). */
+async function catalogTrack(request: AutoRequest, categories: readonly MusicCategory[], fallbackReason: string | null): Promise<AutoTrack | null> {
   const { context, dependencies } = request;
-  const [first, ...rest] = await listMusicOptions(context, dependencies.catalog, request.categories);
-  if (first === undefined) return generatedTrack(request);
+  const [first, ...rest] = await listMusicOptions(context, dependencies.catalog, categories);
+  if (first === undefined) return null;
   const scenes = await readOptionalStageInput(context, 'scenes', ScenesOutputSchema);
-  const { option, reason } = chooseOption([first, ...rest], scenes?.musicPick);
+  const chosen = chooseOption([first, ...rest], scenes?.musicPick);
+  const { option } = chosen;
+  const reason = fallbackReason ?? chosen.reason;
   const { ref } = option.candidate;
   const resolved = await resolveCatalogTrack(context, dependencies.assetResolver, { ref, contentHash: option.contentHash });
   if (resolved.status === 'refused') return resolved;
@@ -65,7 +88,7 @@ async function freshTrack(request: AutoRequest): Promise<AutoTrack> {
   return { status: 'ready', absolutePath: resolved.absolutePath, record, summary: stageTexts.musicPickedFromCatalog(ref, reason) };
 }
 
-async function generatedTrack(request: AutoRequest): Promise<AutoTrack> {
+async function generatedTrack(request: AutoRequest): Promise<AutoTrack | { status: 'rejected'; httpStatus: number | null }> {
   const { context, dependencies, outputs } = request;
   const script = await readOptionalStageInput(context, 'script', ScriptOutputSchema);
   const lengthMs = generationLengthMs(await videoLengthMs(context));
@@ -73,12 +96,12 @@ async function generatedTrack(request: AutoRequest): Promise<AutoTrack> {
   const outcome = await withScratchDir(dependencies.settings, async (directory) => {
     const scratch = join(directory, 'music-track');
     const generated = await generateMusicTrack({ context, dependencies, categories: request.categories, script, lengthMs }, scratch);
-    if (generated.status === 'refused') return generated;
+    if (generated.status !== 'ok') return generated;
     const contentHash = await sha256OfFile(scratch);
     await outputs.adoptFile(MUSIC_TRACK_OUTPUT, scratch);
     return { ...generated, contentHash };
   });
-  if (outcome.status === 'refused') return outcome;
+  if (outcome.status !== 'ok') return outcome;
   const record: MusicPickRecord = {
     format: 1,
     source: 'generated',

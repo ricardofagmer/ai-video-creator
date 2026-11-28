@@ -5,7 +5,7 @@ import { type ModelUse, type QaMetrics, type ReviewSubject } from '@studio/share
 import { type StageDependencies } from '../shared/stage-dependencies';
 import { callAgent } from './agent-call';
 import { type ReviewAttempt } from './evaluator-loop';
-import { boundSkillTexts, buildPacket, coordinatesOf, reviewArtifacts } from './packet-sources';
+import { boundPromptTexts, boundSkillTexts, promptsField, buildPacket, coordinatesOf, reviewArtifacts } from './packet-sources';
 
 const EVALUATOR_SKILL_SLOT = 'skill:evaluator';
 
@@ -22,6 +22,7 @@ export async function reviewSubject(
   const { context, subject, models, qaMetrics, draft } = request;
   const skills = await boundSkillTexts(context, dependencies.catalog, EVALUATOR_SKILL_SLOT);
   if (skills.status === 'unreadable') return { status: 'unavailable' };
+  const prompts = promptsField(await boundPromptTexts(context));
   const built = buildPacket(context, EVALUATOR_ROLE, () =>
     buildReviewPacket({
       coordinates: coordinatesOf(context),
@@ -31,6 +32,7 @@ export async function reviewSubject(
       artifactIds: reviewArtifacts[subject],
       ...(qaMetrics === undefined ? {} : { qaMetrics }),
       ...(draft === undefined ? {} : { draft }),
+      ...prompts,
       ...(skills.skills.length === 0 ? {} : { skills: skills.skills }),
     }),
   );

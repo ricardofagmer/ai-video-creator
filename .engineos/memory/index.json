@@ -1,43 +1,43 @@
 {
-  "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+  "commit": "851d2578e1d353011c02edc03d28b48693405b27",
   "conventions": [
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "851d2578e1d353011c02edc03d28b48693405b27",
       "id": "colocated-tests",
       "source": "apps/api/src/__tests__/authorization.test.ts"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "851d2578e1d353011c02edc03d28b48693405b27",
       "id": "eslint",
       "source": "apps/api/eslint.config.mjs"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "851d2578e1d353011c02edc03d28b48693405b27",
       "id": "github-actions",
       "source": ".github/workflows/ci.yml"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "851d2578e1d353011c02edc03d28b48693405b27",
       "id": "nestjs-modules",
       "source": "apps/api/src/app.module.ts"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "851d2578e1d353011c02edc03d28b48693405b27",
       "id": "pnpm-workspace",
       "source": "pnpm-workspace.yaml"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "851d2578e1d353011c02edc03d28b48693405b27",
       "id": "prisma",
       "source": "packages/core/prisma/schema.prisma"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "851d2578e1d353011c02edc03d28b48693405b27",
       "id": "turborepo",
       "source": "turbo.json"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "851d2578e1d353011c02edc03d28b48693405b27",
       "id": "typescript",
       "source": "apps/api/tsconfig.build.json"
     }
@@ -93,7 +93,7 @@
       "source": "apps/portal/.env.example"
     }
   ],
-  "generatedAt": "2026-11-25T20:05:04.511Z",
+  "generatedAt": "2026-11-27T22:45:20.390Z",
   "models": [
     {
       "commit": "ecbdc4c2d628e3e00516ffc0ce31af7feb20ffeb",
@@ -296,7 +296,7 @@
       "source": "apps/api/src/auth"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "path": "apps/api/src/catalog",
       "purpose": "",
       "source": "apps/api/src/catalog"
@@ -344,7 +344,7 @@
       "source": "apps/api/src/logging"
     },
     {
-      "commit": "a1ab5b53a5d1f89fe271722e373ec58516255f82",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "path": "apps/api/src/metrics",
       "purpose": "",
       "source": "apps/api/src/metrics"
@@ -362,13 +362,13 @@
       "source": "apps/api/src/publishing"
     },
     {
-      "commit": "ecbdc4c2d628e3e00516ffc0ce31af7feb20ffeb",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "path": "apps/api/src/recipes",
       "purpose": "",
       "source": "apps/api/src/recipes"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "path": "apps/api/src/runs",
       "purpose": "",
       "source": "apps/api/src/runs"
@@ -548,16 +548,10 @@
       "source": "apps/watcher/src/dev"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "path": "apps/watcher/src/engine",
       "purpose": "Injected time source (rules/architecture.md: inject the clock), so tests can fix instants.",
       "source": "apps/watcher/src/engine/clock.ts"
-    },
-    {
-      "commit": "1fbf66360b4616d13c535b42f3e26fa2babca02c",
-      "path": "apps/watcher/src/hyperframes-runtime",
-      "purpose": "",
-      "source": "apps/watcher/src/hyperframes-runtime"
     },
     {
       "commit": "66c663bd3ede48b778b24eac0a7c747b74eed13a",
@@ -590,7 +584,7 @@
       "source": "apps/watcher/src/stages"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "path": "apps/watcher/src/test-support",
       "purpose": "Process identity stub of SPEC 2026-11-21-r1-r2-curator-coverage section 8.2 (rev 1).",
       "source": "apps/watcher/src/test-support/process-identity.ts"
@@ -620,7 +614,7 @@
       "source": "apps/web/src/messages"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "path": "design",
       "purpose": "Referência de design do EngineOS Video Creator",
       "source": "design/README.md"
@@ -644,7 +638,7 @@
       "source": "packages/core/src/agents"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "path": "packages/core/src/asset-jobs",
       "purpose": "",
       "source": "packages/core/src/asset-jobs"
@@ -656,19 +650,19 @@
       "source": "packages/core/src/asset-store/asset-store.errors.ts"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "path": "packages/core/src/catalog",
       "purpose": "",
       "source": "packages/core/src/catalog"
     },
     {
-      "commit": "6f286b0e80d65ec6c6c202d1830c889d7d8e0a3c",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "path": "packages/core/src/comparisons",
       "purpose": "",
       "source": "packages/core/src/comparisons"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "path": "packages/core/src/costs",
       "purpose": "",
       "source": "packages/core/src/costs"
@@ -680,7 +674,7 @@
       "source": "packages/core/src/curation"
     },
     {
-      "commit": "66c663bd3ede48b778b24eac0a7c747b74eed13a",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "path": "packages/core/src/embeddings",
       "purpose": "",
       "source": "packages/core/src/embeddings"
@@ -704,7 +698,7 @@
       "source": "packages/core/src/learnings"
     },
     {
-      "commit": "a1ab5b53a5d1f89fe271722e373ec58516255f82",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "path": "packages/core/src/metrics",
       "purpose": "",
       "source": "packages/core/src/metrics"
@@ -722,7 +716,7 @@
       "source": "packages/core/src/paths"
     },
     {
-      "commit": "1fbf66360b4616d13c535b42f3e26fa2babca02c",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "path": "packages/core/src/platforms",
       "purpose": "Connected platforms (SPEC 0007, `@studio/core/platforms`).",
       "source": "packages/core/src/platforms/index.ts"
@@ -740,13 +734,13 @@
       "source": "packages/core/src/promotion"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "path": "packages/core/src/providers",
       "purpose": "",
       "source": "packages/core/src/providers"
     },
     {
-      "commit": "a1ab5b53a5d1f89fe271722e373ec58516255f82",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "path": "packages/core/src/quality",
       "purpose": "",
       "source": "packages/core/src/quality"
@@ -764,7 +758,7 @@
       "source": "packages/core/src/redaction"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "path": "packages/core/src/review",
       "purpose": "",
       "source": "packages/core/src/review"
@@ -776,19 +770,19 @@
       "source": "packages/core/src/runs"
     },
     {
-      "commit": "66c663bd3ede48b778b24eac0a7c747b74eed13a",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "path": "packages/core/src/runtime",
-      "purpose": "",
-      "source": "packages/core/src/runtime"
+      "purpose": "Runs work for one key one call after another inside this process; work for different keys runs concurrently.",
+      "source": "packages/core/src/runtime/keyed-mutex.ts"
     },
     {
-      "commit": "66c663bd3ede48b778b24eac0a7c747b74eed13a",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "path": "packages/core/src/schedules",
       "purpose": "",
       "source": "packages/core/src/schedules"
     },
     {
-      "commit": "1fbf66360b4616d13c535b42f3e26fa2babca02c",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "path": "packages/core/src/secrets",
       "purpose": "",
       "source": "packages/core/src/secrets"
@@ -812,25 +806,25 @@
       "source": "packages/shared/src/ace"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "path": "packages/shared/src/agents",
       "purpose": "",
       "source": "packages/shared/src/agents"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "path": "packages/shared/src/api",
       "purpose": "",
       "source": "packages/shared/src/api"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "path": "packages/shared/src/asset-jobs",
       "purpose": "Browser-safe asset job contracts; the node-only file helpers are `@studio/shared/asset-jobs/files`.",
       "source": "packages/shared/src/asset-jobs/index.ts"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "path": "packages/shared/src/catalog",
       "purpose": "",
       "source": "packages/shared/src/catalog"
@@ -848,7 +842,7 @@
       "source": "packages/shared/src/curation/index.ts"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "path": "packages/shared/src/hyperframes",
       "purpose": "HyperFrames protocol (SPEC 0008 sections 4.2 to 4.5 and 5.3, `@studio/shared/hyperframes`): constants, the three file schemas of `<data home>/hyperframes/`,...",
       "source": "packages/shared/src/hyperframes/index.ts"
@@ -866,7 +860,7 @@
       "source": "packages/shared/src/platforms/index.ts"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "path": "packages/shared/src/ports",
       "purpose": "",
       "source": "packages/shared/src/ports"
@@ -902,19 +896,13 @@
       "source": "packages/shared/src/telemetry/index.ts"
     },
     {
-      "commit": "66c663bd3ede48b778b24eac0a7c747b74eed13a",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "path": "packages/toolbox/src/__tests__",
       "purpose": "",
       "source": "packages/toolbox/src/__tests__"
     },
     {
-      "commit": "ecbdc4c2d628e3e00516ffc0ce31af7feb20ffeb",
-      "path": "packages/toolbox/src/cli",
-      "purpose": "",
-      "source": "packages/toolbox/src/cli"
-    },
-    {
-      "commit": "ecbdc4c2d628e3e00516ffc0ce31af7feb20ffeb",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "path": "packages/toolbox/src/commands",
       "purpose": "",
       "source": "packages/toolbox/src/commands"
@@ -926,16 +914,10 @@
       "source": "packages/toolbox/src/config"
     },
     {
-      "commit": "ecbdc4c2d628e3e00516ffc0ce31af7feb20ffeb",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "path": "packages/toolbox/src/encoding",
       "purpose": "",
       "source": "packages/toolbox/src/encoding"
-    },
-    {
-      "commit": "bffdab4ad0d42c10e431b03d578924613765b77c",
-      "path": "packages/toolbox/src/hooks",
-      "purpose": "",
-      "source": "packages/toolbox/src/hooks"
     },
     {
       "commit": "bffdab4ad0d42c10e431b03d578924613765b77c",
@@ -944,7 +926,7 @@
       "source": "packages/toolbox/src/media"
     },
     {
-      "commit": "ecbdc4c2d628e3e00516ffc0ce31af7feb20ffeb",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "path": "packages/toolbox/src/narration",
       "purpose": "",
       "source": "packages/toolbox/src/narration"
@@ -956,22 +938,10 @@
       "source": "packages/toolbox/src/providers"
     },
     {
-      "commit": "ecbdc4c2d628e3e00516ffc0ce31af7feb20ffeb",
-      "path": "packages/toolbox/src/qa",
-      "purpose": "",
-      "source": "packages/toolbox/src/qa"
-    },
-    {
-      "commit": "bffdab4ad0d42c10e431b03d578924613765b77c",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "path": "packages/toolbox/src/render",
       "purpose": "",
       "source": "packages/toolbox/src/render"
-    },
-    {
-      "commit": "ecbdc4c2d628e3e00516ffc0ce31af7feb20ffeb",
-      "path": "packages/toolbox/src/run",
-      "purpose": "",
-      "source": "packages/toolbox/src/run"
     },
     {
       "commit": "ecbdc4c2d628e3e00516ffc0ce31af7feb20ffeb",
@@ -992,7 +962,7 @@
       "source": "packages/ui/src/i18n/locale.ts"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "path": "packages/ui/src/styles",
       "purpose": "",
       "source": "packages/ui/src/styles"
@@ -1046,7 +1016,7 @@
       "source": "scripts"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "path": "seeds",
       "purpose": "Seed input",
       "source": "seeds/README.md"
@@ -1070,7 +1040,7 @@
       "source": "tools/cli/src/catalog"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "path": "tools/cli/src/commands",
       "purpose": "",
       "source": "tools/cli/src/commands"
@@ -1205,14 +1175,13 @@
   "packages": [
     {
       "commands": {
-        "ace": "pnpm --filter @ace/toolbox exec tsx src/cli.ts",
         "build": "turbo run build",
         "dev": "turbo run dev",
         "lint": "turbo run lint",
         "test": "turbo run test",
         "typecheck": "turbo run typecheck"
       },
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "851d2578e1d353011c02edc03d28b48693405b27",
       "dir": ".",
       "entryPoints": [],
       "framework": null,
@@ -1231,7 +1200,7 @@
         "test": "node --import tsx --test \"src/**/*.test.ts\"",
         "typecheck": "tsc -p tsconfig.json --noEmit"
       },
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "851d2578e1d353011c02edc03d28b48693405b27",
       "dir": "apps/api",
       "entryPoints": [
         "apps/api/src/main.ts"
@@ -1258,7 +1227,7 @@
         "lint": "eslint .",
         "typecheck": "tsc --noEmit"
       },
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "851d2578e1d353011c02edc03d28b48693405b27",
       "dir": "apps/portal",
       "entryPoints": [
         "apps/portal/src/app/layout.tsx",
@@ -1278,7 +1247,7 @@
         "test": "node --import tsx --test \"src/**/*.test.ts\"",
         "typecheck": "tsc -p tsconfig.json --noEmit"
       },
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "851d2578e1d353011c02edc03d28b48693405b27",
       "dir": "apps/shell",
       "entryPoints": [
         "apps/shell/dist/main.js",
@@ -1307,7 +1276,7 @@
         "test": "node --import tsx --test \"src/**/*.test.ts\"",
         "typecheck": "tsc -p tsconfig.json --noEmit"
       },
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "851d2578e1d353011c02edc03d28b48693405b27",
       "dir": "apps/watcher",
       "entryPoints": [
         "apps/watcher/src/main.ts"
@@ -1323,7 +1292,6 @@
         "apps/watcher/src/engine/__tests__",
         "apps/watcher/src/engine/cost",
         "apps/watcher/src/engine/failure",
-        "apps/watcher/src/hyperframes-runtime",
         "apps/watcher/src/platforms",
         "apps/watcher/src/schedules",
         "apps/watcher/src/stages/__tests__",
@@ -1343,7 +1311,7 @@
         "start": "next start -H 127.0.0.1 -p ${ENGINEOS_VIDEO_CREATOR_WEB_PORT:-4310}",
         "typecheck": "tsc --noEmit"
       },
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "851d2578e1d353011c02edc03d28b48693405b27",
       "dir": "apps/web",
       "entryPoints": [
         "apps/web/src/app/layout.tsx",
@@ -1366,7 +1334,7 @@
         "test": "node --import tsx --test \"src/**/*.test.ts\"",
         "typecheck": "prisma generate && tsc -p tsconfig.json --noEmit"
       },
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "851d2578e1d353011c02edc03d28b48693405b27",
       "dir": "packages/core",
       "entryPoints": [],
       "framework": "nestjs",
@@ -1412,7 +1380,7 @@
     },
     {
       "commands": {},
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "851d2578e1d353011c02edc03d28b48693405b27",
       "dir": "packages/eslint-config",
       "entryPoints": [],
       "framework": null,
@@ -1423,9 +1391,10 @@
     {
       "commands": {
         "build": "tsc -p tsconfig.build.json",
+        "test": "node --import tsx --test \"src/**/*.test.ts\"",
         "typecheck": "tsc -p tsconfig.json --noEmit"
       },
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "851d2578e1d353011c02edc03d28b48693405b27",
       "dir": "packages/hyperframes",
       "entryPoints": [
         "packages/hyperframes/dist/index.js",
@@ -1434,7 +1403,9 @@
       "framework": null,
       "language": "node",
       "source": "packages/hyperframes/package.json",
-      "tests": []
+      "tests": [
+        "packages/hyperframes/src"
+      ]
     },
     {
       "commands": {
@@ -1443,7 +1414,7 @@
         "test": "node --import tsx --test \"src/**/*.test.ts\"",
         "typecheck": "tsc -p tsconfig.json --noEmit"
       },
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "851d2578e1d353011c02edc03d28b48693405b27",
       "dir": "packages/shared",
       "entryPoints": [],
       "framework": null,
@@ -1467,17 +1438,13 @@
     },
     {
       "commands": {
-        "ace": "tsx src/cli.ts",
         "build": "tsc -p tsconfig.json",
         "test": "node --import tsx --test \"src/**/*.test.ts\"",
         "typecheck": "tsc --noEmit"
       },
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "851d2578e1d353011c02edc03d28b48693405b27",
       "dir": "packages/toolbox",
-      "entryPoints": [
-        "packages/toolbox/dist/cli.js",
-        "packages/toolbox/src/cli.ts"
-      ],
+      "entryPoints": [],
       "framework": null,
       "language": "node",
       "source": "packages/toolbox/package.json",
@@ -1487,7 +1454,7 @@
     },
     {
       "commands": {},
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "851d2578e1d353011c02edc03d28b48693405b27",
       "dir": "packages/tsconfig",
       "entryPoints": [],
       "framework": null,
@@ -1501,7 +1468,7 @@
         "lint": "eslint .",
         "typecheck": "tsc --noEmit"
       },
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "851d2578e1d353011c02edc03d28b48693405b27",
       "dir": "packages/ui",
       "entryPoints": [
         "packages/ui/src/index.ts"
@@ -1517,7 +1484,7 @@
         "studio": "remotion studio src/index.ts",
         "typecheck": "tsc -p tsconfig.json --noEmit"
       },
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "851d2578e1d353011c02edc03d28b48693405b27",
       "dir": "packages/video",
       "entryPoints": [
         "packages/video/dist/render/index.js",
@@ -1535,7 +1502,7 @@
         "test": "node --import tsx --test \"src/**/*.test.ts\"",
         "typecheck": "tsc -p tsconfig.json --noEmit"
       },
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "851d2578e1d353011c02edc03d28b48693405b27",
       "dir": "tools/cli",
       "entryPoints": [
         "tools/cli/dist/main.js",
@@ -1562,7 +1529,7 @@
   ],
   "routes": [
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "method": "GET",
       "path": "/",
       "source": "apps/api/src/catalog/catalog.controller.ts"
@@ -1598,13 +1565,7 @@
       "source": "apps/api/src/insights/insights.controller.ts"
     },
     {
-      "commit": "0c424e522368eefeeb9756efbc5af84c6efea492",
-      "method": "GET",
-      "path": "/",
-      "source": "apps/api/src/metrics/metric-imports.controller.ts"
-    },
-    {
-      "commit": "ecbdc4c2d628e3e00516ffc0ce31af7feb20ffeb",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "method": "GET",
       "path": "/",
       "source": "apps/api/src/recipes/recipes.controller.ts"
@@ -1640,7 +1601,7 @@
       "source": "apps/web/src/app/page.tsx"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "method": "POST",
       "path": "/",
       "source": "apps/api/src/catalog/catalog.controller.ts"
@@ -1658,13 +1619,13 @@
       "source": "apps/api/src/curations/curations.controller.ts"
     },
     {
-      "commit": "0c424e522368eefeeb9756efbc5af84c6efea492",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "method": "POST",
       "path": "/",
       "source": "apps/api/src/metrics/metric-imports.controller.ts"
     },
     {
-      "commit": "ecbdc4c2d628e3e00516ffc0ce31af7feb20ffeb",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "method": "POST",
       "path": "/",
       "source": "apps/api/src/recipes/recipes.controller.ts"
@@ -1706,43 +1667,43 @@
       "source": "apps/api/src/catalog/asset-jobs.controller.ts"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "method": "GET",
       "path": "/:assetId/versions",
       "source": "apps/api/src/catalog/catalog.controller.ts"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "method": "POST",
       "path": "/:assetId/versions",
       "source": "apps/api/src/catalog/catalog.controller.ts"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "method": "POST",
       "path": "/:assetId/versions/${apiRouteSegments.byReference}",
       "source": "apps/api/src/catalog/catalog.controller.ts"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "method": "GET",
       "path": "/:assetId/versions/:version",
       "source": "apps/api/src/catalog/catalog.controller.ts"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "method": "GET",
       "path": "/:assetId/versions/:version/${apiRouteSegments.audio}",
       "source": "apps/api/src/catalog/catalog.controller.ts"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "method": "GET",
       "path": "/:assetId/versions/:version/${apiRouteSegments.entryFile}",
       "source": "apps/api/src/catalog/catalog.controller.ts"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "method": "GET",
       "path": "/:assetId/versions/:version/${apiRouteSegments.image}",
       "source": "apps/api/src/catalog/catalog.controller.ts"
@@ -1760,13 +1721,13 @@
       "source": "apps/api/src/catalog/catalog-version-decisions.controller.ts"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "method": "PUT",
       "path": "/:assetId/versions/:version/status",
       "source": "apps/api/src/catalog/catalog.controller.ts"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "method": "POST",
       "path": "/:assetId/versions/from-previous",
       "source": "apps/api/src/catalog/catalog.controller.ts"
@@ -1820,28 +1781,34 @@
       "source": "apps/api/src/connections/platforms.controller.ts"
     },
     {
-      "commit": "ecbdc4c2d628e3e00516ffc0ce31af7feb20ffeb",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "method": "POST",
       "path": "/:recipeId/versions",
       "source": "apps/api/src/recipes/recipes.controller.ts"
     },
     {
-      "commit": "ecbdc4c2d628e3e00516ffc0ce31af7feb20ffeb",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "method": "GET",
       "path": "/:recipeId/versions/:version",
       "source": "apps/api/src/recipes/recipes.controller.ts"
     },
     {
-      "commit": "ecbdc4c2d628e3e00516ffc0ce31af7feb20ffeb",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "method": "POST",
       "path": "/:recipeId/versions/:version/${apiRouteSegments.promotion}",
       "source": "apps/api/src/recipes/recipes.controller.ts"
     },
     {
-      "commit": "ecbdc4c2d628e3e00516ffc0ce31af7feb20ffeb",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "method": "PUT",
       "path": "/:recipeId/versions/:version/status",
       "source": "apps/api/src/recipes/recipes.controller.ts"
+    },
+    {
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
+      "method": "DELETE",
+      "path": "/:runId",
+      "source": "apps/api/src/runs/run-decisions.controller.ts"
     },
     {
       "commit": "56e091a50f7a2447562ed4d1726e69fd16c6c9ae",
@@ -1904,7 +1871,7 @@
       "source": "apps/api/src/runs/runs.controller.ts"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "method": "POST",
       "path": "/:runId/control",
       "source": "apps/api/src/runs/run-decisions.controller.ts"
@@ -1916,25 +1883,25 @@
       "source": "apps/api/src/runs/runs.controller.ts"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "method": "POST",
       "path": "/:runId/gate-decisions",
       "source": "apps/api/src/runs/run-decisions.controller.ts"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "method": "POST",
       "path": "/:runId/promote",
       "source": "apps/api/src/runs/run-decisions.controller.ts"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "method": "POST",
       "path": "/:runId/review",
       "source": "apps/api/src/runs/run-decisions.controller.ts"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "method": "POST",
       "path": "/:runId/save-video",
       "source": "apps/api/src/runs/run-decisions.controller.ts"
@@ -1976,7 +1943,7 @@
       "source": "apps/web/src/app/api/enquadramento/route.ts"
     },
     {
-      "commit": "66c663bd3ede48b778b24eac0a7c747b74eed13a",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "method": "GET",
       "path": "/api/miniaturas",
       "source": "apps/web/src/app/api/miniaturas/route.ts"
@@ -2018,7 +1985,7 @@
       "source": "apps/web/src/app/(studio)/catalogo/@modal/page.tsx"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "method": "PAGE",
       "path": "/catalogo",
       "source": "apps/web/src/app/(studio)/catalogo/page.tsx"
@@ -2078,7 +2045,7 @@
       "source": "apps/web/src/app/(studio)/contas/page.tsx"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "method": "PAGE",
       "path": "/criar",
       "source": "apps/web/src/app/(studio)/criar/page.tsx"
@@ -2102,7 +2069,7 @@
       "source": "apps/web/src/app/(studio)/execucoes/[runId]/page.tsx"
     },
     {
-      "commit": "6ebb6b7ffcf4eb1a763b5b883e13efb99870e24d",
+      "commit": "eb9287e9417deaac619662b8e07d785ec8b4e347",
       "method": "PAGE",
       "path": "/execucoes/[runId]/revisao",
       "source": "apps/web/src/app/(studio)/execucoes/[runId]/revisao/page.tsx"

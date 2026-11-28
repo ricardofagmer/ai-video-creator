@@ -173,9 +173,9 @@ importers:
       '@ace/toolbox':
         specifier: workspace:*
         version: link:../../packages/toolbox
-      '@ace/video':
-        specifier: workspace:*
-        version: link:../../packages/video
+      '@elevenlabs/elevenlabs-js':
+        specifier: ^2.80.0
+        version: 2.80.0
       '@nestjs/common':
         specifier: ^11.1.0
         version: 11.2.11(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -745,6 +745,10 @@ packages:
     resolution: {integrity: sha512-hyRE175pWNxU3R0k7B7Zwm4KpSgK/Ql+7yqUPRfnYc9K06uVPJDLvXH6oXpl/RAKbLu0Y114xuH6BdjDhF/pKA==}
     engines: {node: '>=22.12.0'}
     hasBin: true
+
+  '@elevenlabs/elevenlabs-js@2.80.0':
+    resolution: {integrity: sha512-0ZeOpmQ2yanafeJxO/sZ7P/okylNyO5U1zTuAh1olfwUuA4IDuJ9yNYbL/efd3yg1UjcQXNAmlEGl4UESjQ/Xw==}
+    engines: {node: '>=18.0.0'}
 
   '@emnapi/core@1.11.3':
     resolution: {integrity: sha512-zLpS5asjEb7lq8jYLq37N6XKaE41DIexlY1rF/z4/tIl3wo13Sqm28fRyfIsKZD+NZ8mM5RoKkpW/rBcuoSZSg==}
@@ -4710,6 +4714,13 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  '@elevenlabs/elevenlabs-js@2.80.0':
+    dependencies:
+      ws: 8.23.0
+    transitivePeerDependencies:
+      - bufferutil
+      - utf-8-validate
+
   '@emnapi/core@1.11.3':
     dependencies:
       '@emnapi/wasi-threads': 1.2.3
@@ -5361,13 +5372,13 @@ snapshots:
       '@remotion/timeline-utils': 4.0.541(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
       '@rspack/core': 2.3.0
       '@rspack/plugin-react-refresh': 2.0.2(@rspack/core@2.3.0)(react-refresh@0.18.0)
-      css-loader: 7.1.4(@rspack/core@2.3.0)(webpack@5.105.0(esbuild@0.28.1)(postcss@8.5.33))
+      css-loader: 7.1.4(@rspack/core@2.3.0)(webpack@5.105.0(postcss@8.5.33))
       esbuild: 0.28.1
       react: 19.1.0
       react-dom: 19.1.0(react@19.1.0)
       react-refresh: 0.18.0
       remotion: 4.0.541(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
-      style-loader: 4.0.0(webpack@5.105.0(esbuild@0.28.1)(postcss@8.5.33))
+      style-loader: 4.0.0(webpack@5.105.0(postcss@8.5.33))
       webpack: 5.105.0(esbuild@0.28.1)(postcss@8.5.33)
     transitivePeerDependencies:
       - '@minify-html/node'
@@ -6417,7 +6428,7 @@ snapshots:
       shebang-command: 2.0.0
       which: 2.0.2
 
-  css-loader@7.1.4(@rspack/core@2.3.0)(webpack@5.105.0(esbuild@0.28.1)(postcss@8.5.33)):
+  css-loader@7.1.4(@rspack/core@2.3.0)(webpack@5.105.0(postcss@8.5.33)):
     dependencies:
       icss-utils: 5.1.0(postcss@8.5.33)
       postcss: 8.5.33
@@ -8206,7 +8217,7 @@ snapshots:
     dependencies:
       '@tokenizer/token': 0.3.0
 
-  style-loader@4.0.0(webpack@5.105.0(esbuild@0.28.1)(postcss@8.5.33)):
+  style-loader@4.0.0(webpack@5.105.0(postcss@8.5.33)):
     dependencies:
       webpack: 5.105.0(esbuild@0.28.1)(postcss@8.5.33)
 

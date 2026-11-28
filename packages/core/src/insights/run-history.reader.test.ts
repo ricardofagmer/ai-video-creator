@@ -22,7 +22,7 @@ function manifest(runId: string): RunManifest {
     createdAt: '2026-11-10T10:00:00.000Z',
     recipe: { ref: 'product-tour@1', contentHash: hash },
     assets: [
-      { slot: 'template', ref: 'tour-template@2', kind: 'template', contentHash: hash, sensitivity: 'normal' },
+      { slot: 'brand-kit', ref: 'tour-brand@2', kind: 'brand-kit', contentHash: hash, sensitivity: 'normal' },
       { slot: 'music', ref: 'calm-bed@1', kind: 'music', contentHash: hash, sensitivity: 'normal' },
     ],
     references: [{ ref: 'calm-bed@1', contentHash: hash }, { ref: 'logo@3', contentHash: hash }],
@@ -104,7 +104,7 @@ describe('RunHistoryReader', () => {
     assert.deepEqual(await reader.assetVersions(runId), {
       status: 'read',
       versions: [
-        { assetId: 'tour-template', version: 2 },
+        { assetId: 'tour-brand', version: 2 },
         { assetId: 'calm-bed', version: 1 },
         { assetId: 'logo', version: 3 },
       ],

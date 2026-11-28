@@ -1,6 +1,5 @@
 import { type Provider } from '@nestjs/common';
 import { QueryBus } from '@nestjs/cqrs';
-import { FolderReader } from '@studio/core/asset-store';
 import { DataHome } from '@studio/core/paths';
 import { ProviderModeService, providerSettingsEnvironment } from '@studio/core/providers';
 import { RUNTIME_DIR_ENV_VAR, nodeRuntimeFileSystem, resolveStudioRuntime, type StudioRuntime } from '@studio/core/runtime';
@@ -47,7 +46,6 @@ export const stageExecutorProviders: Provider[] = [
       manifestBuilder: RunManifestBuilder,
       settings: StageSettings,
       dataHome: DataHome,
-      folders: FolderReader,
       referenceAnalyses: ReferenceAnalysisReaderPort,
     ): readonly StageExecutorPort[] =>
       createStageExecutors({
@@ -60,9 +58,9 @@ export const stageExecutorProviders: Provider[] = [
         catalog: new CatalogLookup(queries),
         assetResolver,
         manifestBuilder,
-        hyperframes: realHyperframesStagePorts(dataHome, folders, processStudioRuntime()),
+        hyperframes: realHyperframesStagePorts(dataHome, processStudioRuntime()),
         referenceAnalyses,
       }),
-    inject: [AGENTS, COST_LEDGER, ProviderModeService, CLOCK, QueryBus, ASSET_RESOLVER, RunManifestBuilder, STAGE_SETTINGS, DataHome, FolderReader, REFERENCE_ANALYSIS_READER],
+    inject: [AGENTS, COST_LEDGER, ProviderModeService, CLOCK, QueryBus, ASSET_RESOLVER, RunManifestBuilder, STAGE_SETTINGS, DataHome, REFERENCE_ANALYSIS_READER],
   },
 ];

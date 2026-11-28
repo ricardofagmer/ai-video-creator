@@ -1,6 +1,9 @@
 import 'reflect-metadata';
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
+import { Module, type INestApplicationContext, type Type } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
+import { CqrsModule, QueryBus, QueryHandler } from '@nestjs/cqrs';
 import {
   newRunId,
   readApprovalFile,
@@ -12,6 +15,9 @@ import {
   writeRunManifest,
 } from '@studio/shared/run-files';
 import { RunManifestSchema, type RunFile } from '@studio/shared/run-format';
+import { GetAssetVersionQuery } from '../../catalog';
+import { AssetVersionRepository } from '../../catalog/asset-version.repository';
+import { GetAssetVersionHandler } from '../../catalog/queries/get-asset-version.handler';
 import { type FinalGateDecision } from '../../outcomes';
 import { RunOutcomeRecorder } from '../../outcomes/run-outcome.recorder';
 import { RunOutcomeRepository } from '../../outcomes/run-outcome.repository';
@@ -39,21 +45,41 @@ import { RunLocks } from '../run-locks';
  */
 
 interface ReviewUnderTest {
+  app: INestApplicationContext;
   decide: RecordReviewDecisionHandler;
   control: RequestRunControlHandler;
 }
 
-function reviewOf(home: CoverageHome): ReviewUnderTest {
+@Module({})
+class ReviewCoverageModule {}
+
+/** The real catalog read handler, as a zero-argument subclass (tsx emits no constructor metadata). */
+function catalogReadHandler(assets: AssetVersionRepository): Type<object> {
+  @QueryHandler(GetAssetVersionQuery)
+  class ScopedGetAssetVersionHandler extends GetAssetVersionHandler {
+    constructor() {
+      super(assets);
+    }
+  }
+  return ScopedGetAssetVersionHandler;
+}
+
+async function reviewOf(home: CoverageHome): Promise<ReviewUnderTest> {
   const runs = new ReviewRunAccess(home.dataHome);
   const locks = new RunLocks();
+  const app = await NestFactory.createApplicationContext(
+    { module: ReviewCoverageModule, imports: [CqrsModule.forRoot()], providers: [catalogReadHandler(new AssetVersionRepository(home.prisma))] },
+    { logger: false, abortOnError: false },
+  );
   return {
+    app,
     decide: new RecordReviewDecisionHandler(
       runs,
       locks,
       new RunOutcomeRecorder(new RunOutcomeRepository(home.prisma)),
       new QualityScoreService(home.prisma, new QualityScoreRepository(home.prisma)),
     ),
-    control: new RequestRunControlHandler(runs, locks),
+    control: new RequestRunControlHandler(runs, locks, app.get(QueryBus)),
   };
 }
 
@@ -70,10 +96,11 @@ describe('review (ticket 07)', () => {
 
   beforeEach(async () => {
     home = await createCoverageHome({ prefix: 'core-review', start: new Date('2026-11-21T10:00:00.000Z') });
-    review = reviewOf(home);
+    review = await reviewOf(home);
   });
 
   afterEach(async () => {
+    await review.app.close();
     await home.close();
   });
 

@@ -109,7 +109,8 @@ export class StageRunner {
 
     const position: StepPosition = { stageNumber, stageId, step, attempt: record.attempts + 1 };
     const stepKey = await active.beginStep(position);
-    const timeoutMs = workspace.recipeStage()?.timeoutMs ?? active.snapshot.limits.commandTimeoutMs;
+    const configuredMs = workspace.recipeStage()?.timeoutMs ?? active.snapshot.limits.commandTimeoutMs;
+    const timeoutMs = Math.max(configuredMs, workspace.executor.minimumStepTimeoutMs ?? 0);
     const guard = this.runControl.guard(active, timeoutMs);
     let result: AttemptResult;
     try {

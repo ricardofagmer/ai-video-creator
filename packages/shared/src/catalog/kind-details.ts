@@ -3,29 +3,8 @@ import { JsonObjectSchema } from '../common/json';
 import { KebabIdSchema, RelativePathSchema } from '../common/ids';
 import { AssetRefSchema, TagSchema } from './asset-kind';
 import { AspectRatioSchema, CanvasSchema, DurationRangeSchema, FpsSchema, HexColorSchema } from './media';
-import { TemplateEngineSchema } from './template-engine';
 
 /** Kind-specific fields of PRD 5.2, one schema per `AssetKind`. */
-
-export const TemplateDetailsSchema = z
-  .object({
-    /** Engine rules live in `@studio/shared/hyperframes`, never as a refinement here (SPEC 0008 K13). */
-    engine: TemplateEngineSchema,
-    compositionId: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/, 'expected a composition id'),
-    canvas: CanvasSchema,
-    aspect: AspectRatioSchema,
-    fps: FpsSchema,
-    duration: DurationRangeSchema,
-    /** JSON Schema of the composition props; it becomes WriterPacket.templateInputSchema. */
-    inputSchema: JsonObjectSchema,
-    /** JSON Schema of one scene; it becomes DirectorPacket.templateSceneSchema. Null when the template has no scene list. */
-    sceneSchema: JsonObjectSchema.nullable(),
-    /** Allowed camera moves and transitions; the agent protocol (C7) narrows them to its enums. */
-    cameraMoves: z.array(KebabIdSchema).max(32),
-    transitions: z.array(KebabIdSchema).max(32),
-  })
-  .strict();
-export type TemplateDetails = z.infer<typeof TemplateDetailsSchema>;
 
 /** Environment variable or Keychain item NAME; the value is never stored (PRD 12). */
 const SecretNameSchema = z.string().regex(/^[A-Z][A-Z0-9_]{1,63}$/, 'expected an UPPER_SNAKE_CASE name');

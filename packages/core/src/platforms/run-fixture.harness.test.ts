@@ -18,7 +18,6 @@ const WATCHER_RUN_FIXTURE = resolve(__dirname, '..', '..', '..', '..', 'apps', '
 
 /** The asset refs the fixture recipe binds, all `normal`. */
 const BOUND_ASSETS: readonly { ref: string; kind: string; slot: string }[] = [
-  { ref: 'product-tour-template@1', kind: 'template', slot: 'template' },
   { ref: 'fagmer-brand@1', kind: 'brand-kit', slot: 'brand-kit' },
   { ref: 'writer-prompt@1', kind: 'prompt', slot: 'prompt' },
   { ref: 'spesia-music-680@1', kind: 'music', slot: 'music' },

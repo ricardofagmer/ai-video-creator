@@ -11,7 +11,7 @@ import { type TemplateIssueCode } from './template-issues';
  * from disk, read-only, and must pass as it is.
  */
 
-const SEED_TEMPLATE_FOLDER = resolve(__dirname, '..', '..', '..', '..', 'seeds', 'templates', 'hyperframes', 'title-card');
+const SEED_TEMPLATE_FOLDER = resolve(__dirname, '..', '..', '..', '..', 'test-fixtures', 'hyperframes', 'title-card');
 const TEXT_EXTENSIONS = ['.html', '.css', '.svg', '.js'];
 
 function file(path: string, text: string | null = null): TemplateFolderEntry {

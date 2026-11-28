@@ -68,7 +68,7 @@ import { MockAgentsService } from '../../mocks/mock-agents.service';
 import { MockAssetResolver } from '../../mocks/mock-asset-resolver';
 import { createWatcherHome } from '../../test-support/index';
 import { claimsFromKeyMessages } from '../executors/claim-evidence';
-import { RecordingHyperframesPorts, RecordingLedger, failureOf, needsPersonOf, remotionDetails } from '../executors/composition-stage.harness.test';
+import { RecordingHyperframesPorts, RecordingLedger, failureOf, needsPersonOf } from '../executors/composition-stage.harness.test';
 import { ToolRunner, type ToolRunOutcome } from '../process/tool-runner.client';
 import { MediaReviewResultSchema, type RunnerErrorKind, type ToolRunnerRequest } from '../process/tool-runner.protocol';
 import { CatalogLookup } from '../shared/catalog-lookup';
@@ -97,7 +97,6 @@ import { createStageExecutors } from '../stage-executors.factory';
 
 const FIXTURE_DIR = resolve(__dirname, '../../../fixtures/product-tour-16x9');
 const FIXED_NOW = new Date('2026-11-21T12:00:00.000Z');
-const FOLDER_MIME_TYPE = 'application/vnd.studio.folder+json';
 const VIDEO_BYTES = 'fake video bytes';
 const logLevels: readonly ('log' | 'warn' | 'error' | 'debug' | 'verbose')[] = ['log', 'warn', 'error', 'debug', 'verbose'];
 
@@ -821,28 +820,10 @@ describe('stage executors under mock ports (ticket 03 criterion 1)', () => {
   });
 
   describe('scenes', () => {
-    const templateRef = 'product-tour-template@1';
     const brandKitRef = 'fagmer-brand@1';
 
     function sceneAssets(): ResolvedAsset[] {
-      const template = resolvedAsset({
-        ref: templateRef,
-        kind: 'template',
-        contentHash: bindingHash(world, templateRef),
-        absolutePath: join(world.root, 'template'),
-        layout: 'folder',
-        mimeType: FOLDER_MIME_TYPE,
-        storage: 'reference',
-      });
       const brandKit = resolvedAsset({ ref: brandKitRef, kind: 'brand-kit', contentHash: bindingHash(world, brandKitRef), absolutePath: join(world.root, 'store', 'brand-kit.json') });
-      world.versions.set(templateRef, {
-        ...versionBase('product-tour-template', template.contentHash),
-        kind: 'template',
-        layout: 'folder',
-        mimeType: FOLDER_MIME_TYPE,
-        storage: { mode: 'reference', absolutePath: template.absolutePath },
-        details: remotionDetails(),
-      });
       world.versions.set(brandKitRef, {
         ...versionBase('fagmer-brand', brandKit.contentHash),
         kind: 'brand-kit',
@@ -857,20 +838,17 @@ describe('stage executors under mock ports (ticket 03 criterion 1)', () => {
           motionStyle: '',
         },
       });
-      return [template, brandKit];
+      return [brandKit];
     }
 
     async function scriptInput(): Promise<StageInput> {
       return writeInput(world, { name: 'script', fromStage: 'script', file: 'script.json', content: mockScript });
     }
 
-    it('directs one scene per script scene with the template and brand kit bound', async () => {
+    it('directs one scene per script scene with the brand kit bound', async () => {
       const assets = sceneAssets();
       const script = await scriptInput();
-      const bindings = [
-        { slot: 'template', ref: templateRef },
-        { slot: 'brand-kit', ref: brandKitRef },
-      ];
+      const bindings = [{ slot: 'brand-kit', ref: brandKitRef }];
 
       const result = await execute(world, 'scenes', { inputs: [script], bindings, assets });
 
@@ -881,16 +859,6 @@ describe('stage executors under mock ports (ticket 03 criterion 1)', () => {
         scenes.scenes.map((scene) => scene.sceneId),
         mockScript.scenes.map((scene) => scene.sceneId),
       );
-    });
-
-    it('stops for the owner without calling an agent when no template is bound', async () => {
-      const assets = sceneAssets().filter((asset) => asset.kind !== 'template');
-      const script = await scriptInput();
-
-      const failure = needsPersonOf(await execute(world, 'scenes', { inputs: [script], bindings: [{ slot: 'brand-kit', ref: brandKitRef }], assets }));
-
-      assert.equal(failure.cause.kind, 'needs-person');
-      assert.deepEqual(world.agents.calls, []);
     });
 
     it('stops for the owner when the script input is missing', async () => {

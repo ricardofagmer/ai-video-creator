@@ -63,8 +63,8 @@ export const runsPtBR = {
     title: 'Nova execução',
     back: '← Execuções',
     noRecipesTitle: 'Nenhum preset ainda',
-    noRecipesDescription: 'Crie um preset antes de iniciar uma execução.',
-    newRecipe: 'Novo preset',
+    noRecipesDescription: 'Termine um vídeo e salve-o como preset primeiro.',
+    newRecipe: 'Criar um vídeo',
     recipeCard: 'Preset',
     recipeLabel: 'Preset',
     briefCard: 'Briefing',
@@ -246,6 +246,17 @@ export const runsPtBR = {
     fixProviderDescription: (provider: string): string =>
       `A chave do provedor ${provider} não é digitada na web. No terminal, rode "studio secrets set" e depois retome a execução.`,
     fixCostDescription: 'O limite de custo fica no preset. Aumente limits.costPerRunUsd no preset ou reduza o escopo, e inicie uma nova execução.',
+    fixStageDescription: (stageLabel: string): string =>
+      `A etapa ${stageLabel} parou. Corrija a causa no que esta etapa usa (abre em outra aba) e retome: a etapa roda de novo a partir do passo que parou.`,
+    stageInputsTitle: 'O que esta etapa usa',
+    stageAssetLink: (ref: string): string => `Abrir ${ref} no catálogo`,
+    stagePresetLink: (stageLabel: string): string => `Abrir a etapa ${stageLabel} no preset (vale para as próximas execuções)`,
+    resumeStage: (stageLabel: string): string => `Retomar a etapa ${stageLabel}`,
+    voiceLabel: 'Voz da narração',
+    voiceHelp: 'Se o provedor recusou a voz atual, escolha outra voz do catálogo; a etapa roda de novo com ela.',
+    voiceCurrent: (label: string): string => `${label} (atual)`,
+    voicesLoading: 'Carregando as vozes do catálogo',
+    voicesEmpty: 'Nenhuma voz ativa no catálogo. Adicione uma voz no catálogo e volte aqui.',
   },
   events: {
     status: (statusLabel: string): string => `Status: ${statusLabel}`,
@@ -459,7 +470,6 @@ export const runsPtBR = {
     noTargets: 'Nenhuma versão desta execução aceita aprendizados.',
     /** Asset kinds as the learning version picker shows them. */
     assetKinds: {
-      template: 'Template',
       'ai-model': 'Modelo de IA',
       reference: 'Referência',
       prompt: 'Prompt',

@@ -4,7 +4,6 @@ import type { catalogPtBR } from './pt-BR';
 
 export const catalogEs: Messages<typeof catalogPtBR> = {
   kinds: {
-    template: 'Plantilla',
     'ai-model': 'Modelo de IA',
     reference: 'Referencia',
     prompt: 'Prompt',
@@ -24,7 +23,6 @@ export const catalogEs: Messages<typeof catalogPtBR> = {
   },
   usage: (count: number): string => (count === 1 ? '1 ejecución' : `${count} ejecuciones`),
   uploadHintTypes: {
-    template: 'JSON o carpeta',
     'ai-model': 'JSON, WAV, MP3, binario o carpeta',
     reference: 'Video, imagen, audio, texto, PDF o carpeta',
     prompt: 'TXT o Markdown',
@@ -38,7 +36,7 @@ export const catalogEs: Messages<typeof catalogPtBR> = {
 
   list: {
     title: 'Catálogo',
-    description: 'Plantillas, modelos, prompts, medios y kits de marca usados en los presets.',
+    description: 'Modelos, prompts, medios y kits de marca usados en los presets.',
     uploadAsset: 'Subir activo',
     edit: 'Editar',
     editHidden: (name: string): string => `Editar ${name}`,
@@ -79,12 +77,10 @@ export const catalogEs: Messages<typeof catalogPtBR> = {
   },
   tabs: {
     label: 'Tipos de activo',
-    templateCategoriesLabel: 'Categorías de plantilla',
     referenceCategoriesLabel: 'Categorías de referencia',
     imageCategoriesLabel: 'Categorías de imagen',
     all: 'Todos',
     kinds: {
-      template: 'Plantillas',
       'ai-model': 'Modelos de IA',
       reference: 'Referencias',
       prompt: 'Prompts',
@@ -101,7 +97,6 @@ export const catalogEs: Messages<typeof catalogPtBR> = {
     names: {
       references: 'Referencias',
       sites: 'Sitios web',
-      templates: 'Plantillas de video',
       images: 'Imágenes',
       prompts: 'Prompts',
       'ai-writing': 'IA y escritura',
@@ -221,11 +216,6 @@ export const catalogEs: Messages<typeof catalogPtBR> = {
       'product-tour': 'Tours de producto',
       other: 'Otros',
     },
-    templateAspects: {
-      '9:16': 'Vertical (9:16)',
-      '16:9': 'Horizontal (16:9)',
-      '1:1': 'Cuadrado (1:1)',
-    },
     modelTypes: {
       'voice-clone': 'Clones de voz',
       avatar: 'Avatares',
@@ -325,10 +315,6 @@ export const catalogEs: Messages<typeof catalogPtBR> = {
     sensitivity: 'Sensibilidad',
     storedByReference: 'Almacenado por referencia',
     hiddenPath: 'Ruta oculta (material biométrico)',
-    format: 'Formato',
-    fps: 'FPS',
-    durationRange: 'Rango de duración',
-    durationRangeValue: (minSeconds: number, maxSeconds: number): string => `${minSeconds}–${maxSeconds} s`,
     provider: 'Proveedor',
     modelReference: 'Referencia del modelo',
     speechModel: 'Modelo de voz',
@@ -423,7 +409,6 @@ export const catalogEs: Messages<typeof catalogPtBR> = {
       tags: 'Usa etiquetas en minúsculas, separadas por comas.',
       licenseUses: 'Elige al menos un uso permitido.',
       origin: 'Elige el origen.',
-      aspect: 'El ancho y el alto deben formar 16:9, 9:16 o 1:1.',
       path: 'Indica una ruta absoluta, que empiece con /, sin tramos "." o ".." y sin barra al final.',
       biometricUpload: 'El material biométrico solo entra por referencia.',
       missingFile: 'Elige un archivo.',
@@ -488,19 +473,8 @@ export const catalogEs: Messages<typeof catalogPtBR> = {
     kindDetails: {
       title: 'Campos del tipo',
       listHelp: 'Enter o una coma lo agrega. En minúsculas con guiones.',
-      engine: 'Motor',
-      compositionId: 'Id de la composición',
       width: 'Ancho (px)',
       height: 'Alto (px)',
-      fps: 'FPS',
-      durationMin: 'Duración mínima (s)',
-      durationMax: 'Duración máxima (s)',
-      inputSchema: 'Esquema de entrada',
-      inputSchemaHelp: 'JSON Schema de las props de la composición.',
-      sceneSchema: 'Esquema de escena',
-      sceneSchemaHelp: 'JSON Schema de una escena.',
-      cameraMoves: 'Movimientos de cámara',
-      transitions: 'Transiciones',
       modelType: 'Tipo de modelo',
       modelTypes: {
         providerModel: 'Modelo de proveedor',
@@ -686,19 +660,6 @@ export const catalogEs: Messages<typeof catalogPtBR> = {
     noSample: 'Esta voz aún no tiene muestra.',
     waitedTooLong: 'La muestra está tardando más de 2 minutos. Inténtalo de nuevo más tarde.',
     audioUnreadable: 'El navegador no pudo reproducir la muestra.',
-  },
-  templatePreview: {
-    rendering: 'Generando vista previa…',
-    clipLabel: (name) => `Vista previa de la plantilla ${name}`,
-    descriptions: {
-      hook: 'Una apertura corta que capta la atención en los primeros segundos del video.',
-      title: 'Una cartela de título con texto animado para abrir el video o separar sus partes.',
-      'tool-demo': 'Muestra una herramienta resolviendo una tarea paso a paso, con el texto en pantalla.',
-      'ai-battle': 'Pone dos IA lado a lado en la misma tarea y muestra cuál lo hizo mejor.',
-      automation: 'Explica una automatización paso a paso, del disparador al resultado.',
-      'product-tour': 'Un recorrido guiado por las pantallas y funciones de un producto.',
-      other: 'Una plantilla de video lista para usar en los presets.',
-    },
   },
   musicPreview: {
     play: 'Escuchar',

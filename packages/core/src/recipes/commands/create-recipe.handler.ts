@@ -26,7 +26,7 @@ export class CreateRecipeHandler implements ICommandHandler<CreateRecipeCommand,
     if (await this.versions.recipeExists(recipeId)) throw new RecipeAlreadyExistsError(recipeId);
     const draft = buildDraftRecipe({ recipeId, version: 1, definition: command.input.definition, now: new Date() });
     await this.bindings.verify(draft);
-    await this.composition.assertRecipe(draft);
+    this.composition.assertRecipe(draft);
     const hashed = hashRecipeDefinition(draft);
 
     const saved = await this.prisma

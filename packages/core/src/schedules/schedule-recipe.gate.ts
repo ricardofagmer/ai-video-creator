@@ -16,7 +16,7 @@ export interface GatedBrief {
 /**
  * SPEC 0006 section 5.5 step 3, for the api and CLI writes: the pinned version resolves, its status
  * is runnable, its bindings verify, and every brief has the recipe's required inputs and resolvable
- * references, and the composition rules hold for the recipe and every brief's target duration:
+ * references, and the composition rules hold for the recipe:
  * the checks of `RunDraftService.create`, applied to every brief at once.
  */
 @Injectable()
@@ -34,11 +34,7 @@ export class ScheduleRecipeGate {
     const unresolved = await this.recipes.unresolved({ bindings: recipe.bindings, references: briefs.flatMap((brief) => brief.references) });
     if (unresolved.bindings.length > 0) throw new ScheduleRecipeNotRunnableError(ref, 'bindings-unresolvable');
     if (unresolved.references.length > 0) throw new ScheduleRecipeNotRunnableError(ref, 'references-unresolvable');
-    const conflicts = scheduleCompositionConflicts(
-      recipe,
-      await this.recipes.templateDetails(recipe),
-      briefs.map((brief) => brief.brief.targetDurationSec),
-    );
+    const conflicts = scheduleCompositionConflicts(recipe);
     if (conflicts.length > 0) throw new ScheduleRecipeNotRunnableError(ref, 'composition-conflict', conflicts);
     return version;
   }

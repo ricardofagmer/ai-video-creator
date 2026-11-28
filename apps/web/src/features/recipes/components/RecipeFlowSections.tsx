@@ -2,7 +2,7 @@
 
 import { Card, Checkbox } from '@studio/ui';
 import { mandatoryStages, PhaseIdSchema, stageOrder, stagePhase, type StageId } from '@studio/shared/run-format';
-import { type ReactElement } from 'react';
+import { type ReactElement, useEffect } from 'react';
 import layout from '@/features/common/layout.module.css';
 import { useWebMessages } from '@/lib/i18n/client';
 import { recipeFieldIds } from '../recipe-form-model';
@@ -24,6 +24,14 @@ export function RecipeStagesSection({ enabledStages, siteAnalysis, error, onChan
   const t = useWebMessages();
   const texts = t.recipes.stages;
   const errorId = `${recipeFieldIds.stages}-error`;
+
+  // A run's "Fix" link opens this page at #etapa-<stage>. The form streams in after the browser's own
+  // jump to the fragment, so that jump finds nothing; scroll to the stage once it exists.
+  useEffect(() => {
+    const target = window.location.hash.slice(1);
+    if (!target.startsWith('etapa-')) return;
+    document.getElementById(target)?.scrollIntoView({ block: 'center' });
+  }, []);
 
   function toggle(stageId: StageId, checked: boolean): void {
     const next = new Set(enabledStages);

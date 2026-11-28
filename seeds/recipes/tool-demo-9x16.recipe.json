@@ -31,12 +31,8 @@
       ]
     },
     "bindings": [
-      { "slot": "template", "ref": "tool-demo-template@1" },
       { "slot": "brand-kit", "ref": "fagmer-brand@1" },
-      { "slot": "prompt:writer", "ref": "writer-prompt@1" },
-      { "slot": "prompt:director", "ref": "director-prompt@1" },
-      { "slot": "prompt:evaluator", "ref": "reviewer-prompt@1" },
-      { "slot": "prompt:recovery", "ref": "recovery-prompt@1" },
+      { "slot": "prompt", "ref": "writer-prompt@1" },
       { "slot": "voice", "ref": "elevenlabs-voice@1" },
       { "slot": "music", "ref": "spesia-music-680@1" }
     ],
@@ -111,6 +107,6 @@
       { "id": "previewWatchedFully", "label": "Assisti ao vídeo do início ao fim", "required": true },
       { "id": "accountAndPermissionConfirmed", "label": "Conta certa, visibilidade definida e permissão explícita registrada", "required": true }
     ],
-    "allowedKinds": ["template", "prompt", "brand-kit", "music", "reference", "image", "sfx"]
+    "allowedKinds": ["prompt", "brand-kit", "music", "reference", "image", "sfx"]
   }
 }

@@ -26,7 +26,14 @@ import { priceMusicGeneration } from './music-generation-cost';
  */
 type MusicGenerator = 'elevenlabs' | 'mock' | 'not-connected';
 
-type GenerationOutcome = { status: 'ok'; engine: 'mock' | 'elevenlabs' } | { status: 'refused'; failure: StageFailure };
+/**
+ * `rejected`: ElevenLabs refused the request or sent something that is not an MP3. Retrying would
+ * be refused again, so the caller falls back to the catalog; `httpStatus` names the answer.
+ */
+type GenerationOutcome =
+  | { status: 'ok'; engine: 'mock' | 'elevenlabs' }
+  | { status: 'refused'; failure: StageFailure }
+  | { status: 'rejected'; httpStatus: number | null };
 
 interface GenerationRequest {
   context: StageExecutionContext;
@@ -102,8 +109,8 @@ async function generateLive(
   });
   context.signal.throwIfAborted();
   if (composed.status === 'failed') {
-    // A refused prompt or a non-audio answer would be refused again: a person decides, no retry.
-    if (composed.failure.class === 'fatal') return ownerStop(stageTexts.musicGenerationRefused, stageTexts.musicAutoNoMatchWhatToDo);
+    // A refused prompt or a non-audio answer would be refused again: no retry, the caller falls back.
+    if (composed.failure.class === 'fatal') return { status: 'rejected', httpStatus: composed.httpStatus };
     return { status: 'refused', failure: toStageFailure(composed.failure) };
   }
   await writeFile(target, composed.audio);

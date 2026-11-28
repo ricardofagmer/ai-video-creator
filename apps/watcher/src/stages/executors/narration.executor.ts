@@ -12,7 +12,7 @@ import { narrationCharacters, priceForEstimate } from '../shared/stage-estimates
 import { readOptionalStageInput, stageOutput, type StageOutputSink } from '../shared/stage-io';
 import { commandTimeoutMs, needsPerson, reportedSuccess, stageFailed, toolFailure, type CheckEvidenceMap } from '../shared/stage-results';
 import { stageTexts } from '../shared/stage-texts';
-import { planVoice, speakLines, type NarrationLine, type ReadyVoice, type TtsProvider } from '../voice/narration-voice';
+import { LOCAL_VOICE_MIN_TIMEOUT_MS, planVoice, speakLines, type NarrationLine, type ReadyVoice, type TtsProvider } from '../voice/narration-voice';
 
 type AssembleOutcome = { status: 'ok'; result: NarrationAssembleResult } | { status: 'failed'; failure: StageFailure };
 
@@ -26,6 +26,8 @@ export class NarrationExecutor extends BaseStageExecutor {
   readonly stageId = 'narration';
   /** The mock fault of the paid voice provider; the local voice has no automatic retry to fault. */
   protected readonly faultProvider = 'elevenlabs';
+  /** The engine's step guard must outlast the local voice's own timeout. */
+  readonly minimumStepTimeoutMs = LOCAL_VOICE_MIN_TIMEOUT_MS;
 
   async estimate(context: StagePlanningContext): Promise<StageEstimate> {
     const ttsChars = narrationCharacters(context);

@@ -35,8 +35,7 @@ export interface CatalogPreviewHoverProps {
 }
 
 /**
- * Catalog hover preview (2026-11-25) for every kind but templates (those keep their clip in
- * `TemplatePreviewHover`): a visual of the item, its name and what it is for. The visual follows
+ * Catalog hover preview (2026-11-25) for every kind: a visual of the item, its name and what it is for. The visual follows
  * the kind: the picture of an image, the poster frame of a video reference, the favicon and domain
  * of a site, the first lines of a prompt or skill, a waveform badge for music and sound effects,
  * the swatches of a brand kit, and the kind's glyph for the rest.
@@ -94,7 +93,7 @@ function glyphScreenClass(version: AssetVersionView): string {
   return `${styles.screen} ${styles.glyphScreen} ${toneClasses[cartKindArtwork[version.kind].tone] ?? ''}`;
 }
 
-export function GlyphVisual({ version }: { version: AssetVersionView }): ReactElement {
+function GlyphVisual({ version }: { version: AssetVersionView }): ReactElement {
   return (
     <div className={glyphScreenClass(version)}>
       <StudioGlyph name={cartKindArtwork[version.kind].glyph} className={styles.glyph} />

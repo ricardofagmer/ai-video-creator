@@ -9,7 +9,6 @@ const GIB = 1024 ** 3;
  * them and stays authoritative; the web reads the same values to warn before sending gigabytes.
  */
 export const MAX_STORED_BYTES_BY_KIND: Readonly<Record<AssetKind, number>> = {
-  template: 512 * MIB,
   'ai-model': 2 * GIB,
   reference: 2 * GIB,
   prompt: 1 * MIB,
@@ -41,7 +40,6 @@ export const IMAGE_FILE_MIME_TYPES: readonly string[] = ['image/png', 'image/jpe
  * manifest type and are allowed only for the kinds in `FOLDER_KINDS`.
  */
 export const ALLOWED_FILE_MIME_TYPES_BY_KIND: Readonly<Record<AssetKind, readonly string[]>> = {
-  template: ['application/json'],
   'ai-model': ['application/json', 'application/octet-stream', 'audio/wav', 'audio/x-wav', 'audio/mpeg'],
   reference: [...videoTypes, ...IMAGE_FILE_MIME_TYPES, ...audioTypes, 'text/plain', 'text/markdown', 'application/pdf'],
   prompt: ['text/plain', 'text/markdown'],
@@ -53,5 +51,5 @@ export const ALLOWED_FILE_MIME_TYPES_BY_KIND: Readonly<Record<AssetKind, readonl
   'brand-kit': ['application/json'],
 };
 
-/** Kinds whose content may be a folder (a composition, a model directory, a skill, a screenshot set). */
-export const FOLDER_KINDS: readonly AssetKind[] = ['template', 'ai-model', 'reference', 'skill', 'brand-kit'];
+/** Kinds whose content may be a folder (a model directory, a skill, a screenshot set). */
+export const FOLDER_KINDS: readonly AssetKind[] = ['ai-model', 'reference', 'skill', 'brand-kit'];

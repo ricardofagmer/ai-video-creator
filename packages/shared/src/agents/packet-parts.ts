@@ -120,8 +120,8 @@ export const LearningNotesBlockSchema = z.array(PacketLearningNoteSchema).max(PA
 export type LearningNotesBlock = z.infer<typeof LearningNotesBlockSchema>;
 
 /**
- * Camera move and transition ids. The bound template version lists the allowed ids
- * (`TemplateDetails.cameraMoves` / `transitions`); the packet narrows them per call in
+ * Camera move and transition ids. The studio composition lists the allowed ids
+ * (`STUDIO_CAMERA_MOVES` / `STUDIO_TRANSITIONS`); the packet narrows them per call in
  * `DirectorPacket.constraints`, and the engine re-checks every chosen id against that list.
  */
 export const CameraMoveSchema = KebabIdSchema;

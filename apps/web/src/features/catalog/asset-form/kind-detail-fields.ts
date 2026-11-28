@@ -29,27 +29,6 @@ export type DetailFieldSpec = ControlDetailFieldSpec | MusicCategoriesDetailFiel
 export function detailFieldSpecsOf(t: WebMessages['catalog']['form']['kindDetails']): Readonly<Record<AssetKind, readonly DetailFieldSpec[]>> {
   const listHelp = t.listHelp;
   return {
-  template: [
-    {
-      key: 'engine',
-      label: t.engine,
-      control: 'select',
-      options: [
-        { value: 'remotion', label: 'Remotion' },
-        { value: 'hyperframes', label: 'HyperFrames' },
-      ],
-    },
-    { key: 'compositionId', label: t.compositionId, control: 'mono' },
-    { key: 'width', label: t.width, control: 'number' },
-    { key: 'height', label: t.height, control: 'number' },
-    { key: 'fps', label: t.fps, control: 'number' },
-    { key: 'durationMin', label: t.durationMin, control: 'number' },
-    { key: 'durationMax', label: t.durationMax, control: 'number' },
-    { key: 'inputSchema', label: t.inputSchema, control: 'json', help: t.inputSchemaHelp, wide: true },
-    { key: 'sceneSchema', label: t.sceneSchema, control: 'json', optional: true, help: t.sceneSchemaHelp, wide: true },
-    { key: 'cameraMoves', label: t.cameraMoves, control: 'list', optional: true, help: listHelp },
-    { key: 'transitions', label: t.transitions, control: 'list', optional: true, help: listHelp },
-  ],
   'ai-model': [
     {
       key: 'modelType',

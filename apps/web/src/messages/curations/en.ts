@@ -179,8 +179,8 @@ export const curationsEn: Messages<typeof curationsPtBR> = {
       title: 'New comparison',
       back: '← Comparisons',
       noRecipesTitle: 'No presets yet',
-      noRecipesDescription: 'Create a preset before comparing versions.',
-      newRecipe: 'New preset',
+      noRecipesDescription: 'Finish a video and save it as a preset first.',
+      newRecipe: 'Create a video',
     },
     detail: {
       titleOf: (title) => `${title} · Comparisons`,

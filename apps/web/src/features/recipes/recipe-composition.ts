@@ -1,4 +1,3 @@
-import { type TemplateDetails } from '@studio/shared/catalog';
 import { recipeConflicts, type CompositionConflict, type RecipeCompositionFacts, type RecipeFormat } from '@studio/shared/recipes';
 import { mandatoryStages, type StageId } from '@studio/shared/run-format';
 import { defaultFormat } from './recipe-defaults';
@@ -32,16 +31,10 @@ function compositionFactsOf(values: RecipeFormValues, options: readonly BindingO
   };
 }
 
-/** Details of the template the form pins, when the editor knows them. */
-function pinnedTemplateDetails(values: RecipeFormValues, options: readonly BindingOption[]): TemplateDetails | null {
-  const ref = values.bindings.template ?? '';
-  return options.find((option) => option.ref === ref && option.kind === 'template')?.templateDetails ?? null;
-}
-
 /**
  * What stops this form from making a video (guided-creation spec section 3), live while the owner
- * edits: a stage without its binding, or a format the pinned template cannot render.
+ * edits: a stage without its binding, or competing music choices.
  */
 export function recipeFormConflicts(values: RecipeFormValues, options: readonly BindingOption[]): CompositionConflict[] {
-  return recipeConflicts(compositionFactsOf(values, options), pinnedTemplateDetails(values, options));
+  return recipeConflicts(compositionFactsOf(values, options));
 }

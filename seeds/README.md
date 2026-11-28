@@ -15,8 +15,7 @@ normalized path) or the command's `sourceRoot` input.
 
 | Path | Owner | Content |
 |---|---|---|
-| `catalog.seed.json` | R1-07 | Templates, brand kit, the `fagmer-video-seo-package` skill (the other 12 `ace` stage skills were retired 2026-11-25), ElevenLabs config by names, the cloned voice by path reference, the Spesia music with its license |
-| `templates/*.schema.json` | R1-07 | JSON Schema of the composition props, mirroring `@studio/shared/ace`; becomes `details.inputSchema` / `sceneSchema` |
+| `catalog.seed.json` | R1-07 | Brand kit, the `fagmer-video-seo-package` skill (the other 12 `ace` stage skills were retired 2026-11-25), ElevenLabs config by names, the cloned voice by path reference, the Spesia music with its license |
 | `skills/<id>/` | R1-01 | One `skill` asset per folder; name and description come from `SKILL.md` front matter |
 | `prompts/*.prompt.json` | R1-15 | One `prompt` asset per file (format below); optional folder |
 | `recipes/*.recipe.json` | R1-15 | One recipe per file (format below); optional folder, loaded after every asset |
@@ -45,7 +44,7 @@ samples are registered by path, hashed in place when the seed runs.
 ## `recipes/<name>.recipe.json`
 
 ```json
-{ "recipeId": "tool-demo-9x16", "definition": { "name": "...", "bindings": [{ "slot": "template", "ref": "tool-demo-template@1" }] } }
+{ "recipeId": "tool-demo-9x16", "definition": { "name": "...", "bindings": [{ "slot": "brand-kit", "ref": "fagmer-brand@1" }] } }
 ```
 
 `definition` is a C2 recipe without `id`, `version`, `status`, `createdAt` and `updatedAt`. A
@@ -54,16 +53,16 @@ binding may omit `contentHash`; the seed pins it from the catalog version the `r
 ## R1 recipes and prompts (R1-15)
 
 Both folders are loaded through `recipesFolder` and `promptsFolder` of `catalog.seed.json`; no
-manifest entry lists them. The 16:9 template they need is the `product-tour-template` entry.
+manifest entry lists them. They pin no template: the studio composes each video from the director's look.
 
 | File | Registers | Binds or declares |
 |---|---|---|
-| `recipes/product-tour-16x9.recipe.json` | recipe `product-tour-16x9@1` | `product-tour-template@1`, `fagmer-brand@1`, the four prompts, `elevenlabs-voice@1`, `spesia-music-683@1` |
-| `recipes/tool-demo-9x16.recipe.json` | recipe `tool-demo-9x16@1` | `tool-demo-template@1`, `fagmer-brand@1`, the four prompts, `elevenlabs-voice@1`, `spesia-music-680@1` |
-| `prompts/writer-prompt.prompt.json` | prompt `writer-prompt@1` | slot `prompt:writer`; reaches the Scriptwriter as `WriterPacket.inputs.promptText` |
-| `prompts/director-prompt.prompt.json` | prompt `director-prompt@1` | slot `prompt:director`; metering only in R1 (no packet field) |
-| `prompts/reviewer-prompt.prompt.json` | prompt `reviewer-prompt@1` | slot `prompt:evaluator`; metering only in R1 |
-| `prompts/recovery-prompt.prompt.json` | prompt `recovery-prompt@1` | slot `prompt:recovery`; metering only in R1 |
+| `recipes/product-tour-16x9.recipe.json` | recipe `product-tour-16x9@1` | `fagmer-brand@1`, `writer-prompt@1` (slot `prompt`), `elevenlabs-voice@1`, `spesia-music-683@1` |
+| `recipes/tool-demo-9x16.recipe.json` | recipe `tool-demo-9x16@1` | `fagmer-brand@1`, `writer-prompt@1` (slot `prompt`), `elevenlabs-voice@1`, `spesia-music-680@1` |
+| `prompts/writer-prompt.prompt.json` | prompt `writer-prompt@1` | bound in the one `prompt` slot; every agent packet carries it in `inputs.promptTexts` |
+| `prompts/director-prompt.prompt.json` | prompt `director-prompt@1` | not bound by the seed presets; an owner may add it to a preset's prompts |
+| `prompts/reviewer-prompt.prompt.json` | prompt `reviewer-prompt@1` | not bound by the seed presets |
+| `prompts/recovery-prompt.prompt.json` | prompt `recovery-prompt@1` | not bound by the seed presets |
 
 Rules the files keep:
 

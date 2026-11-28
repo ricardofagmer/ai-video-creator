@@ -27,7 +27,7 @@ export function CartButton(): ReactElement {
   const [view, setView] = useState<CartView>('items');
   const checkout = view === 'checkout' && cart.length > 0;
   const destinations = cartDestinations(cart);
-  // Two active voices (or templates, brand kits, songs) cannot make one video: no recipe from this cart.
+  // Two active voices (or brand kits, songs) cannot make one video: no recipe from this cart.
   const conflicts = cartConflicts(cart);
   const [formState, setFormState] = useState<CartPresetFormState>('loading');
   const canSave = conflicts.length === 0 && formState === 'idle';

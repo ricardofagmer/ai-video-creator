@@ -118,7 +118,7 @@ async function LexicalCatalog({
 }) {
   const { t, locale } = await getI18n();
   const { byScore } = data;
-  // A one-kind section groups by its kind's subtype (video, image… or aspect ratio), like a kind tab.
+  // A one-kind section groups by its kind's subtype (video, image…), like a kind tab.
   const groupTab = filters.kind ?? onlyKindOfSection(filters.section);
   const selectedCategory = filters.templateCategory;
   const versions =
@@ -132,12 +132,7 @@ async function LexicalCatalog({
     sectionHasCategories(filters.section) && data.versions.length > 0
       ? templateCategoryTabsOf({ filters, items: data.versions, exact: data.nextCursor === null, customLabels, t: t.catalog, locale })
       : null;
-  const categoryTabsLabel =
-    filters.section === 'references'
-      ? t.catalog.tabs.referenceCategoriesLabel
-      : filters.section === 'images'
-        ? t.catalog.tabs.imageCategoriesLabel
-        : t.catalog.tabs.templateCategoriesLabel;
+  const categoryTabsLabel = filters.section === 'images' ? t.catalog.tabs.imageCategoriesLabel : t.catalog.tabs.referenceCategoriesLabel;
   // Sites hold one subtype only, so a "Sites" heading under the Sites tab would just repeat it.
   // Images sit under one heading per category; a picked category tab already names its only group.
   const groups: CatalogGridGroup[] =

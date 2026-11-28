@@ -59,8 +59,8 @@ export const runsEn: Messages<typeof runsPtBR> = {
     title: 'New run',
     back: '← Runs',
     noRecipesTitle: 'No presets yet',
-    noRecipesDescription: 'Create a preset before starting a run.',
-    newRecipe: 'New preset',
+    noRecipesDescription: 'Finish a video and save it as a preset first.',
+    newRecipe: 'Create a video',
     recipeCard: 'Preset',
     recipeLabel: 'Preset',
     briefCard: 'Brief',
@@ -240,6 +240,17 @@ export const runsEn: Messages<typeof runsPtBR> = {
     fixProviderDescription: (provider) =>
       `The key of the provider ${provider} is not typed in the web. In the terminal, run "studio secrets set", then resume the run.`,
     fixCostDescription: 'The cost limit lives in the preset. Raise limits.costPerRunUsd in the preset or reduce the scope, and start a new run.',
+    fixStageDescription: (stageLabel) =>
+      `Stage ${stageLabel} stopped. Fix the cause in what this stage uses (opens in another tab), then resume: the stage runs again from the step that stopped.`,
+    stageInputsTitle: 'What this stage uses',
+    stageAssetLink: (ref) => `Open ${ref} in the catalog`,
+    stagePresetLink: (stageLabel) => `Open stage ${stageLabel} in the preset (applies to the next runs)`,
+    resumeStage: (stageLabel) => `Resume stage ${stageLabel}`,
+    voiceLabel: 'Narration voice',
+    voiceHelp: 'If the provider refused the current voice, pick another catalog voice; the stage runs again with it.',
+    voiceCurrent: (label) => `${label} (current)`,
+    voicesLoading: 'Loading catalog voices',
+    voicesEmpty: 'No active voice in the catalog. Add a voice to the catalog and come back here.',
   },
   events: {
     status: (statusLabel) => `Status: ${statusLabel}`,
@@ -446,7 +457,6 @@ export const runsEn: Messages<typeof runsPtBR> = {
         : `${count} versions used in this run could not be read from the catalog and were left out.`,
     noTargets: 'No version from this run accepts learnings.',
     assetKinds: {
-      template: 'Template',
       'ai-model': 'AI model',
       reference: 'Reference',
       prompt: 'Prompt',

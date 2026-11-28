@@ -54,7 +54,6 @@ function mediaFactsOf(version: AssetVersion): MediaFacts | null {
     case 'music':
     case 'sfx':
       return { ...base, durationMs: version.details.durationMs, resolution: null };
-    case 'template':
     case 'ai-model':
     case 'reference':
     case 'prompt':

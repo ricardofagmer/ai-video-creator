@@ -88,7 +88,7 @@ async function realCollector(harness: ScheduleHarness, schedule: ScheduleFile, s
       providers: [
         { provide: ScheduleStore, useValue: harness.store },
         { provide: ScheduleRunsReader, useValue: new ScheduleRunsReader(harness.dataHome) },
-        { provide: recipeReaderToken(), useValue: { findVersion: async () => version, unresolved: async () => ({ bindings: [], references: [] }), templateDetails: async () => null } },
+        { provide: recipeReaderToken(), useValue: { findVersion: async () => version, unresolved: async () => ({ bindings: [], references: [] }) } },
         { provide: CostLedgerService, useValue: { monthToDateUsd: spend } },
         SlotFactsCollector,
       ],

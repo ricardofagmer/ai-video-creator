@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@ace/toolbox": "workspace:*",
-    "@ace/video": "workspace:*",
+    "@elevenlabs/elevenlabs-js": "^2.80.0",
     "@nestjs/common": "^11.1.0",
     "@nestjs/core": "^11.1.0",
     "@nestjs/cqrs": "^11.0.0",

@@ -122,6 +122,8 @@ export class RunEngine {
   private async executeOwned(active: ActiveRun, mode: StartMode, control: ControlState): Promise<void> {
     try {
       await this.claim(active, mode);
+      // The binding first: it reopens only the stage that stopped, a corrected brief may reopen more.
+      await this.applyBindingCorrection(active, mode, control);
       await this.applyBriefCorrection(active, mode, control);
       const hold = await this.runControl.holdAtStart(active, control);
       if (hold === null) await this.drive(active);
@@ -157,6 +159,27 @@ export class RunEngine {
       resetStages(run, { fromStageNumber, toStageNumber: stopped }, ownerTexts.briefCorrected);
     });
     await active.emit({ type: 'log', level: 'info', text: ownerTexts.briefCorrected, stepKey: null });
+  }
+
+  /**
+   * A `resume` request may carry one replacement binding (another catalog voice after the provider
+   * refused the bound one, say). The api checked that the slot is bound and the version is active,
+   * non-biometric and of the same kind; the stage workspace verifies the pin again when it resolves
+   * the bindings. It replaces the run's binding with that slot and reopens the stage that stopped.
+   * `recipe.contentHash` keeps naming the pinned preset version the run was drafted from.
+   */
+  private async applyBindingCorrection(active: ActiveRun, mode: StartMode, control: ControlState): Promise<void> {
+    const binding = control.request?.binding;
+    if (mode.kind !== 'owner-resume' || binding === undefined) return;
+    const text = ownerTexts.bindingCorrected(binding.slot, binding.ref);
+    const applied = await active.apply((run) => {
+      const bindings = run.recipe.definition.bindings;
+      if (!bindings.some((candidate) => candidate.slot === binding.slot)) return false;
+      run.recipe.definition.bindings = bindings.map((candidate) => (candidate.slot === binding.slot ? binding : candidate));
+      if (run.cursor !== null) resetStages(run, { fromStageNumber: run.cursor.stageNumber, toStageNumber: run.cursor.stageNumber }, text);
+      return true;
+    });
+    if (applied) await active.emit({ type: 'log', level: 'info', text, stepKey: null });
   }
 
   /** `running` for this pid; a crash first records `interrupted`, and its orphaned step goes back to `pending`. */

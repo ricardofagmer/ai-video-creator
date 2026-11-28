@@ -18,7 +18,6 @@ import { CatalogViewsModule } from './catalog-views.module';
 import { QualityFormulaReconciler } from './quality-formula.reconciler';
 import { ReferencePathValidator } from './reference-path.validator';
 import { ReferenceRoots } from './reference-roots';
-import { TemplatePreviewBackfill } from './template-preview.backfill';
 import { VoiceSampleAudioStreamer } from './voice-sample-audio.streamer';
 import { AudioContentStreamer } from './audio-content.streamer';
 import { ImageContentStreamer } from './image-content.streamer';
@@ -45,7 +44,6 @@ import { ImageContentStreamer } from './image-content.streamer';
     CatalogReferenceService,
     ReferencePathValidator,
     QualityFormulaReconciler,
-    TemplatePreviewBackfill,
     { provide: ReferenceRoots, useFactory: (): ReferenceRoots => new ReferenceRoots(homedir()) },
   ],
 })

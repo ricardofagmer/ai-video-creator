@@ -102,6 +102,12 @@ export function skillTextsField(skills: readonly AssetText[] | undefined): { ski
   return { skillTexts: skills.map(delimitAssetText) };
 }
 
+/** The preset's bound prompts as one delimited block each, or nothing; every agent packet carries them. */
+export function promptTextsField(prompts: readonly AssetText[] | undefined): { promptTexts?: string[] } {
+  if (prompts === undefined || prompts.length === 0) return {};
+  return { promptTexts: prompts.map(delimitAssetText) };
+}
+
 /** `StageBrief.learnings` as the brief step wrote it: per ref, capped and cut off (R2-07). */
 export type BriefLearnings = NonNullable<StageBrief['learnings']>;
 

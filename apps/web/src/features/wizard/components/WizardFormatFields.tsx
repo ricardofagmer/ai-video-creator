@@ -1,11 +1,12 @@
 'use client';
 
-import { type Recipe } from '@studio/shared/recipes';
+import { LanguageSchema, type Language, type Recipe } from '@studio/shared/recipes';
 import { FormField, Input, Select } from '@studio/ui';
 import { type ReactElement } from 'react';
 import layout from '@/features/common/layout.module.css';
+import { languageLabels } from '@/features/recipes/recipe-labels';
 import { useWebMessages } from '@/lib/i18n/client';
-import { formatOfRecipe, formatPresetIds, presetFormat, resolveFormat, type FormatPresetId, type WizardFormat } from '../wizard-format';
+import { formatOfRecipe, formatPresetIds, resolveFormat, withPreset, type FormatPresetId, type FormatProblem, type WizardFormat, type WizardFormatField } from '../wizard-format';
 
 interface WizardFormatFieldsProps {
   base: Recipe;
@@ -14,21 +15,47 @@ interface WizardFormatFieldsProps {
   onChange: (format: WizardFormat) => void;
 }
 
-type SizeField = 'width' | 'height' | 'fps';
+/** The first field of the format step; the flow puts the keyboard here when the answer is not valid. */
+export const FORMAT_FIRST_FIELD_ID = 'criar-formato-largura';
 
-const fieldIds: Readonly<Record<SizeField, string>> = {
-  width: 'criar-formato-largura',
+const formatFieldIds: Readonly<Record<WizardFormatField, string>> = {
+  width: FORMAT_FIRST_FIELD_ID,
   height: 'criar-formato-altura',
   fps: 'criar-formato-fps',
+  durationMin: 'criar-formato-duracao-min',
+  durationMax: 'criar-formato-duracao-max',
+  integratedLufs: 'criar-formato-lufs',
+  truePeakDbtp: 'criar-formato-pico',
 };
+
+const sizeFields: ReadonlySet<WizardFormatField> = new Set(['width', 'height', 'fps']);
+
+/** The field each problem is shown under, so the message sits beside what to fix. */
+const problemField: Readonly<Record<FormatProblem, WizardFormatField>> = {
+  size: 'width',
+  aspect: 'width',
+  fps: 'fps',
+  duration: 'durationMin',
+  loudness: 'integratedLufs',
+  peak: 'truePeakDbtp',
+};
+
+const fieldOrder: readonly WizardFormatField[] = ['width', 'height', 'fps', 'durationMin', 'durationMax', 'integratedLufs', 'truePeakDbtp'];
+
+const languageOptions = LanguageSchema.options.map((language) => ({ value: language, label: languageLabels[language] }));
 
 function isPresetId(value: string): value is FormatPresetId {
   return formatPresetIds.some((id) => id === value);
 }
 
+function isLanguage(value: string): value is Language {
+  return LanguageSchema.safeParse(value).success;
+}
+
 /**
  * The video format: a suggested size for YouTube, Instagram, Facebook, TikTok or the traditional
- * 16:9, or "Custom" with width, height and fps typed. Only 16:9, 9:16 and 1:1 canvases are accepted.
+ * 16:9, or "Custom" with width, height and fps typed, plus the duration range, loudness, peak and
+ * language. Only 16:9, 9:16 and 1:1 canvases are accepted.
  */
 export function WizardFormatFields({ base, format, onChange }: WizardFormatFieldsProps): ReactElement {
   const t = useWebMessages();
@@ -37,21 +64,41 @@ export function WizardFormatFields({ base, format, onChange }: WizardFormatField
   const result = resolveFormat(shown);
   const problem = result.kind === 'invalid' ? result.problem : null;
 
+  const labels: Readonly<Record<WizardFormatField, string>> = {
+    width: texts.width,
+    height: texts.height,
+    fps: texts.fps,
+    durationMin: texts.durationMin,
+    durationMax: texts.durationMax,
+    integratedLufs: texts.integratedLufs,
+    truePeakDbtp: texts.truePeakDbtp,
+  };
+  const problemTexts: Readonly<Record<FormatProblem, string>> = {
+    size: texts.sizeInvalid,
+    aspect: texts.aspectInvalid,
+    fps: texts.fpsInvalid,
+    duration: texts.durationInvalid,
+    loudness: texts.loudnessInvalid,
+    peak: texts.peakInvalid,
+  };
+
   function choosePreset(value: string): void {
     if (!isPresetId(value)) return;
-    onChange(value === 'custom' ? { ...shown, preset: 'custom' } : presetFormat(value));
+    onChange(value === 'custom' ? { ...shown, preset: 'custom' } : withPreset(shown, value));
   }
 
-  function changeSize(field: SizeField, value: string): void {
+  function changeField(field: WizardFormatField, value: string): void {
     // A typed size is the owner's own: the field moves to "Custom" so the preset no longer claims it.
-    onChange({ ...shown, preset: 'custom', [field]: value });
+    onChange(sizeFields.has(field) ? { ...shown, preset: 'custom', [field]: value } : { ...shown, [field]: value });
   }
-
-  const sizeError = problem === 'size' ? texts.sizeInvalid : problem === 'aspect' ? texts.aspectInvalid : undefined;
 
   return (
     <section aria-label={texts.legend} className={layout.stack}>
-      <FormField id="criar-formato" label={texts.legend} help={result.kind === 'valid' ? texts.summary(result.format.aspect, result.format.canvas.width, result.format.canvas.height, result.format.fps) : undefined}>
+      <FormField
+        id="criar-formato"
+        label={texts.legend}
+        help={result.kind === 'valid' ? texts.summary(result.format.aspect, result.format.canvas.width, result.format.canvas.height, result.format.fps) : texts.presetHelp}
+      >
         {(control) => (
           <Select
             {...control}
@@ -62,19 +109,30 @@ export function WizardFormatFields({ base, format, onChange }: WizardFormatField
         )}
       </FormField>
       <div className={layout.fieldGrid}>
-        <FormField id={fieldIds.width} label={texts.width} error={sizeError}>
-          {({ invalid, ...control }) => (
-            <Input {...control} type="number" inputMode="numeric" min={16} max={7680} invalid={invalid} value={shown.width} onChange={(event) => changeSize('width', event.currentTarget.value)} />
-          )}
-        </FormField>
-        <FormField id={fieldIds.height} label={texts.height}>
-          {({ invalid, ...control }) => (
-            <Input {...control} type="number" inputMode="numeric" min={16} max={7680} invalid={invalid} value={shown.height} onChange={(event) => changeSize('height', event.currentTarget.value)} />
-          )}
-        </FormField>
-        <FormField id={fieldIds.fps} label={texts.fps} error={problem === 'fps' ? texts.fpsInvalid : undefined}>
-          {({ invalid, ...control }) => (
-            <Input {...control} type="number" inputMode="numeric" min={1} max={120} invalid={invalid} value={shown.fps} onChange={(event) => changeSize('fps', event.currentTarget.value)} />
+        {fieldOrder.map((field) => (
+          <FormField key={field} id={formatFieldIds[field]} label={labels[field]} error={problem !== null && problemField[problem] === field ? problemTexts[problem] : undefined}>
+            {({ invalid, ...control }) => (
+              <Input
+                {...control}
+                inputMode={sizeFields.has(field) ? 'numeric' : field === 'integratedLufs' || field === 'truePeakDbtp' ? 'text' : 'decimal'}
+                invalid={invalid}
+                value={shown[field]}
+                onChange={(event) => changeField(field, event.currentTarget.value)}
+              />
+            )}
+          </FormField>
+        ))}
+        <FormField id="criar-formato-idioma" label={texts.language}>
+          {(control) => (
+            <Select
+              {...control}
+              options={languageOptions}
+              value={shown.language}
+              onChange={(event) => {
+                const value = event.currentTarget.value;
+                if (isLanguage(value)) onChange({ ...shown, language: value });
+              }}
+            />
           )}
         </FormField>
       </div>

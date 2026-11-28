@@ -1,6 +1,6 @@
 # Project Index
 
-Generated facts at commit `6ebb6b7ffcf4` (2026-11-25T20:05:04.511Z). Detail and sources: [index.json](index.json).
+Generated facts at commit `851d2578e1d3` (2026-11-27T22:45:20.390Z). Detail and sources: [index.json](index.json).
 Regenerate with `engineos index refresh`. Narrative and rationale live in the docs linked at the end.
 
 ## Start here (6)
@@ -14,7 +14,7 @@ Regenerate with `engineos index refresh`. Narrative and rationale live in the do
 
 ## Packages (15)
 
-- `.` node; entry: none; commands: ace, build, dev, lint, test, typecheck
+- `.` node; entry: none; commands: build, dev, lint, test, typecheck
 - `apps/api` nestjs; entry: `apps/api/src/main.ts`; commands: build, lint, start, test, typecheck
 - `apps/portal` next; entry: `apps/portal/src/app/layout.tsx`, `apps/portal/src/app/page.tsx`; commands: build, dev, lint, typecheck
 - `apps/shell` node; entry: `apps/shell/dist/main.js`, `apps/shell/src/main.ts`; commands: build, lint, package, package:dmg, test, typecheck
@@ -22,11 +22,11 @@ Regenerate with `engineos index refresh`. Narrative and rationale live in the do
 - `apps/web` next; entry: `apps/web/src/app/layout.tsx`, `apps/web/src/app/page.tsx`; commands: build, dev, lint, start, typecheck
 - `packages/core` nestjs; entry: none; commands: build, lint, prisma:generate, prisma:migrate:deploy, test, typecheck
 - `packages/eslint-config` node; entry: none; commands: none
-- `packages/hyperframes` node; entry: `packages/hyperframes/dist/index.js`, `packages/hyperframes/src/index.ts`; commands: build, typecheck
+- `packages/hyperframes` node; entry: `packages/hyperframes/dist/index.js`, `packages/hyperframes/src/index.ts`; commands: build, test, typecheck
 - `packages/shared` node; entry: none; commands: build, lint, test, typecheck
 - ... 5 more in index.json
 
-## Modules (154)
+## Modules (149)
 
 - `apps`
 - `apps/api/src/__tests__`
@@ -68,7 +68,7 @@ Regenerate with `engineos index refresh`. Narrative and rationale live in the do
 - `apps/shell/src/setup`
 - `apps/shell/src/state`
 - `apps/shell/src/test-support`
-- ... 114 more in index.json
+- ... 109 more in index.json
 
 ## Routes (106)
 
@@ -78,7 +78,6 @@ Regenerate with `engineos index refresh`. Narrative and rationale live in the do
 - `GET /` in `apps/api/src/curations/curations.controller.ts`
 - `GET /` in `apps/api/src/health/health.controller.ts`
 - `GET /` in `apps/api/src/insights/insights.controller.ts`
-- `GET /` in `apps/api/src/metrics/metric-imports.controller.ts`
 - `GET /` in `apps/api/src/recipes/recipes.controller.ts`
 - `GET /` in `apps/api/src/runs/runs.controller.ts`
 - `GET /` in `apps/api/src/schedules/schedules.controller.ts`
@@ -92,6 +91,7 @@ Regenerate with `engineos index refresh`. Narrative and rationale live in the do
 - `POST /` in `apps/api/src/recipes/recipes.controller.ts`
 - `POST /` in `apps/api/src/runs/runs.controller.ts`
 - `POST /` in `apps/api/src/schedules/schedules.controller.ts`
+- `POST /` in `apps/api/src/search/search.controller.ts`
 - ... 86 more in index.json
 
 ## Data models and migrations (30)

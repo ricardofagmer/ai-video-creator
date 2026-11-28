@@ -31,7 +31,7 @@ function isPipelineTab(key: string): key is PipelineTab {
 }
 
 /**
- * Step 2 "Add to pipeline": catalog sites, skills, templates, prompts, AI models, music and brand
+ * Step 2 "Add to pipeline": catalog sites, skills, prompts, AI models, music and brand
  * kits, one tab each, added to the run beside the references so the writer and the director read them.
  */
 export function WizardPipelineStep({ items, referenceCount, onChange }: WizardPipelineStepProps): ReactElement {

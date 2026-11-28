@@ -1,5 +1,5 @@
 import { OutputContractSchema, PacketTypeSchema, type ReviewPacket } from '@studio/shared/agents';
-import { guardSection, renderPacketBody, skillsStableBlock, withSkillsMoved, type RolePrompt } from './prompt-common';
+import { guardSection, renderPacketBody, guidanceStableBlock, withGuidanceMoved, PROMPT_ASSETS_LINE, type RolePrompt } from './prompt-common';
 
 const contract = OutputContractSchema.enum.ReviewVerdict;
 
@@ -12,9 +12,10 @@ const contract = OutputContractSchema.enum.ReviewVerdict;
  * evaluator@5 (2026-11-24) a missing, vague or unsupported main message is never a blocking issue on
  * its own: the work is judged on everything else it was given (owner decision: never stop).
  * evaluator@6 (2026-11-26) the owner's bound skills, in the stable block, are part of what is judged.
+ * evaluator@7 (2026-11-27) one preset prompt slot: every bound prompt, in the stable block, is the owner's instructions for this role too.
  */
 export const reviewerPrompt: RolePrompt<ReviewPacket> = {
-  version: 'evaluator@6',
+  version: 'evaluator@7',
   system: [
     'You are the Reviewer of a video studio. You score generated work against a rubric and give evidence.',
     'Task:',
@@ -27,10 +28,11 @@ export const reviewerPrompt: RolePrompt<ReviewPacket> = {
     '- You never decide pass or fail; the engine does (constraints.passDecisionIsEngines). Report blocking issues plainly.',
     '- Set retryRecommended only when a revision would clearly fix a blocking issue, and then give one concrete, actionable retryInstruction. Otherwise leave retryInstruction empty.',
     '- inputs.skillTexts, when present, are the skills the owner chose for this recipe (the bound skill block above). Judge whether the work follows their method and rules, and cite the gap as evidence when it does not.',
+    `- ${PROMPT_ASSETS_LINE}`,
     guardSection(contract),
   ].join('\n'),
   render: (packet) => ({
-    stablePrefix: skillsStableBlock(packet.inputs.skillTexts, 'The work under review must follow their method and rules.'),
-    body: renderPacketBody(PacketTypeSchema.enum.ReviewPacket, withSkillsMoved(packet)),
+    stablePrefix: guidanceStableBlock(packet.inputs, 'The work under review must follow their method and rules.'),
+    body: renderPacketBody(PacketTypeSchema.enum.ReviewPacket, withGuidanceMoved(packet)),
   }),
 };

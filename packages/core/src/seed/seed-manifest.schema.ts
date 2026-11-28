@@ -7,7 +7,6 @@ import {
   PromptDetailsSchema,
   ProvenanceSchema,
   RelativePathSchema,
-  TemplateDetailsSchema,
   assetVersionBaseShape,
 } from '@studio/shared/catalog';
 import { RecipeIdSchema } from '@studio/shared/recipes';
@@ -38,19 +37,6 @@ const entryBaseShape = {
   origin: SeedOriginSchema,
   notes: assetVersionBaseShape.notes.default(''),
 };
-
-/** A Remotion composition of the absorbed `@ace/video` package; content is its source folder. */
-const TemplateSeedEntrySchema = z
-  .object({
-    ...entryBaseShape,
-    type: z.literal('template'),
-    sourceFolder: RelativePathSchema,
-    details: TemplateDetailsSchema.omit({ inputSchema: true, sceneSchema: true }),
-    /** JSON Schema files under `seeds/templates/`, mirroring the composition's zod props. */
-    inputSchemaFile: RelativePathSchema,
-    sceneSchemaFile: RelativePathSchema.nullable(),
-  })
-  .strict();
 
 /** The brand palette; content is the canonical JSON of `details`. */
 const BrandKitSeedEntrySchema = z
@@ -114,7 +100,6 @@ const MusicSeedEntrySchema = z
   .strict();
 
 const SeedEntrySchema = z.discriminatedUnion('type', [
-  TemplateSeedEntrySchema,
   BrandKitSeedEntrySchema,
   SkillSetSeedEntrySchema,
   ProviderVoiceSeedEntrySchema,
@@ -122,7 +107,6 @@ const SeedEntrySchema = z.discriminatedUnion('type', [
   MusicSeedEntrySchema,
 ]);
 export type SeedEntry = z.infer<typeof SeedEntrySchema>;
-export type TemplateSeedEntry = z.infer<typeof TemplateSeedEntrySchema>;
 export type BrandKitSeedEntry = z.infer<typeof BrandKitSeedEntrySchema>;
 export type SkillSetSeedEntry = z.infer<typeof SkillSetSeedEntrySchema>;
 export type ProviderVoiceSeedEntry = z.infer<typeof ProviderVoiceSeedEntrySchema>;

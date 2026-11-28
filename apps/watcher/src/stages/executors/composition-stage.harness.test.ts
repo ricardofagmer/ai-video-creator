@@ -1,7 +1,6 @@
 import 'reflect-metadata';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { inspect } from 'node:util';
@@ -9,11 +8,10 @@ import { Module, type LoggerService } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { CqrsModule, QueryBus, QueryHandler, type IQueryHandler } from '@nestjs/cqrs';
 import { type z } from 'zod';
-import { type FolderFileSource, type FolderVersionSource } from '@studio/core/asset-store';
 import { GetAssetVersionQuery } from '@studio/core/catalog';
 import { type CheckedRenderRuntime, type RenderRuntimeAnswer } from '@studio/hyperframes';
 import { type AgentsPort, type ScenesOutput, type ScriptOutput } from '@studio/shared/agents';
-import { type AssetVersion, type JsonObject, type TemplateDetails } from '@studio/shared/catalog';
+import { type AssetVersion, type JsonObject } from '@studio/shared/catalog';
 import { hyperframesPaths, type HyperframesRefusalReason } from '@studio/shared/hyperframes';
 import type {
   AssetResolverPort,
@@ -44,7 +42,7 @@ import { CompositionExecutor } from './composition.executor';
 /*
  * Test-only harness for the `composition` stage executor (SPEC 0008 R4H-FP). The real executor
  * runs against an `fs.mkdtemp` world: a run folder with the narration, script and scenes inputs,
- * a scratch root, a template folder and a data home root with no `hyperframes/` folder. Doubles sit
+ * a scratch root and a data home root with no `hyperframes/` folder. Doubles sit
  * at the boundaries only: the tool runner (records every request, writes a fake output, never
  * starts a process), the HyperFrames stage ports (record every call and answer the render runtime
  * gate as scripted; the gate's own checks are tested in `@studio/hyperframes`), the cost ledger, the provider modes, the clock
@@ -56,8 +54,8 @@ const FIXTURE_DIR = resolve(__dirname, '../../../fixtures/product-tour-16x9');
 
 export const STEP_KEY = 'composition:execute:1';
 export const COMPOSITION_STAGE: StageLocation = { stageNumber: 8, stageId: 'composition' };
-export const HYPERFRAMES_TEMPLATE_REF = 'hf-title-card@1';
-export const REMOTION_TEMPLATE_REF = 'product-tour-template@1';
+/** The name the executor gives its own composition in render events and owner texts. */
+export const COMPOSITION_REF = 'studio-composition';
 export const BRAND_KIT_REF = 'studio-brand@1';
 export const BRAND_ACCENT = '#123abc';
 export const FAKE_BIN_PATH = '/opt/studio-test/node_modules/hyperframes/bin/hyperframes.mjs';
@@ -73,77 +71,7 @@ export const PT_BR_DISCLOSURE = 'Voz gerada por IA.';
 const NARRATION_INDEX_PATH = 'stages/07-narration/narration-index.json';
 const SCRIPT_PATH = 'stages/04-script/script.json';
 const SCENES_PATH = 'stages/06-scenes/scenes.json';
-const FOLDER_MIME_TYPE = 'application/vnd.studio.folder+json';
 const FIXED_NOW = new Date('2026-11-21T12:00:00.000Z');
-
-/** The seed title card's flat schema (`seeds/templates/hyperframes/title-card.input.schema.json`). */
-export const TITLE_CARD_INPUT_SCHEMA: JsonObject = {
-  type: 'object',
-  additionalProperties: false,
-  required: ['title'],
-  properties: {
-    title: { type: 'string', maxLength: 120 },
-    hook: { type: 'string', maxLength: 200 },
-    disclosure: { type: 'string', maxLength: 200 },
-    accent: { type: 'string', format: 'color', default: '#f97316' },
-    durationS: { type: 'number', default: 30 },
-  },
-};
-
-/** The title card plus one non-vocabulary string and one boolean with a default (section 5.3). */
-export const VARIABLES_INPUT_SCHEMA: JsonObject = {
-  type: 'object',
-  additionalProperties: false,
-  required: ['title'],
-  properties: {
-    title: { type: 'string', maxLength: 120 },
-    hook: { type: 'string', maxLength: 200 },
-    disclosure: { type: 'string', maxLength: 200 },
-    accent: { type: 'string', format: 'color', default: '#f97316' },
-    durationS: { type: 'number' },
-    tagline: { type: 'string', maxLength: 200 },
-    showLogo: { type: 'boolean', default: false },
-  },
-};
-
-export const DEFAULT_TEMPLATE_FILES: Readonly<Record<string, string>> = {
-  'index.html':
-    '<!doctype html><html><head><link rel="stylesheet" href="style.css" /></head>' +
-    '<body><div id="card" data-composition-id="TitleCard" data-no-timeline><h1 data-var-text="title"></h1></div></body></html>',
-  'style.css': 'body { margin: 0; background: #000; }',
-};
-
-export function hyperframesDetails(overrides: Partial<TemplateDetails> = {}): TemplateDetails {
-  return {
-    engine: 'hyperframes',
-    compositionId: 'TitleCard',
-    canvas: { width: 1920, height: 1080 },
-    aspect: '16:9',
-    fps: 30,
-    duration: { minSec: 5, maxSec: 120 },
-    inputSchema: TITLE_CARD_INPUT_SCHEMA,
-    sceneSchema: null,
-    cameraMoves: [],
-    transitions: [],
-    ...overrides,
-  };
-}
-
-export function remotionDetails(overrides: Partial<TemplateDetails> = {}): TemplateDetails {
-  return {
-    engine: 'remotion',
-    compositionId: 'ProductTour16x9',
-    canvas: { width: 1920, height: 1080 },
-    aspect: '16:9',
-    fps: 30,
-    duration: { minSec: 45, maxSec: 90 },
-    inputSchema: { type: 'object' },
-    sceneSchema: { type: 'object' },
-    cameraMoves: [],
-    transitions: [],
-    ...overrides,
-  };
-}
 
 export function scriptFixture(overrides: Partial<ScriptOutput> = {}): ScriptOutput {
   return {
@@ -253,7 +181,6 @@ export type FakeRunnerReply = { status: 'ok'; result: unknown } | { status: 'fai
 
 function outputOf(request: ToolRunnerRequest): string | null {
   switch (request.command) {
-    case 'render':
     case 'slate-render':
     case 'hyperframes-render':
       return request.output;
@@ -262,24 +189,13 @@ function outputOf(request: ToolRunnerRequest): string | null {
   }
 }
 
-async function listFileNames(folder: string): Promise<string[]> {
-  const entries = await readdir(folder, { withFileTypes: true });
-  return entries
-    .filter((entry) => entry.isFile())
-    .map((entry) => entry.name)
-    .sort();
-}
-
 /** Records every request and answers it; `super.run` (the real child process) is never called. */
 export class RecordingToolRunner extends ToolRunner {
   readonly requests: ToolRunnerRequest[] = [];
-  /** The staged copy's file names as they were when each `hyperframes-render` request arrived. */
-  readonly stagedTemplateFiles: string[][] = [];
   reply: FakeRunnerReply = { status: 'ok', result: { durationS: 50, renderSeconds: RENDER_SECONDS } };
 
   override async run<T>(request: ToolRunnerRequest, resultSchema: z.ZodType<T, unknown>): Promise<ToolRunOutcome<T>> {
     this.requests.push(request);
-    if (request.command === 'hyperframes-render') this.stagedTemplateFiles.push(await listFileNames(request.templateDir));
     if (this.reply.status === 'failed') return { status: 'failed', kind: this.reply.kind, message: this.reply.message };
     const output = outputOf(request);
     if (output !== null) await writeFile(output, 'fake composition bytes');
@@ -305,25 +221,13 @@ export function onlyRequest<Command extends ToolRunnerRequest['command']>(
   return request;
 }
 
-async function listFolder(folder: string): Promise<FolderFileSource[]> {
-  const files: FolderFileSource[] = [];
-  for (const name of await listFileNames(folder)) {
-    const absolutePath = join(folder, name);
-    const bytes = await readFile(absolutePath);
-    files.push({ relativePath: name, absolutePath, sizeBytes: bytes.byteLength, contentHash: createHash('sha256').update(bytes).digest('hex') });
-  }
-  return files;
-}
-
-/** The SPEC 0008 stage ports with both members answered in memory and every call recorded. */
+/** The SPEC 0008 stage ports answered in memory, every call recorded. */
 export class RecordingHyperframesPorts implements HyperframesStagePorts {
   readonly calls: string[] = [];
   /** The settings of every `renderRuntime` call, in order. */
   readonly runtimeSettings: EngineRuntimeSettings[] = [];
   /** When set, the render runtime gate refuses with this reason instead of answering a ready runtime. */
   refusal: HyperframesRefusalReason | null = null;
-  /** Changes the folder listing (the manifest the copy is checked against) before it is returned. */
-  listingEdit: (files: FolderFileSource[]) => FolderFileSource[] = (files) => files;
 
   constructor(readonly dataHomeRoot: string) {}
 
@@ -332,11 +236,6 @@ export class RecordingHyperframesPorts implements HyperframesStagePorts {
     this.runtimeSettings.push(settings);
     if (this.refusal !== null) return { status: 'refused', reason: this.refusal };
     return { status: 'ready', runtime: readyRenderRuntime(this.dataHomeRoot, settings) };
-  }
-
-  async listTemplateFiles(source: FolderVersionSource): Promise<FolderFileSource[]> {
-    this.calls.push('listTemplateFiles');
-    return this.listingEdit(await listFolder(source.absolutePath));
   }
 }
 
@@ -442,17 +341,6 @@ function brandKitVersion(): AssetVersion {
   };
 }
 
-function templateVersion(asset: ResolvedAsset, details: TemplateDetails): AssetVersion {
-  return {
-    ...versionBase(asset.ref.split('@')[0] ?? 'template', asset.contentHash),
-    kind: 'template',
-    layout: 'folder',
-    mimeType: FOLDER_MIME_TYPE,
-    storage: { mode: 'reference', absolutePath: asset.absolutePath },
-    details,
-  };
-}
-
 @Module({})
 class CompositionCatalogTestModule {}
 
@@ -483,9 +371,7 @@ function stageInput(name: string, fromStage: StageInput['fromStage'], path: stri
 export interface CompositionHarnessOptions {
   /** The `render` provider is live (default) or mock. */
   renderLive?: boolean;
-  template?: TemplateDetails;
-  templateFiles?: Readonly<Record<string, string>>;
-  /** A brand kit is bound next to the template (default true). */
+  /** A brand kit is bound (default true). */
   brandKit?: boolean;
   script?: ScriptOutput;
   narrationS?: number;
@@ -502,7 +388,6 @@ export interface CompositionHarness {
   scratchRoot: string;
   ownerHome: string;
   runDir: string;
-  templateRef: string;
   compositionOutputPath: string;
   runner: RecordingToolRunner;
   ports: RecordingHyperframesPorts;
@@ -521,14 +406,10 @@ export async function createCompositionHarness(options: CompositionHarnessOption
   const dataHomeRoot = join(root, options.dataHomeDirName ?? 'data-home');
   const scratchRoot = join(root, options.scratchDirName ?? 'scratch');
   const ownerHome = join(root, 'owner-home');
-  const templateSource = join(root, 'template-source');
   const run = await readRunFile(FIXTURE_DIR);
   const runDir = join(root, 'runs', run.runId);
-  await Promise.all([mkdir(dataHomeRoot, { recursive: true }), mkdir(scratchRoot, { recursive: true }), mkdir(templateSource, { recursive: true })]);
-  for (const [name, text] of Object.entries(options.templateFiles ?? DEFAULT_TEMPLATE_FILES)) await writeFile(join(templateSource, name), text);
+  await Promise.all([mkdir(dataHomeRoot, { recursive: true }), mkdir(scratchRoot, { recursive: true })]);
 
-  const template = options.template ?? hyperframesDetails();
-  const templateRef = template.engine === 'hyperframes' ? HYPERFRAMES_TEMPLATE_REF : REMOTION_TEMPLATE_REF;
   const narrationS = options.narrationS ?? 50;
   await writeRunJson(runDir, NARRATION_INDEX_PATH, {
     format: 1,
@@ -546,19 +427,6 @@ export async function createCompositionHarness(options: CompositionHarnessOption
   await writeRunJson(runDir, SCRIPT_PATH, options.script ?? scriptFixture());
   await writeRunJson(runDir, SCENES_PATH, scenesFixture());
 
-  const templateAsset: ResolvedAsset = {
-    ref: templateRef,
-    kind: 'template',
-    assetStatus: 'active',
-    contentHash: createHash('sha256').update(templateRef).digest('hex'),
-    sizeBytes: 1024,
-    mimeType: FOLDER_MIME_TYPE,
-    layout: 'folder',
-    sensitivity: 'normal',
-    license: null,
-    storage: 'reference',
-    absolutePath: templateSource,
-  };
   const brandKitAsset: ResolvedAsset = {
     ref: BRAND_KIT_REF,
     kind: 'brand-kit',
@@ -573,9 +441,8 @@ export async function createCompositionHarness(options: CompositionHarnessOption
     absolutePath: join(root, 'store', 'brand-kit.json'),
   };
   const withBrandKit = options.brandKit ?? true;
-  const assets = withBrandKit ? [templateAsset, brandKitAsset] : [templateAsset];
-  const versions = new Map<string, AssetVersion>([[templateRef, templateVersion(templateAsset, template)]]);
-  if (withBrandKit) versions.set(BRAND_KIT_REF, brandKitVersion());
+  const assets = withBrandKit ? [brandKitAsset] : [];
+  const versions = new Map<string, AssetVersion>(withBrandKit ? [[BRAND_KIT_REF, brandKitVersion()]] : []);
 
   const logs = new CapturingLogger();
   const catalogReads: string[] = [];
@@ -647,12 +514,7 @@ export async function createCompositionHarness(options: CompositionHarnessOption
       templateId: 'composition',
       renderedAt: FIXED_NOW.toISOString(),
       instructions: '',
-      bindings: withBrandKit
-        ? [
-            { slot: 'template', ref: templateRef },
-            { slot: 'brand-kit', ref: BRAND_KIT_REF },
-          ]
-        : [{ slot: 'template', ref: templateRef }],
+      bindings: withBrandKit ? [{ slot: 'brand-kit', ref: BRAND_KIT_REF }] : [],
       inputs,
       checks: ['outputs-present'],
       declaredOutputs: [...declaredOutputs],
@@ -688,7 +550,6 @@ export async function createCompositionHarness(options: CompositionHarnessOption
     scratchRoot,
     ownerHome,
     runDir,
-    templateRef,
     compositionOutputPath: resolveInsideRun(runDir, composition.path),
     runner,
     ports,

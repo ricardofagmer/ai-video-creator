@@ -10,7 +10,6 @@ import {
   ReferenceDetailsSchema,
   SfxDetailsSchema,
   SkillDetailsSchema,
-  TemplateDetailsSchema,
 } from './kind-details';
 import { LicenseSchema, ProvenanceSchema } from './provenance';
 
@@ -100,9 +99,6 @@ export const assetVersionBaseShape = {
   embedding: z.array(z.number().finite()).min(1).max(4096).optional(),
 };
 
-export const TemplateAssetVersionSchema = z
-  .object({ ...assetVersionBaseShape, kind: z.literal('template'), details: TemplateDetailsSchema })
-  .strict();
 export const AiModelAssetVersionSchema = z
   .object({ ...assetVersionBaseShape, kind: z.literal('ai-model'), details: AiModelDetailsSchema })
   .strict();
@@ -130,7 +126,6 @@ export const BrandKitAssetVersionSchema = z
 
 /** The variants without the cross-field rules, for callers that need `.options` or per-kind schemas. */
 export const AssetVersionVariantsSchema = z.discriminatedUnion('kind', [
-  TemplateAssetVersionSchema,
   AiModelAssetVersionSchema,
   ReferenceAssetVersionSchema,
   PromptAssetVersionSchema,

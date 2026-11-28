@@ -9,7 +9,7 @@ import { type WebMessages } from '@/messages';
 import { describeRunError } from '../run-error-text';
 import { browserRunsApi } from '../runs-api';
 import { GateDecisionActions, type AwaitedGate, type GateDecisionLabels } from './GateDecisionActions';
-import { RunFixDialog, assetHref, fixOf, presetHref, type RunFix } from './RunFixDialog';
+import { RunFixDialog, StageInputLinks, assetHref, fixOf, presetHref, type RunFix } from './RunFixDialog';
 
 type WaitingState = Extract<RunFile['state'], { status: 'waiting' }>;
 
@@ -119,6 +119,7 @@ function ResumeAction({ runId, onChanged }: { runId: string; onChanged: () => vo
 /** The address or page the warning is about, shown under "what to do" so the owner can open it. */
 function FixLink({ run, fix, texts }: { run: RunFile; fix: RunFix; texts: WaitingTexts }): ReactElement | null {
   if (fix.kind === 'provider') return null;
+  if (fix.kind === 'stage') return <StageInputLinks run={run} fix={fix} />;
   if (fix.kind === 'asset') return <Link href={assetHref(fix.ref)}>{texts.assetLink(fix.ref)}</Link>;
   if (fix.kind === 'cost') return <Link href={presetHref(run.recipe.ref)}>{texts.presetLink(run.recipe.ref)}</Link>;
   const sourceUrl = run.brief.sourceUrl;
@@ -145,7 +146,7 @@ export function RunWaitingNotice({ run, state, onChanged }: RunWaitingNoticeProp
   const { locale } = useI18n();
   const texts = t.runs.waiting;
   const gate = awaitedGateOf(state.cause);
-  const fix = fixOf(state.cause);
+  const fix = fixOf(state.cause, run);
   const [fixing, setFixing] = useState(false);
   const fixButton =
     fix === null ? null : (

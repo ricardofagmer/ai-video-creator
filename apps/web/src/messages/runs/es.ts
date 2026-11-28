@@ -59,8 +59,8 @@ export const runsEs: Messages<typeof runsPtBR> = {
     title: 'Nueva ejecución',
     back: '← Ejecuciones',
     noRecipesTitle: 'Aún no hay presets',
-    noRecipesDescription: 'Crea un preset antes de iniciar una ejecución.',
-    newRecipe: 'Nuevo preset',
+    noRecipesDescription: 'Termina un video y guárdalo como preset primero.',
+    newRecipe: 'Crear un video',
     recipeCard: 'Preset',
     recipeLabel: 'Preset',
     briefCard: 'Briefing',
@@ -241,6 +241,17 @@ export const runsEs: Messages<typeof runsPtBR> = {
     fixProviderDescription: (provider) =>
       `La clave del proveedor ${provider} no se escribe en la web. En la terminal, ejecuta "studio secrets set" y luego reanuda la ejecución.`,
     fixCostDescription: 'El límite de costo está en el preset. Sube limits.costPerRunUsd en el preset o reduce el alcance, e inicia una nueva ejecución.',
+    fixStageDescription: (stageLabel) =>
+      `La etapa ${stageLabel} se detuvo. Corrige la causa en lo que usa esta etapa (se abre en otra pestaña) y reanuda: la etapa vuelve a correr desde el paso que se detuvo.`,
+    stageInputsTitle: 'Lo que usa esta etapa',
+    stageAssetLink: (ref) => `Abrir ${ref} en el catálogo`,
+    stagePresetLink: (stageLabel) => `Abrir la etapa ${stageLabel} en el preset (vale para las próximas ejecuciones)`,
+    resumeStage: (stageLabel) => `Reanudar la etapa ${stageLabel}`,
+    voiceLabel: 'Voz de la narración',
+    voiceHelp: 'Si el proveedor rechazó la voz actual, elige otra voz del catálogo; la etapa se ejecuta de nuevo con ella.',
+    voiceCurrent: (label) => `${label} (actual)`,
+    voicesLoading: 'Cargando las voces del catálogo',
+    voicesEmpty: 'No hay ninguna voz activa en el catálogo. Añade una voz al catálogo y vuelve aquí.',
   },
   events: {
     status: (statusLabel) => `Estado: ${statusLabel}`,
@@ -448,7 +459,6 @@ export const runsEs: Messages<typeof runsPtBR> = {
         : `${count} versiones usadas en esta ejecución no se pudieron leer en el catálogo y quedaron fuera.`,
     noTargets: 'Ninguna versión de esta ejecución acepta aprendizajes.',
     assetKinds: {
-      template: 'Plantilla',
       'ai-model': 'Modelo de IA',
       reference: 'Referencia',
       prompt: 'Prompt',

@@ -25,7 +25,6 @@ function sectionCount(counts: CatalogKindCounts, section: CatalogSection): numbe
 const sectionGlyphs: Record<CatalogSection, StudioGlyphName> = {
   references: 'film',
   sites: 'magnifier',
-  templates: 'clapperboard',
   images: 'camera',
   prompts: 'script',
   'ai-writing': 'sparkles',
@@ -66,7 +65,7 @@ export function kindTabsOf(filters: CatalogFilters, counts: CatalogKindCounts | 
 }
 
 /**
- * The category tabs of Video templates, References or Images: "All" then each category some item on this page
+ * The category tabs of References or Images: "All" then each category some item on this page
  * has, plus the selected one so a hand-typed URL still shows where it is. Counts are of this page, so
  * they are left out when there is a next page.
  */

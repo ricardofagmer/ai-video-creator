@@ -23,7 +23,7 @@ export type CatalogMode = 'words' | 'meaning';
  * Rev 3 adds `?ordem=`, `?nota-min=` (1..5) and `?execucoes-min=` (>= 1) for the lexical list, and
  * `?modo=` for the search mode. `?secao=` picks one of the four sections; `?tipo=` picks a kind inside
  * a section with several kinds (null = all of the section's kinds). `?categoria=` picks a content
- * category tab and lives only in the sections that have them (Video templates, References and Images).
+ * category tab and lives only in the sections that have them (References and Images).
  */
 export interface CatalogFilters {
   mode: CatalogMode;

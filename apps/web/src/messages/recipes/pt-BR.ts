@@ -4,11 +4,10 @@ export const recipesPtBR = {
   list: {
     title: 'Presets',
     description: 'Combinações salvas de ativos e etapas para gerar um vídeo.',
-    newRecipe: 'Novo preset',
+    createVideo: 'Criar vídeo',
     emptyTitle: 'Nenhum preset ainda',
     /** Around the `studio catalog seed` command, which is not translated. */
-    emptyDescriptionBefore: 'Crie um preset escolhendo ativos do catálogo, ou rode ',
-    emptyDescriptionAfter: ' para importar os dois presets iniciais.',
+    emptyDescription: 'Um preset é um vídeo que você fez e gostou. Termine um vídeo e escolha "Salvar como preset" para reutilizar as configurações.',
     columns: {
       format: 'Formato',
       stages: 'Etapas',
@@ -41,10 +40,6 @@ export const recipesPtBR = {
     versionsLabel: 'Versões',
     open: 'Abrir',
   },
-  newRecipe: {
-    title: 'Novo preset',
-    description: 'O preset é salvo como rascunho, versão 1.',
-  },
   statusControls: {
     deprecate: 'Descontinuar',
     deprecating: 'Descontinuando…',
@@ -63,25 +58,6 @@ export const recipesPtBR = {
     saving: 'Salvando…',
     saveRecipe: 'Salvar preset',
     saveAsVersion: (version: number): string => `Salvar como versão ${version}`,
-  },
-  wizard: {
-    stepsLabel: 'Passos do novo preset',
-    progressLabel: 'Progresso do novo preset',
-    progress: (percent: number): string => `${percent}% concluído`,
-    stepPosition: (current: number, total: number): string => `Passo ${current} de ${total}`,
-    steps: {
-      identity: 'Identificação',
-      format: 'Formato',
-      stages: 'Etapas',
-      bindings: 'Ativos',
-      rules: 'Portões e entradas',
-      review: 'Revisão e salvar',
-    },
-    states: { done: 'concluído', current: 'passo atual', upcoming: 'a seguir' },
-    back: 'Voltar',
-    next: 'Avançar',
-    problems: (count: number): string => (count === 1 ? 'Corrija 1 campo para avançar.' : `Corrija ${count} campos para avançar.`),
-    conflicts: 'Resolva os conflitos de ativos para avançar.',
   },
   identity: {
     title: 'Identificação',
@@ -137,16 +113,21 @@ export const recipesPtBR = {
     pinnedVersion: (ref: string): string => `${ref} (versão fixada)`,
     /** design/telas/06 "Vínculos", one label per slot of `recipe-slots.ts`. */
     slots: {
-      'prompt:planner': 'Prompt do planejador',
-      'prompt:writer': 'Prompt do roteirista',
-      'prompt:director': 'Prompt do diretor',
       voice: 'Voz',
-      template: 'Template',
       'brand-kit': 'Kit de marca',
       music: 'Música',
-      'prompt:evaluator': 'Prompt do avaliador',
-      'prompt:recovery': 'Prompt de recuperação',
     },
+  },
+  prompts: {
+    title: 'Prompts',
+    description: (max: number): string => `Todos os agentes (planejador, roteirista, diretor, avaliador) leem cada prompt como instruções do dono. Até ${max}.`,
+    empty: 'Nenhum prompt vinculado a este preset.',
+    add: 'Adicionar prompt',
+    choose: 'Escolha um prompt',
+    noneAvailable: 'Nenhum outro prompt ativo no catálogo',
+    full: (max: number): string => `Limite de ${max} prompts atingido.`,
+    remove: 'Remover',
+    removeHidden: (name: string): string => `Remover ${name} dos prompts`,
   },
   writerSkills: {
     title: 'Skills do roteirista',

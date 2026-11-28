@@ -4,7 +4,7 @@ import type { StageExecutionContext, StageExecutionResult, StageFailure, StagePl
 import { type CheckId, type DeclaredOutput, type ModelUse, type StageEstimate } from '@studio/shared/run-format';
 import { callAgent } from '../agents/agent-call';
 import { runEvaluatorLoop, type GeneratorAttempt } from '../agents/evaluator-loop';
-import { boundPromptText, boundSkillTexts, boundTemplate, brandVoiceText, buildPacket, coordinatesOf, unreadableSkillStop } from '../agents/packet-sources';
+import { boundPromptTexts, boundSkillTexts, brandVoiceText, buildPacket, coordinatesOf, promptsField, unreadableSkillStop } from '../agents/packet-sources';
 import { reviewCaveat, reviewerScoreEvidence } from '../agents/review-evidence';
 import { reviewSubject } from '../agents/reviewer';
 import { BaseStageExecutor } from '../shared/base-stage.executor';
@@ -14,12 +14,11 @@ import { ownerReferencesField, readOwnerReferences } from '../shared/owner-refer
 import { readRunReferenceAnalyses, referenceAnalysesField, referenceAnalysesOutput, writeReferenceAnalyses } from '../shared/reference-analyses-input';
 import { readSiteAnalysisInput, siteAnalysisCaveat, siteAnalysisField, type SiteAnalysisInput } from '../shared/site-analysis-input';
 import { readOptionalStageInput, readOwnOutput, stageOutput, type StageOutputSink } from '../shared/stage-io';
-import { needsPerson, reportedSuccess, stageFailed, type CheckEvidence, type CheckEvidenceMap } from '../shared/stage-results';
+import { reportedSuccess, stageFailed, type CheckEvidence, type CheckEvidenceMap } from '../shared/stage-results';
 import { stageTexts } from '../shared/stage-texts';
 
 const JSON_MIME = 'application/json';
 /** Recipe slot of the Scriptwriter prompt; any bound prompt is used when the slot is absent. */
-const WRITER_PROMPT_SLOT = 'prompt:writer';
 const WRITER_SKILL_SLOT = 'skill:writer';
 
 /**
@@ -96,29 +95,19 @@ export class ScriptExecutor extends BaseStageExecutor {
   }
 
   private async writerSourceOf(context: StageExecutionContext, siteAnalysis: SiteAnalysisInput): Promise<WriterPacketSource | StageFailure> {
-    const prompt = await boundPromptText(context, WRITER_PROMPT_SLOT);
-    if (prompt === null) {
-      return needsPerson(
-        { kind: 'needs-person', stepKey: context.stepKey },
-        'Nenhum prompt do roteirista (prompt:writer) está vinculado à receita.',
-        'Vincule um prompt de texto ao slot prompt:writer da receita e retome a execução.',
-      );
-    }
+    const prompts = await boundPromptTexts(context);
     const skills = await boundSkillTexts(context, this.dependencies.catalog, WRITER_SKILL_SLOT);
     if (skills.status === 'unreadable') return unreadableSkillStop(context, skills.ref, WRITER_SKILL_SLOT);
     const claims = await readOptionalStageInput(context, 'claims', ClaimsArtifactSchema);
-    const template = await boundTemplate(context, this.dependencies.catalog);
     const brandVoice = await brandVoiceText(context, this.dependencies.catalog);
     return {
       coordinates: coordinatesOf(context),
       brief: context.brief,
       verifiedClaims: verifiedClaimsOf(claims),
-      templateInputSchema: template?.details.inputSchema ?? {},
-      prompt,
+      ...promptsField(prompts),
       ...(skills.skills.length === 0 ? {} : { skills: skills.skills }),
       ...(brandVoice === undefined ? {} : { brandVoice }),
       format: { narration: context.recipe.format.narration, sceneCount: context.recipe.format.sceneCount },
-      ...(template === null ? {} : { narrationCeilingSec: template.details.duration.maxSec }),
       // SPEC 0005 section 5.6: the brief's notes, already capped by the `brief` step; never read here.
       learnings: context.stageBrief.learnings ?? [],
       ...siteAnalysisField(siteAnalysis),

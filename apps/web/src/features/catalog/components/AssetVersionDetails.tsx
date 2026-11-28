@@ -41,14 +41,6 @@ function variableDefaultText(variable: PromptVariable): string {
 /** Kind-specific fields (PRD 5.2) for the kinds design/telas/03 lists. */
 function kindItems(version: AssetVersionView, t: DetailTexts, music: MusicChoiceTexts): DescriptionItem[] {
   switch (version.kind) {
-    case 'template': {
-      const { canvas, aspect, fps, duration } = version.details;
-      return [
-        { term: t.format, description: `${canvas.width}x${canvas.height} (${aspect})` },
-        { term: t.fps, description: String(fps) },
-        { term: t.durationRange, description: t.durationRangeValue(duration.minSec, duration.maxSec) },
-      ];
-    }
     case 'ai-model': {
       const localPath = version.storage.mode === 'reference' ? version.storage.absolutePath : null;
       return [

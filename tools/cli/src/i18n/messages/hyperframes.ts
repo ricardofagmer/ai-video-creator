@@ -15,7 +15,7 @@ export const hyperframesPtBR = {
   engineStates: {
     'engine-disabled': {
       reason: 'O motor HyperFrames está desligado.',
-      next: 'Rode `studio hyperframes status` e siga os passos, ou vincule um modelo Remotion.',
+      next: 'Rode `studio hyperframes status` e siga os passos.',
     },
     'chrome-missing': { reason: 'O Chrome do HyperFrames não está instalado.', next: 'Rode `studio hyperframes chrome install`.' },
     'runtime-not-prepared': {
@@ -73,7 +73,7 @@ export const hyperframesPtBR = {
     '  0. conferência do binário do Chrome com chrome.json (tamanho e sha-256), antes de iniciar qualquer processo;',
     '  1. cinco controles dentro do isolamento, todos devem ser negados: conexão para 192.0.2.1:9 (negada com EPERM),',
     '     iniciar /usr/bin/true, criar um arquivo na pasta do HyperFrames, listar a pasta de dados e conectar à porta da API do estúdio;',
-    '  2. uma renderização do modelo do estúdio (title-card) dentro do isolamento;',
+    '  2. uma renderização da composição do estúdio dentro do isolamento;',
     '  3. leitura do log do sistema na janela da renderização;',
     '  4. conferência do Chrome de novo, do vídeo, da pasta de configuração e das leituras negadas da sua pasta ~/.hyperframes;',
     '  5. gravação de trace.json.',
@@ -133,7 +133,7 @@ export const hyperframesPtBR = {
     sandboxUnavailable: 'O isolamento de rede do macOS não está disponível. O motor HyperFrames não roda sem ele.',
     profileUnreadable: 'O perfil de isolamento do HyperFrames não pôde ser lido. Reinstale as dependências do estúdio.',
     reinstall: 'Reinstale as dependências do estúdio.',
-    useRemotion: 'O motor HyperFrames não roda sem o isolamento do macOS; use um modelo Remotion.',
+    sandboxRequired: 'O motor HyperFrames não roda sem o isolamento do macOS; rode o estúdio em um Mac com o isolamento disponível.',
     runEnable: 'Rode `studio hyperframes enable`.',
     noneReady: 'Nenhum: o motor está ligado e pronto.',
     chromeLabel: 'Chrome do HyperFrames',
@@ -175,7 +175,7 @@ export const hyperframesEs: HyperframesMessages = {
   engineStates: {
     'engine-disabled': {
       reason: 'El motor HyperFrames está desactivado.',
-      next: 'Ejecuta `studio hyperframes status` y sigue los pasos, o vincula una plantilla Remotion.',
+      next: 'Ejecuta `studio hyperframes status` y sigue los pasos.',
     },
     'chrome-missing': { reason: 'El Chrome de HyperFrames no está instalado.', next: 'Ejecuta `studio hyperframes chrome install`.' },
     'runtime-not-prepared': {
@@ -232,7 +232,7 @@ export const hyperframesEs: HyperframesMessages = {
     '  0. comprobación del binario de Chrome con chrome.json (tamaño y sha-256), antes de iniciar cualquier proceso;',
     '  1. cinco controles dentro del aislamiento, todos deben ser denegados: conexión a 192.0.2.1:9 (denegada con EPERM),',
     '     iniciar /usr/bin/true, crear un archivo en la carpeta de HyperFrames, listar la carpeta de datos y conectarse al puerto de la API del estudio;',
-    '  2. un renderizado de la plantilla del estudio (title-card) dentro del aislamiento;',
+    '  2. un renderizado de la composición del estudio dentro del aislamiento;',
     '  3. lectura del log del sistema durante el renderizado;',
     '  4. nueva comprobación de Chrome, del video, de la carpeta de configuración y de las lecturas denegadas de tu carpeta ~/.hyperframes;',
     '  5. escritura de trace.json.',
@@ -291,7 +291,7 @@ export const hyperframesEs: HyperframesMessages = {
     sandboxUnavailable: 'El aislamiento de red de macOS no está disponible. El motor HyperFrames no funciona sin él.',
     profileUnreadable: 'No se pudo leer el perfil de aislamiento de HyperFrames. Reinstala las dependencias del estudio.',
     reinstall: 'Reinstala las dependencias del estudio.',
-    useRemotion: 'El motor HyperFrames no funciona sin el aislamiento de macOS; usa una plantilla Remotion.',
+    sandboxRequired: 'El motor HyperFrames no funciona sin el aislamiento de macOS; ejecuta el estudio en un Mac con el aislamiento disponible.',
     runEnable: 'Ejecuta `studio hyperframes enable`.',
     noneReady: 'Ninguno: el motor está activado y listo.',
     chromeLabel: 'Chrome de HyperFrames',
@@ -331,7 +331,7 @@ export const hyperframesEn: HyperframesMessages = {
   engineStates: {
     'engine-disabled': {
       reason: 'The HyperFrames engine is off.',
-      next: 'Run `studio hyperframes status` and follow the steps, or bind a Remotion template.',
+      next: 'Run `studio hyperframes status` and follow the steps.',
     },
     'chrome-missing': { reason: 'The HyperFrames Chrome is not installed.', next: 'Run `studio hyperframes chrome install`.' },
     'runtime-not-prepared': {
@@ -388,7 +388,7 @@ export const hyperframesEn: HyperframesMessages = {
     '  0. check of the Chrome binary against chrome.json (size and sha-256), before starting any process;',
     '  1. five controls inside the sandbox, all of which must be denied: a connection to 192.0.2.1:9 (denied with EPERM),',
     "     starting /usr/bin/true, creating a file in the HyperFrames folder, listing the data folder and connecting to the studio's API port;",
-    "  2. one render of the studio's template (title-card) inside the sandbox;",
+    "  2. one render of the studio's composition inside the sandbox;",
     '  3. reading the system log for the render window;',
     '  4. another check of Chrome, of the video, of the configuration folder and of denied reads of your ~/.hyperframes folder;',
     '  5. writing trace.json.',
@@ -447,7 +447,7 @@ export const hyperframesEn: HyperframesMessages = {
     sandboxUnavailable: 'The macOS network sandbox is not available. The HyperFrames engine does not run without it.',
     profileUnreadable: "The HyperFrames sandbox profile could not be read. Reinstall the studio's dependencies.",
     reinstall: "Reinstall the studio's dependencies.",
-    useRemotion: 'The HyperFrames engine does not run without the macOS sandbox; use a Remotion template.',
+    sandboxRequired: 'The HyperFrames engine does not run without the macOS sandbox; run the studio on a Mac where the sandbox is available.',
     runEnable: 'Run `studio hyperframes enable`.',
     noneReady: 'None: the engine is on and ready.',
     chromeLabel: 'HyperFrames Chrome',

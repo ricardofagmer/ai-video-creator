@@ -4,8 +4,7 @@ import { isVoiceVersion } from '@/features/voices/voice-asset';
 import { type BindingOption } from './recipe-form-model';
 
 /** The parts of a version the editor's composition rules and "Ouvir" need; nothing else of its content. */
-export function compositionFactsOf(version: AssetVersionView): Pick<BindingOption, 'templateDetails' | 'voice'> {
-  if (version.kind === 'template') return { templateDetails: version.details };
+export function compositionFactsOf(version: AssetVersionView): Pick<BindingOption, 'voice'> {
   return isVoiceVersion(version) ? { voice: true } : {};
 }
 

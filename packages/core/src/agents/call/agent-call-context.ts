@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { RECOVER_STEP_TASK, type AgentPacket, type ModelRoleName } from '@studio/shared/agents';
 import { type AssetRef } from '@studio/shared/catalog';
-import { type Binding } from '@studio/shared/recipes';
+import { promptBindingsOf, type Binding } from '@studio/shared/recipes';
 import { readRunFile, runDirectory } from '@studio/shared/run-files';
 import { formatStepKey, type ModelId, type StepKey } from '@studio/shared/run-format';
 import { DataHome } from '../../paths';
@@ -50,7 +50,8 @@ export class AgentCallContextResolver {
       stepKey: stepKeyOf(packet),
       modelId: await this.models.select(role, bindings),
       bindings,
-      promptRefs: refsForSlot(bindings, `prompt:${role}`),
+      // Every role reads every prompt of the preset.
+      promptRefs: promptBindingsOf(bindings).map((binding) => binding.ref),
       skillRefs: refsForSlot(bindings, `skill:${role}`),
     };
   }

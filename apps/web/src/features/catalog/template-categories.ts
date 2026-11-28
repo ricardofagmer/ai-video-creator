@@ -2,8 +2,7 @@ import { type AssetVersionView } from '@studio/shared/api';
 import { customCategoryFallbackLabel, customCategoryIdFrom, type CustomCategoryId } from './custom-categories';
 
 /**
- * Content category of a template or a reference, shown as sub-tabs inside Video templates and
- * References. C1 has no category field, so it comes from the item's tags: the first tag that names a
+ * Content category of a reference, shown as sub-tabs inside References. C1 has no category field, so it comes from the item's tags: the first tag that names a
  * known category wins, any other item is `other`. The order here is the order of the tabs.
  */
 export const templateCategories = ['hook', 'title', 'tool-demo', 'ai-battle', 'automation', 'product-tour', 'other'] as const;

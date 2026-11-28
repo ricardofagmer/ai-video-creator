@@ -83,11 +83,3 @@ export const assetPurposeBounds = Object.freeze({
   /** Checked before the call against the month ceiling; a call that could cost more is refused. */
   worstCaseUsd: 0.1,
 });
-
-/** Bounds of one template preview job: a short muted clip rendered from the template's sample input. */
-export const templatePreviewBounds = Object.freeze({
-  clipSeconds: 6,
-  jobTimeoutMs: 300_000,
-  clipMaxBytes: 20 * 1024 * 1024,
-  posterMaxBytes: 5 * 1024 * 1024,
-});

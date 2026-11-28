@@ -49,7 +49,7 @@ export const skillsPtBR = {
         request: 'Fazer um vídeo de TikTok sobre "Mock smoke test: automate meeting notes".',
         steps: [
           'Pesquisou o tema e verificou 2 afirmações em 2 fontes',
-          'Escreveu um roteiro de 192 palavras em 6 cenas no template Automation Blueprint',
+          'Escreveu um roteiro de 192 palavras em 6 cenas para Automation Blueprint',
           'Narrou, renderizou e rodou 15 verificações de qualidade (14 passaram)',
         ],
         result: 'A execução chegou a Revisão com um vídeo de 81,6 s em 1080x1920; custo de US$ 0.',
@@ -102,7 +102,7 @@ export const skillsPtBR = {
       'fagmer-video-tiktok-render': {
         request: 'Renderizar a execução narrada para o TikTok.',
         steps: [
-          'Renderizou o template Automation Blueprint',
+          'Renderizou a composição Automation Blueprint',
           'Exportou em 1080x1920 a 30 fps',
           'Salvou video.mp4 e thumbnail.png',
         ],

@@ -3,12 +3,9 @@ export { ASSET_JOB_COST_SOURCE_KIND, assetJobStepKey } from '../costs/asset-job-
 export {
   isVoiceVersion,
   referenceAnalysisEligibility,
-  previewTemplateIdOf,
   referenceLinkPostOf,
-  templatePreviewEligibility,
   voiceSampleProviderOf,
   type ReferenceAnalysisEligibility,
-  type TemplatePreviewEligibility,
   type VoiceSampleProvider,
   type VoiceVersion,
 } from './asset-job-policy';
@@ -42,10 +39,6 @@ export { GetVoiceSampleAudioQuery, type VoiceSampleAudio } from './queries/get-v
 export { GetVoiceSampleQuery } from './queries/get-voice-sample.query';
 export { ReferenceAnalysisEnqueuer, type ReferenceAnalysisEnqueueOutcome } from './reference-analysis.enqueuer';
 export { ReferenceAnalysisReader } from './reference-analysis.reader';
-export { GetTemplatePreviewQuery, type TemplatePreviewState } from './queries/get-template-preview.query';
-export { GetTemplatePreviewFileQuery, type TemplatePreviewMedia } from './queries/get-template-preview-file.query';
-export { checkTemplatePreviewFile, isTemplatePreviewPresent, type TemplatePreviewFile } from './template-preview-files';
-export { TemplatePreviewEnqueuer, type TemplatePreviewEnqueueOutcome } from './template-preview.enqueuer';
 export { AssetPurposeEnqueuer, type AssetPurposeEnqueueOutcome } from './asset-purpose.enqueuer';
 export { assetPurposeRequest, isOpenAssetPurposeJob } from './asset-purpose-request';
 export { RequestAssetPurposeGenerationCommand } from './commands/request-asset-purpose-generation.command';

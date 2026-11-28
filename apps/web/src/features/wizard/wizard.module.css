@@ -113,6 +113,24 @@
   gap: var(--space-3);
 }
 
+/*
+ * The step's Voltar and Avançar/Iniciar, floating at the bottom of the window while the step
+ * scrolls, styled like the catalog's floating bar. Sticky, not fixed: the bar keeps its own
+ * place at the end of the step, so once scrolled to the bottom it never covers the last content.
+ */
+.actionBar {
+  position: sticky;
+  bottom: var(--space-4);
+  z-index: var(--z-sticky);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-glow);
+  border-radius: var(--radius-lg);
+  /* Opaque, not glass: the step scrolls underneath and must not show through the buttons. */
+  background-color: var(--color-surface);
+  background-image: var(--gradient-bar);
+  box-shadow: var(--shadow-lg), var(--shadow-float);
+}
+
 .footerEnd {
   display: flex;
   flex-wrap: wrap;

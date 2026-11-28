@@ -28,7 +28,13 @@ export interface ElevenLabsMusicRequest {
   now: () => Date;
 }
 
-export type ElevenLabsMusicOutcome = { status: 'ok'; audio: Uint8Array } | { status: 'failed'; failure: ProviderFailure };
+/**
+ * `httpStatus` is the answer's status code (null for a network failure); 200 with a failure means
+ * the body was not an MP3. Only the number is kept for the owner's message, never the body.
+ */
+export type ElevenLabsMusicOutcome =
+  | { status: 'ok'; audio: Uint8Array }
+  | { status: 'failed'; failure: ProviderFailure; httpStatus: number | null };
 
 /**
  * One ElevenLabs music generation (live mode only; the caller priced it and recorded egress
@@ -59,15 +65,15 @@ export async function composeWithElevenLabs(request: ElevenLabsMusicRequest): Pr
   }
   if (!isMpegContentType(response.headers.get('content-type'))) {
     await response.body?.cancel();
-    return unrecognized();
+    return unrecognized(response.status);
   }
   const declaredLength = Number.parseInt(response.headers.get('content-length') ?? '', 10);
   if (Number.isFinite(declaredLength) && declaredLength > MAX_AUDIO_BYTES) {
     await response.body?.cancel();
-    return unrecognized();
+    return unrecognized(response.status);
   }
   const audio = new Uint8Array(await response.arrayBuffer());
-  if (audio.byteLength === 0 || audio.byteLength > MAX_AUDIO_BYTES || !looksLikeMp3(audio)) return unrecognized();
+  if (audio.byteLength === 0 || audio.byteLength > MAX_AUDIO_BYTES || !looksLikeMp3(audio)) return unrecognized(response.status);
   return { status: 'ok', audio };
 }
 
@@ -86,8 +92,8 @@ function looksLikeMp3(audio: Uint8Array): boolean {
   return id3 || frameSync;
 }
 
-function unrecognized(): ElevenLabsMusicOutcome {
-  return { status: 'failed', failure: { class: 'fatal', provider: 'elevenlabs', reason: 'unrecognized' } };
+function unrecognized(httpStatus: number): ElevenLabsMusicOutcome {
+  return { status: 'failed', failure: { class: 'fatal', provider: 'elevenlabs', reason: 'unrecognized' }, httpStatus };
 }
 
 function failed(
@@ -95,7 +101,7 @@ function failed(
   observed: { httpStatus: number | null; retryAfter: string | null; networkCode: string | null; refusalCode?: string | null },
 ): ElevenLabsMusicOutcome {
   const signal: ProviderErrorSignal = { provider: 'elevenlabs', aborted: request.signal.aborted, ...observed };
-  return { status: 'failed', failure: classifyProviderFailure(signal, request.now()) };
+  return { status: 'failed', failure: classifyProviderFailure(signal, request.now()), httpStatus: observed.httpStatus };
 }
 
 /** undici reports the socket error code on `cause`; anything else classifies as unrecognized. */

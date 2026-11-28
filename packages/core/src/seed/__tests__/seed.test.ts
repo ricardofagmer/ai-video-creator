@@ -6,17 +6,24 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 import { Module, type INestApplicationContext, type Type } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { CommandBus, CommandHandler, CqrsModule, QueryBus, QueryHandler } from '@nestjs/cqrs';
-import { ContentStore, ReferenceInspector } from '../../asset-store';
+import { ContentStore, FolderReader, ReferenceInspector } from '../../asset-store';
 import { CreateAssetCommand, GetAssetVersionQuery, ListAssetVersionsQuery, SaveAssetVersionCommand } from '../../catalog';
 import { AssetContentService } from '../../catalog/asset-content';
 import { AssetVersionRepository } from '../../catalog/asset-version.repository';
 import { BiometricSourceGuard } from '../../catalog/biometric-source.guard';
 import { CreateAssetHandler } from '../../catalog/commands/create-asset.handler';
 import { SaveAssetVersionHandler } from '../../catalog/commands/save-asset-version.handler';
-import { HyperframesTemplateCheck } from '../../catalog/hyperframes-template.check';
 import { GetAssetVersionHandler } from '../../catalog/queries/get-asset-version.handler';
 import { ListAssetVersionsHandler } from '../../catalog/queries/list-asset-versions.handler';
-import { CreateRecipeCommand, GetRecipeVersionQuery, ListRecipeVersionsQuery, RecipeBindingVerifier, SaveRecipeVersionCommand } from '../../recipes';
+import { SkillEntryFileService } from '../../catalog/skill-entry-file';
+import {
+  CreateRecipeCommand,
+  GetRecipeVersionQuery,
+  ListRecipeVersionsQuery,
+  RecipeBindingVerifier,
+  RecipeCompositionCheck,
+  SaveRecipeVersionCommand,
+} from '../../recipes';
 import { CreateRecipeHandler } from '../../recipes/commands/create-recipe.handler';
 import { SaveRecipeVersionHandler } from '../../recipes/commands/save-recipe-version.handler';
 import { GetRecipeVersionHandler } from '../../recipes/queries/get-recipe-version.handler';
@@ -65,7 +72,7 @@ interface HandlerDependencies {
   assetVersions: AssetVersionRepository;
   recipeVersions: RecipeVersionRepository;
   content: AssetContentService;
-  hyperframes: HyperframesTemplateCheck;
+  entryFiles: SkillEntryFileService;
 }
 
 function catalogReadHandler(versions: AssetVersionRepository): Type<object> {
@@ -79,17 +86,17 @@ function catalogReadHandler(versions: AssetVersionRepository): Type<object> {
 }
 
 function seedBusHandlers(dependencies: HandlerDependencies, bindings: RecipeBindingVerifier): Type<object>[] {
-  const { home, assetVersions, recipeVersions, content, hyperframes } = dependencies;
+  const { home, assetVersions, recipeVersions, content, entryFiles } = dependencies;
   @CommandHandler(CreateAssetCommand)
   class ScopedCreateAssetHandler extends CreateAssetHandler {
     constructor() {
-      super(home.prisma, assetVersions, content, hyperframes);
+      super(home.prisma, assetVersions, content);
     }
   }
   @CommandHandler(SaveAssetVersionCommand)
   class ScopedSaveAssetVersionHandler extends SaveAssetVersionHandler {
     constructor() {
-      super(home.prisma, assetVersions, content, hyperframes);
+      super(home.prisma, assetVersions, content, entryFiles);
     }
   }
   @QueryHandler(ListAssetVersionsQuery)
@@ -101,13 +108,13 @@ function seedBusHandlers(dependencies: HandlerDependencies, bindings: RecipeBind
   @CommandHandler(CreateRecipeCommand)
   class ScopedCreateRecipeHandler extends CreateRecipeHandler {
     constructor() {
-      super(home.prisma, recipeVersions, bindings);
+      super(home.prisma, recipeVersions, bindings, new RecipeCompositionCheck());
     }
   }
   @CommandHandler(SaveRecipeVersionCommand)
   class ScopedSaveRecipeVersionHandler extends SaveRecipeVersionHandler {
     constructor() {
-      super(home.prisma, recipeVersions, bindings);
+      super(home.prisma, recipeVersions, bindings, new RecipeCompositionCheck());
     }
   }
   @QueryHandler(ListRecipeVersionsQuery)
@@ -154,7 +161,7 @@ async function seedOf(home: CoverageHome, sourceRoot: string): Promise<SeedUnder
     assetVersions,
     recipeVersions: new RecipeVersionRepository(home.prisma),
     content,
-    hyperframes: new HyperframesTemplateCheck(store),
+    entryFiles: new SkillEntryFileService(store, new FolderReader(store, references)),
   };
   const app = await NestFactory.createApplicationContext(
     { module: SeedCoverageModule, imports: [CqrsModule.forRoot()], providers: seedBusHandlers(dependencies, bindings) },

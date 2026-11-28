@@ -5,7 +5,7 @@ import { CheckIdSchema, PhaseIdSchema, StageIdSchema } from '../run-format/vocab
 import { packetBaseShape } from './packet-base';
 import { BindingSummarySchema, PriceTableSummarySchema, RecipeSummarySchema, UntrustedTextSchema } from './packet-parts';
 import { OutputContractSchema, PLAN_RUN_TASK } from './protocol';
-import { WRITER_SKILLS_MAX } from './writer';
+import { PromptTextsSchema, WRITER_SKILLS_MAX } from './writer';
 
 /**
  * Planner packet (topology section 5). Absent by construction: asset bytes, biometric rows,
@@ -26,6 +26,7 @@ export const PlannerPacketSchema = z
           .strict(),
         /** Bound skill asset versions (the role's `skill:planner` slot, else every skill of the recipe), one delimited block each. */
         skillTexts: z.array(UntrustedTextSchema).min(1).max(WRITER_SKILLS_MAX).optional(),
+        promptTexts: PromptTextsSchema,
       })
       .strict(),
     constraints: z

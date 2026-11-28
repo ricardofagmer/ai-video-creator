@@ -101,13 +101,6 @@ export async function confineRequest(request: ToolRunnerRequest, roots: RunnerRo
       return { ...request, input: await read('input', request.input), output: await write('output', request.output) };
     case 'caption-burn':
       return { ...request, input: await read('input', request.input), srt: await read('srt', request.srt), output: await write('output', request.output) };
-    case 'render':
-      return {
-        ...request,
-        serveRoot: await read('serveRoot', request.serveRoot),
-        output: await write('output', request.output),
-        thumbnail: await write('thumbnail', request.thumbnail),
-      };
     case 'slate-render':
       return { ...request, audio: await read('audio', request.audio), output: await write('output', request.output) };
     case 'test-capture':

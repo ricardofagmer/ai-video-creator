@@ -46,7 +46,7 @@ export default async function NewComparisonPage() {
           title={texts.noRecipesTitle}
           description={texts.noRecipesDescription}
           action={
-            <Link href="/receitas/nova" className={buttonClassName({ variant: 'primary' })}>
+            <Link href="/criar" className={buttonClassName({ variant: 'primary' })}>
               {texts.newRecipe}
             </Link>
           }

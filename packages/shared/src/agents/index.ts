@@ -1,6 +1,7 @@
 export type * from './agents-port';
 export * from './analyst';
 export * from './bounds';
+export * from './composition-look';
 export * from './director';
 export * from './packet-base';
 export * from './packet-parts';

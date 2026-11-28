@@ -63,9 +63,6 @@ const rows: readonly RouteRow[] = [
   { id: 'catalog.voice-sample', method: 'GET', pattern: 'catalog/assets/:assetId/versions/:version/voice-sample' },
   { id: 'catalog.voice-sample-request', method: 'POST', pattern: 'catalog/assets/:assetId/versions/:version/voice-sample', body: 'json' },
   { id: 'catalog.voice-sample-audio', method: 'GET', pattern: 'catalog/assets/:assetId/versions/:version/voice-sample/audio' },
-  { id: 'catalog.template-preview', method: 'GET', pattern: 'catalog/assets/:assetId/versions/:version/template-preview' },
-  { id: 'catalog.template-preview-clip', method: 'GET', pattern: 'catalog/assets/:assetId/versions/:version/template-preview/clip' },
-  { id: 'catalog.template-preview-poster', method: 'GET', pattern: 'catalog/assets/:assetId/versions/:version/template-preview/poster' },
   { id: 'catalog.reference-analysis', method: 'GET', pattern: 'catalog/assets/:assetId/versions/:version/reference-analysis' },
   { id: 'catalog.reference-analysis-request', method: 'POST', pattern: 'catalog/assets/:assetId/versions/:version/reference-analysis' },
   // Catalog asset purpose (ADR 0012): Retry and Regenerate queue a new `asset-purpose` job.
@@ -144,12 +141,12 @@ const rows: readonly RouteRow[] = [
   { id: 'platforms.gate', method: 'PATCH', pattern: 'platforms/:platform/gate', body: 'json' },
   { id: 'platforms.connect', method: 'POST', pattern: 'platforms/:platform/connection' },
   { id: 'platforms.disconnect', method: 'DELETE', pattern: 'platforms/:platform/connection' },
-  // URL briefings of "Criar vídeo": the api writes the job; the watcher reads the page and writes the briefing.
-  { id: 'briefings.request', method: 'POST', pattern: 'briefings', body: 'json' },
-  { id: 'briefings.get', method: 'GET', pattern: 'briefings/:jobId' },
   { id: 'runs.publish', method: 'GET', pattern: 'runs/:runId/publish' },
   { id: 'runs.publish-request', method: 'POST', pattern: 'runs/:runId/publish/:platform', body: 'json' },
   { id: 'runs.publish-cancel', method: 'DELETE', pattern: 'runs/:runId/publish/attempts/:attemptId' },
+  // URL briefings of "Criar vídeo": the api writes the job; the watcher reads the page and writes the briefing.
+  { id: 'briefings.request', method: 'POST', pattern: 'briefings', body: 'json' },
+  { id: 'briefings.get', method: 'GET', pattern: 'briefings/:jobId' },
 ];
 
 export const apiRoutes: readonly ApiRoute[] = rows.map((row) => ({
@@ -174,10 +171,10 @@ const parameterCheckers: Readonly<Record<string, (value: string) => boolean>> = 
   curationId: (value) => CurationIdSchema.safeParse(value).success,
   publicationId: (value) => PublicationIdSchema.safeParse(value).success,
   asOfDate: (value) => IsoDateSchema.safeParse(value).success,
-  jobId: (value) => BriefingJobIdSchema.safeParse(value).success,
   scheduleId: (value) => ScheduleIdSchema.safeParse(value).success,
   platform: (value) => PlatformSchema.safeParse(value).success,
   attemptId: (value) => PublishAttemptIdSchema.safeParse(value).success,
+  jobId: (value) => BriefingJobIdSchema.safeParse(value).success,
 };
 
 export interface MatchedApiRoute {

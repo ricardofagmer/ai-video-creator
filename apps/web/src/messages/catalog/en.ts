@@ -4,7 +4,6 @@ import type { catalogPtBR } from './pt-BR';
 
 export const catalogEn: Messages<typeof catalogPtBR> = {
   kinds: {
-    template: 'Template',
     'ai-model': 'AI model',
     reference: 'Reference',
     prompt: 'Prompt',
@@ -24,7 +23,6 @@ export const catalogEn: Messages<typeof catalogPtBR> = {
   },
   usage: (count: number): string => (count === 1 ? '1 run' : `${count} runs`),
   uploadHintTypes: {
-    template: 'JSON or folder',
     'ai-model': 'JSON, WAV, MP3, binary or folder',
     reference: 'Video, image, audio, text, PDF or folder',
     prompt: 'TXT or Markdown',
@@ -38,7 +36,7 @@ export const catalogEn: Messages<typeof catalogPtBR> = {
 
   list: {
     title: 'Catalog',
-    description: 'Templates, models, prompts, media and brand kits used in presets.',
+    description: 'Models, prompts, media and brand kits used in presets.',
     uploadAsset: 'Upload asset',
     edit: 'Edit',
     editHidden: (name: string): string => `Edit ${name}`,
@@ -79,12 +77,10 @@ export const catalogEn: Messages<typeof catalogPtBR> = {
   },
   tabs: {
     label: 'Asset kinds',
-    templateCategoriesLabel: 'Template categories',
     referenceCategoriesLabel: 'Reference categories',
     imageCategoriesLabel: 'Image categories',
     all: 'All',
     kinds: {
-      template: 'Templates',
       'ai-model': 'AI models',
       reference: 'References',
       prompt: 'Prompts',
@@ -101,7 +97,6 @@ export const catalogEn: Messages<typeof catalogPtBR> = {
     names: {
       references: 'References',
       sites: 'Sites',
-      templates: 'Video templates',
       images: 'Images',
       prompts: 'Prompts',
       'ai-writing': 'AI & writing',
@@ -221,11 +216,6 @@ export const catalogEn: Messages<typeof catalogPtBR> = {
       'product-tour': 'Product tours',
       other: 'Other',
     },
-    templateAspects: {
-      '9:16': 'Vertical (9:16)',
-      '16:9': 'Horizontal (16:9)',
-      '1:1': 'Square (1:1)',
-    },
     modelTypes: {
       'voice-clone': 'Voice clones',
       avatar: 'Avatars',
@@ -324,10 +314,6 @@ export const catalogEn: Messages<typeof catalogPtBR> = {
     sensitivity: 'Sensitivity',
     storedByReference: 'Stored by reference',
     hiddenPath: 'Path hidden (biometric material)',
-    format: 'Format',
-    fps: 'FPS',
-    durationRange: 'Duration range',
-    durationRangeValue: (minSeconds: number, maxSeconds: number): string => `${minSeconds}–${maxSeconds} s`,
     provider: 'Provider',
     modelReference: 'Model reference',
     speechModel: 'Speech model',
@@ -422,7 +408,6 @@ export const catalogEn: Messages<typeof catalogPtBR> = {
       tags: 'Use lowercase tags, separated by commas.',
       licenseUses: 'Choose at least one allowed use.',
       origin: 'Choose the origin.',
-      aspect: 'Width and height must make 16:9, 9:16 or 1:1.',
       path: 'Enter an absolute path, starting with /, with no "." or ".." segments and no trailing slash.',
       biometricUpload: 'Biometric material can only be added by reference.',
       missingFile: 'Choose a file.',
@@ -487,19 +472,8 @@ export const catalogEn: Messages<typeof catalogPtBR> = {
     kindDetails: {
       title: 'Kind fields',
       listHelp: 'Enter or a comma adds it. Lowercase with hyphens.',
-      engine: 'Engine',
-      compositionId: 'Composition id',
       width: 'Width (px)',
       height: 'Height (px)',
-      fps: 'FPS',
-      durationMin: 'Minimum duration (s)',
-      durationMax: 'Maximum duration (s)',
-      inputSchema: 'Input schema',
-      inputSchemaHelp: 'JSON Schema of the composition props.',
-      sceneSchema: 'Scene schema',
-      sceneSchemaHelp: 'JSON Schema of one scene.',
-      cameraMoves: 'Camera moves',
-      transitions: 'Transitions',
       modelType: 'Model type',
       modelTypes: {
         providerModel: 'Provider model',
@@ -684,19 +658,6 @@ export const catalogEn: Messages<typeof catalogPtBR> = {
     noSample: 'This voice has no sample yet.',
     waitedTooLong: 'The sample is taking more than 2 minutes. Try again later.',
     audioUnreadable: 'The browser could not play the sample.',
-  },
-  templatePreview: {
-    rendering: 'Rendering preview…',
-    clipLabel: (name) => `Preview of the template ${name}`,
-    descriptions: {
-      hook: 'A short opening that grabs attention in the first seconds of the video.',
-      title: 'A title card with animated text to open the video or separate its parts.',
-      'tool-demo': 'Shows a tool solving a task step by step, with the text on screen.',
-      'ai-battle': 'Puts two AIs side by side on the same task and shows which did better.',
-      automation: 'Walks through an automation step by step, from trigger to result.',
-      'product-tour': 'A guided tour of a product’s screens and features.',
-      other: 'A video template ready to use in presets.',
-    },
   },
   musicPreview: {
     play: 'Listen',

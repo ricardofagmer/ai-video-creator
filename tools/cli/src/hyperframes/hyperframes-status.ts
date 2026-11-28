@@ -89,7 +89,7 @@ export function enableRefusal(status: HyperframesStatus): string | null {
 export function nextStep(status: HyperframesStatus): string {
   const text = cliText().hyperframes.status;
   if (status.pin.status === 'mismatch' || status.profile.status === 'unreadable') return text.reinstall;
-  if (!status.sandboxAvailable) return text.useRemotion;
+  if (!status.sandboxAvailable) return text.sandboxRequired;
   if (status.readiness !== null && status.readiness !== 'ready') return engineStateNextStep(status.readiness);
   if (status.state === 'engine-disabled') return text.runEnable;
   return text.noneReady;

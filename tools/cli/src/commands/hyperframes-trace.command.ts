@@ -1,6 +1,4 @@
-import { join } from 'node:path';
 import { ReferenceInspector } from '@studio/core/asset-store';
-import { locateResourceRoot } from '@studio/core/runtime';
 import { checkRenderRuntime, completeRenderRuntime, sandboxProfile } from '@studio/hyperframes';
 import { writeTraceFile, readHyperframesEngineFiles } from '@studio/shared/hyperframes/files';
 import { TerminalRequiredError } from '../errors/cli.errors.js';
@@ -10,14 +8,14 @@ import { renderRuntimeRequest, startingProcess, withScratchFolder } from '../hyp
 import { HyperframesStepRefusedError, renderRuntimeRefusalError, withHyperframesErrors } from '../hyperframes/hyperframes.errors.js';
 import { type HyperframesCommandPorts } from '../hyperframes/hyperframes-ports.js';
 import { traceConfirmationWord, traceNotice } from '../hyperframes/hyperframes-texts.js';
-import { TRACE_TEMPLATE_FOLDER, runNetworkTrace } from '../hyperframes/network-trace.js';
+import { runNetworkTrace, writeTraceComposition } from '../hyperframes/network-trace.js';
 import { askTypedConfirmation } from '../hyperframes/typed-confirmation.js';
 import { type CommandDependencies } from './command-dependencies.js';
 import { recordHyperframesEvent } from './hyperframes.command.js';
 
 const COMMAND_NAME = 'hyperframes trace';
-/** The seed template is a few kilobytes; anything near this means the folder is not the template. */
-const TEMPLATE_MAX_BYTES = 16 * 1024 * 1024;
+/** The composition is a few kilobytes; anything near this means the folder is not the composition. */
+const COMPOSITION_MAX_BYTES = 16 * 1024 * 1024;
 
 /**
  * Owner step O3 (SPEC 0008 sections 5.6 and 17.9). On a terminal, after a typed confirmation, and
@@ -39,23 +37,25 @@ export async function hyperframesTraceCommand(ports: HyperframesCommandPorts, de
     if (files.chrome.status !== 'present') throw HyperframesStepRefusedError.forState('chrome-missing');
     const chrome = files.chrome.value;
     const profile = sandboxProfile();
-    // The checkout in development; `payload/resources/` (same relative path) when packaged.
-    const templateSource = join(locateResourceRoot(settings.runtime, settings.studioRoot), TRACE_TEMPLATE_FOLDER);
-    const template = await new ReferenceInspector(settings.dataHome).inspectFolder(templateSource, { maxBytes: TEMPLATE_MAX_BYTES, signal });
+    // The trace renders the composition the studio builds for every video, written fresh here.
+    const outcome = await withScratchFolder('studio-hyperframes-trace-source-', async (compositionSource) => {
+      await writeTraceComposition(compositionSource);
+      const composition = await new ReferenceInspector(settings.dataHome).inspectFolder(compositionSource, { maxBytes: COMPOSITION_MAX_BYTES, signal });
 
-    for (const line of traceNotice()) printer.line(line);
-    const word = traceConfirmationWord();
-    await askTypedConfirmation(ports.terminal, signal, { label: cliText().hyperframes.tracePrompt(word), expected: word });
+      for (const line of traceNotice()) printer.line(line);
+      const word = traceConfirmationWord();
+      await askTypedConfirmation(ports.terminal, signal, { label: cliText().hyperframes.tracePrompt(word), expected: word });
 
-    const outcome = await withScratchFolder('studio-hyperframes-trace-', async (scratchFolder) => {
-      const completed = await completeRenderRuntime(checked.runtime, startingProcess(settings, scratchFolder));
-      if (completed.status === 'refused') throw renderRuntimeRefusalError(completed.reason);
-      const { runtime } = completed;
-      // `runtime.tmpDir` is the scratch folder's real path: the staged copy under it is a sandbox parameter.
-      return runNetworkTrace(
-        { runtime, templateSource, scratchDir: runtime.tmpDir, templateContentHash: template.contentHash, chrome, profileSha256: profile.sha256 },
-        { process: ports.process(signal), system: ports.system, now: ports.now, signal },
-      );
+      return withScratchFolder('studio-hyperframes-trace-', async (scratchFolder) => {
+        const completed = await completeRenderRuntime(checked.runtime, startingProcess(settings, scratchFolder));
+        if (completed.status === 'refused') throw renderRuntimeRefusalError(completed.reason);
+        const { runtime } = completed;
+        // `runtime.tmpDir` is the scratch folder's real path: the staged copy under it is a sandbox parameter.
+        return runNetworkTrace(
+          { runtime, compositionSource, scratchDir: runtime.tmpDir, templateContentHash: composition.contentHash, chrome, profileSha256: profile.sha256 },
+          { process: ports.process(signal), system: ports.system, now: ports.now, signal },
+        );
+      });
     });
     await writeTraceFile(dataHomeRoot, outcome.record);
 

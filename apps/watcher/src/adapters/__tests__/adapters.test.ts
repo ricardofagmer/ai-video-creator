@@ -608,15 +608,15 @@ describe('watcher adapters (ticket 03 criterion 2)', () => {
 
     it('names every problem asset in one failure', async () => {
       const music = pinOf(fixture, 'music');
-      const template = pinOf(fixture, 'template');
+      const brandKit = pinOf(fixture, 'brand-kit');
       const bound = bindingsAsBound(fixture, await verifiedBindings(fixture))
         .filter((entry) => entry.asset.ref !== music.ref)
-        .map((entry) => (entry.asset.ref === template.ref ? { ...entry, asset: { ...entry.asset, contentHash: OTHER_HASH } } : entry));
+        .map((entry) => (entry.asset.ref === brandKit.ref ? { ...entry, asset: { ...entry.asset, contentHash: OTHER_HASH } } : entry));
 
       const detail = failedDetail(await new BoundAssetsPreflightCheck().check(workspaceFor(fixture, runDir, bound)));
 
       assert.ok(detail.includes(`O ativo ${music.ref} não foi resolvido nesta etapa.`), 'the missing binding is not named');
-      assert.ok(detail.includes(`O ativo ${template.ref} foi resolvido com hash ${OTHER_HASH.slice(0, 12)}`), 'the re-hashed binding is not named');
+      assert.ok(detail.includes(`O ativo ${brandKit.ref} foi resolvido com hash ${OTHER_HASH.slice(0, 12)}`), 'the re-hashed binding is not named');
     });
   });
 });

@@ -31,10 +31,9 @@ import { slotsForStages } from '../recipe-slots';
 import { RecipeFormatSection, RecipeIdentitySection } from './RecipeBasicsSections';
 import { RecipeBindingsSection } from './RecipeBindingsSection';
 import { RecipeChecklistSection } from './RecipeChecklistSection';
+import { RecipePromptsSection } from './RecipePromptsSection';
 import { RecipeWriterSkillsSection } from './RecipeWriterSkillsSection';
 import { RecipeGatesSection, RecipeInputsSection, RecipeStagesSection } from './RecipeFlowSections';
-import { RecipeWizardStepper } from './RecipeWizardStepper';
-import { errorsOfStep, firstStepWithErrors, recipeWizardSteps, type RecipeWizardStep } from '../recipe-wizard-steps';
 
 /** What the last "apply cart" did, shown under the button. */
 interface CartNotice {
@@ -59,18 +58,10 @@ export interface RecipeEditorBase {
 export interface RecipeEditorProps {
   base: RecipeEditorBase | null;
   options: readonly BindingOption[];
-  /** `/receitas/nova`: one step at a time with a stepper; otherwise every section at once. */
-  wizard?: boolean;
-}
-
-/** What takes focus after the next render: the step heading, or the first invalid field. */
-interface FocusRequest {
-  target: 'heading' | 'invalid';
-  count: number;
 }
 
 /** design/telas/06: build a recipe from catalog versions and save it as a new version. */
-export function RecipeEditor({ base, options, wizard = false }: RecipeEditorProps): ReactElement {
+export function RecipeEditor({ base, options }: RecipeEditorProps): ReactElement {
   const t = useWebMessages();
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
@@ -79,9 +70,8 @@ export function RecipeEditor({ base, options, wizard = false }: RecipeEditorProp
   const [errors, setErrors] = useState<Readonly<Record<string, string>>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null);
-  const [step, setStep] = useState<RecipeWizardStep>(recipeWizardSteps[0]);
-  const headingRef = useRef<HTMLHeadingElement>(null);
+  // Bumped after a failed save so the first invalid field takes focus once the errors render.
+  const [focusRequest, setFocusRequest] = useState(0);
   const [dirty, setDirty] = useState(false);
   const [cartNotice, setCartNotice] = useState<CartNotice | null>(null);
   // From a 422 `composition-conflict` on save; cleared by the next edit.
@@ -112,47 +102,10 @@ export function RecipeEditor({ base, options, wizard = false }: RecipeEditorProp
   }, [dirty]);
 
   useEffect(() => {
-    if (focusRequest === null) return;
-    if (focusRequest.target === 'heading') {
-      headingRef.current?.focus();
-      return;
-    }
+    if (focusRequest === 0) return;
     const invalid = formRef.current?.querySelector<HTMLElement>(`[aria-invalid="true"], #${recipeFieldIds.stages}[aria-describedby]`);
     (invalid ?? alertRef.current)?.focus();
   }, [focusRequest]);
-
-  function requestFocus(target: FocusRequest['target']): void {
-    setFocusRequest((current) => ({ target, count: (current?.count ?? 0) + 1 }));
-  }
-
-  const stepIndex = recipeWizardSteps.indexOf(step);
-  const isLastStep = !wizard || stepIndex === recipeWizardSteps.length - 1;
-  const shows = (section: RecipeWizardStep): boolean => !wizard || step === section;
-
-  function goToStep(next: RecipeWizardStep): void {
-    setStep(next);
-    setErrors({});
-    setFormError(null);
-    requestFocus('heading');
-  }
-
-  /** Avançar: only the current step's fields must be valid; later steps are checked when reached. */
-  function goForward(): void {
-    const built = buildRecipeDefinition(values, options, isNew, t.recipes);
-    const stepErrors = built.ok ? {} : errorsOfStep(built.errors, step);
-    const blocked = Object.keys(stepErrors).length;
-    if (blocked > 0) {
-      fail(stepErrors, t.recipes.wizard.problems(blocked));
-      return;
-    }
-    if (step === 'bindings' && conflicts.length > 0) {
-      setErrors({});
-      setFormError(t.recipes.wizard.conflicts);
-      requestFocus('invalid');
-      return;
-    }
-    goToStep(recipeWizardSteps[stepIndex + 1] ?? step);
-  }
 
   function update(patch: Partial<RecipeFormValues>): void {
     setDirty(true);
@@ -163,10 +116,18 @@ export function RecipeEditor({ base, options, wizard = false }: RecipeEditorProp
   function applyCart(): void {
     const items = cartActions.snapshot();
     if (items.length === 0) return;
-    const fill = fillSlotsFromCart(slots, items, options, values.bindings, values.writerSkills, enabled.has('script'));
+    const fill = fillSlotsFromCart({
+      slots,
+      cart: items,
+      options,
+      current: values.bindings,
+      currentPrompts: values.prompts,
+      currentSkills: values.writerSkills,
+      scriptEnabled: enabled.has('script'),
+    });
     // A song brought from the cart is a song chosen by the owner: the Music row switches to "Choose the song".
     const cartSong = values.musicChoice.mode === 'auto' && (fill.bindings.music ?? '') !== '';
-    update({ bindings: fill.bindings, writerSkills: fill.writerSkills, musicChoice: cartSong ? { mode: 'track' } : values.musicChoice });
+    update({ bindings: fill.bindings, prompts: fill.prompts, writerSkills: fill.writerSkills, musicChoice: cartSong ? { mode: 'track' } : values.musicChoice });
     setCartNotice({
       used: fill.used.length,
       skipped: fill.skipped.map((item) => item.name),
@@ -178,19 +139,11 @@ export function RecipeEditor({ base, options, wizard = false }: RecipeEditorProp
   function fail(fieldErrors: Readonly<Record<string, string>>, message: string): void {
     setErrors(fieldErrors);
     setFormError(message);
-    // A failed save returns the wizard to the earliest step that shows one of the errors.
-    const errorStep = wizard ? firstStepWithErrors(fieldErrors) : null;
-    if (errorStep !== null) setStep(errorStep);
-    requestFocus('invalid');
+    setFocusRequest((count) => count + 1);
   }
 
   async function submit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
-    // Enter in a field of an earlier wizard step moves forward instead of saving.
-    if (!isLastStep) {
-      goForward();
-      return;
-    }
     // Enter in a field submits too; a recipe that cannot make a video is never sent.
     if (submitting || conflicts.length > 0) return;
     const thenCreateVideo = createVideoAfterSaveRef.current;
@@ -240,27 +193,22 @@ export function RecipeEditor({ base, options, wizard = false }: RecipeEditorProp
       )}
       <fieldset className={`${layout.fieldset} ${layout.formWide}`} disabled={submitting}>
         <legend className="visually-hidden">{t.recipes.editor.legend}</legend>
-        {wizard && <RecipeWizardStepper current={step} headingRef={headingRef} />}
-        {shows('identity') && (
-          <RecipeIdentitySection
-            values={values}
-            isNew={isNew}
-            errors={errors}
-            onNameChange={(name) => update(isNew && !values.recipeIdEdited ? { name, recipeId: recipeIdFromName(name) } : { name })}
-            onChange={update}
-          />
-        )}
-        {shows('format') && <RecipeFormatSection values={values} errors={errors} onChange={update} />}
-        {shows('stages') && (
-          <RecipeStagesSection
-            enabledStages={values.enabledStages}
-            siteAnalysis={values.siteAnalysis}
-            error={errors[recipeFieldIds.stages]}
-            onChange={(enabledStages) => update({ enabledStages })}
-            onSiteAnalysisChange={(siteAnalysis) => update({ siteAnalysis })}
-          />
-        )}
-        {shows('bindings') && cart.length > 0 && (
+        <RecipeIdentitySection
+          values={values}
+          isNew={isNew}
+          errors={errors}
+          onNameChange={(name) => update(isNew && !values.recipeIdEdited ? { name, recipeId: recipeIdFromName(name) } : { name })}
+          onChange={update}
+        />
+        <RecipeFormatSection values={values} errors={errors} onChange={update} />
+        <RecipeStagesSection
+          enabledStages={values.enabledStages}
+          siteAnalysis={values.siteAnalysis}
+          error={errors[recipeFieldIds.stages]}
+          onChange={(enabledStages) => update({ enabledStages })}
+          onSiteAnalysisChange={(siteAnalysis) => update({ siteAnalysis })}
+        />
+        {cart.length > 0 && (
           <div className={layout.stack}>
             <div>
               <Button type="button" variant="secondary" onClick={applyCart}>
@@ -277,64 +225,50 @@ export function RecipeEditor({ base, options, wizard = false }: RecipeEditorProp
             {cartNotice !== null && <CompositionConflictList conflicts={cartNotice.conflicts} />}
           </div>
         )}
-        {shows('bindings') && (
-          <RecipeBindingsSection
-            slots={slots}
-            options={options}
-            bindings={values.bindings}
-            errors={errors}
-            onChange={(slot, ref) => update({ bindings: { ...values.bindings, [slot]: ref } })}
-            language={values.language}
-            musicChoice={values.musicChoice}
-            onMusicChoiceChange={(musicChoice) => update(withFormMusicChoice(values, musicChoice))}
-          />
-        )}
-        {shows('bindings') && enabled.has('script') && (
+        <RecipeBindingsSection
+          slots={slots}
+          options={options}
+          bindings={values.bindings}
+          errors={errors}
+          onChange={(slot, ref) => update({ bindings: { ...values.bindings, [slot]: ref } })}
+          language={values.language}
+          musicChoice={values.musicChoice}
+          onMusicChoiceChange={(musicChoice) => update(withFormMusicChoice(values, musicChoice))}
+        />
+        <RecipePromptsSection options={options} prompts={values.prompts} onChange={(prompts) => update({ prompts })} />
+        {enabled.has('script') && (
           <RecipeWriterSkillsSection options={options} writerSkills={values.writerSkills} onChange={(writerSkills) => update({ writerSkills })} />
         )}
-        {shows('rules') && (
-          <RecipeGatesSection scriptApproval={values.scriptApproval} scriptEnabled={enabled.has('script')} onChange={(scriptApproval) => update({ scriptApproval })} />
-        )}
-        {shows('rules') && <RecipeInputsSection />}
-        {shows('review') && <RecipeChecklistSection items={values.checklist} onChange={(checklist) => update({ checklist })} />}
+        <RecipeGatesSection scriptApproval={values.scriptApproval} scriptEnabled={enabled.has('script')} onChange={(scriptApproval) => update({ scriptApproval })} />
+        <RecipeInputsSection />
+        <RecipeChecklistSection items={values.checklist} onChange={(checklist) => update({ checklist })} />
       </fieldset>
-      {(shows('bindings') || isLastStep) && <CompositionConflictList conflicts={conflicts} id={CONFLICT_LIST_ID} />}
+      <CompositionConflictList conflicts={conflicts} id={CONFLICT_LIST_ID} />
       <div className={layout.formFooter}>
         <Link href={cancelHref} className={buttonClassName({ variant: 'secondary' })}>
           {t.recipes.editor.cancel}
         </Link>
-        {wizard && stepIndex > 0 && (
-          <Button type="button" variant="secondary" disabled={submitting} onClick={() => goToStep(recipeWizardSteps[stepIndex - 1] ?? step)}>
-            {t.recipes.wizard.back}
-          </Button>
-        )}
-        {isLastStep ? (
-          <>
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={submitting || conflicts.length > 0}
-              aria-describedby={conflicts.length > 0 ? CONFLICT_LIST_ID : undefined}
-              onClick={() => {
-                createVideoAfterSaveRef.current = true;
-                formRef.current?.requestSubmit();
-              }}
-            >
-              {t.cart.recipe.saveAndCreateVideo}
-            </Button>
-            <Button
-              type="submit"
-              loading={submitting}
-              loadingLabel={t.recipes.editor.saving}
-              disabled={conflicts.length > 0}
-              aria-describedby={conflicts.length > 0 ? CONFLICT_LIST_ID : undefined}
-            >
-              {base === null ? t.recipes.editor.saveRecipe : t.recipes.editor.saveAsVersion(base.nextVersion)}
-            </Button>
-          </>
-        ) : (
-          <Button type="submit">{t.recipes.wizard.next}</Button>
-        )}
+        <Button
+          type="button"
+          variant="secondary"
+          disabled={submitting || conflicts.length > 0}
+          aria-describedby={conflicts.length > 0 ? CONFLICT_LIST_ID : undefined}
+          onClick={() => {
+            createVideoAfterSaveRef.current = true;
+            formRef.current?.requestSubmit();
+          }}
+        >
+          {t.cart.recipe.saveAndCreateVideo}
+        </Button>
+        <Button
+          type="submit"
+          loading={submitting}
+          loadingLabel={t.recipes.editor.saving}
+          disabled={conflicts.length > 0}
+          aria-describedby={conflicts.length > 0 ? CONFLICT_LIST_ID : undefined}
+        >
+          {base === null ? t.recipes.editor.saveRecipe : t.recipes.editor.saveAsVersion(base.nextVersion)}
+        </Button>
       </div>
     </form>
   );

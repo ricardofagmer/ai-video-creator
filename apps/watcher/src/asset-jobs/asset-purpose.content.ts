@@ -45,7 +45,7 @@ const PURPOSE_IMAGE_TYPES: readonly AssetPurposeImageMimeType[] = ['image/png', 
 
 /**
  * ADR 0012 decision 5, C-P6, AP-06: what the purpose writer reads beyond the metadata.
- * - prompt, skill, template: the entry text through `GetEntryFileTextHandler`, cut to 12 000 chars;
+ * - prompt, skill: the entry text through `GetEntryFileTextHandler`, cut to 12 000 chars;
  * - image: the bytes of a stored image (never a link), at most 5 MB, through the catalog resolver;
  * - video reference: its `done` analysis through `ReferenceAnalysisReader`;
  * - every other kind, link rows and anything unreadable: metadata only (`none`).
@@ -77,7 +77,6 @@ export class AssetPurposeContentReader {
     switch (version.kind) {
       case 'prompt':
       case 'skill':
-      case 'template':
         return this.entryText(request);
       case 'image':
         return isStoredImage(version) ? this.storedImage(request) : { status: 'read', content: NO_PURPOSE_CONTENT };

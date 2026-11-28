@@ -31,7 +31,7 @@ export interface StageDependencies {
   catalog: CatalogLookup;
   assetResolver: AssetResolverPort;
   manifestBuilder: RunManifestBuilder;
-  /** SPEC 0008: the gate files, the pinned runtime and the template folder reader. */
+  /** SPEC 0008: the render runtime gate of the pinned HyperFrames runtime. */
   hyperframes: HyperframesStagePorts;
   /** Guided-creation design section 4: the kept `done` analyses of the run's references, read-only. */
   referenceAnalyses: ReferenceAnalysisReaderPort;

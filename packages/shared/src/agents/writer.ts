@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { JsonObjectSchema } from '../common/json';
 import { BriefSchema, LanguageSchema } from '../recipes/brief';
+import { PROMPTS_PER_PRESET_MAX } from '../recipes/prompt-slots';
 import { packetBaseShape } from './packet-base';
 import { LearningNotesBlockSchema, UntrustedTextSchema } from './packet-parts';
 import { OutputContractSchema, WRITE_SCRIPT_TASK } from './protocol';
@@ -16,6 +17,9 @@ export const SceneIdSchema = z
 
 /** Most bound skill texts one agent packet carries: each may be a full delimited block. */
 export const WRITER_SKILLS_MAX = 5;
+
+/** The preset's prompts, one delimited block each, in binding order; absent when none is bound. */
+export const PromptTextsSchema = z.array(UntrustedTextSchema).min(1).max(PROMPTS_PER_PRESET_MAX).optional();
 
 /** Scriptwriter answer (topology section 5). */
 export const ScriptOutputSchema = z
@@ -62,10 +66,7 @@ export const WriterPacketSchema = z
         verifiedClaims: z.array(
           z.object({ claimId: z.string(), text: z.string(), evidenceRef: z.string() }).strict(),
         ),
-        /** The bound template version's props schema. */
-        templateInputSchema: JsonObjectSchema,
-        /** Bound prompt asset version, delimited. */
-        promptText: UntrustedTextSchema,
+        promptTexts: PromptTextsSchema,
         /** Bound skill asset versions (`skill:writer`, else every skill of the recipe), one delimited block each; absent when none is bound. */
         skillTexts: z.array(UntrustedTextSchema).min(1).max(WRITER_SKILLS_MAX).optional(),
         /** Brand-kit tone section, delimited. */

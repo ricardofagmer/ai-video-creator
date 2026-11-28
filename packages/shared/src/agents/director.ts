@@ -19,7 +19,8 @@ import {
   OutputContractSchema,
   TITLE_CARD_VISUAL,
 } from './protocol';
-import { SceneIdSchema, ScriptOutputSchema, WRITER_SKILLS_MAX } from './writer';
+import { CompositionLookSchema } from './composition-look';
+import { SceneIdSchema, ScriptOutputSchema, PromptTextsSchema, WRITER_SKILLS_MAX } from './writer';
 
 /** The most catalog tracks one packet offers the director to pick the background music from. */
 export const MUSIC_CANDIDATES_MAX = 30;
@@ -77,6 +78,8 @@ export const ScenesOutputSchema = z
     citedRefs: z.array(AssetRefSchema),
     /** Present only when `inputs.music` was offered; the music stage re-checks it against the candidates. */
     musicPick: MusicPickSchema.optional(),
+    /** The video's look for the studio composition; the default look applies when absent. */
+    look: CompositionLookSchema.optional(),
   })
   .strict();
 export type ScenesOutput = z.infer<typeof ScenesOutputSchema>;
@@ -101,11 +104,10 @@ export const DirectorPacketSchema = z
         capturesIndex: z.array(
           z.object({ captureId: KebabIdSchema, label: z.string(), durationMs: z.number().int() }).strict(),
         ),
-        templateSceneSchema: JsonObjectSchema,
         /** Recipe bindings; the tool layer grows the offered set with CatalogSearchTool results. */
         offeredRefs: z.array(BindingSummarySchema),
-        /** Palette, fonts, logo ref, motion style. */
-        brandKit: BrandKitSummarySchema,
+        /** Palette, fonts, logo ref, motion style; absent when the recipe binds no brand kit. */
+        brandKit: BrandKitSummarySchema.optional(),
         retryInstruction: z.string().min(1).optional(),
         previousOutput: ScenesOutputRefSchema.optional(),
         /** The run brief's `instructions`, delimited (images and prompts spec, 2026-11-23). */
@@ -127,6 +129,7 @@ export const DirectorPacketSchema = z
         ownerReferences: UntrustedTextSchema.optional(),
         /** Bound skill asset versions (the role's `skill:director` slot, else every skill of the recipe), one delimited block each. */
         skillTexts: z.array(UntrustedTextSchema).min(1).max(WRITER_SKILLS_MAX).optional(),
+        promptTexts: PromptTextsSchema,
         /**
          * Present when the preset's music mode is `auto` and more than one catalog track matches:
          * the categories the owner asked for (none means any) and the tracks to pick one from.
@@ -142,7 +145,7 @@ export const DirectorPacketSchema = z
     constraints: z
       .object({
         citeOnlyOfferedRefs: z.literal(true),
-        /** Allowed subset from the bound template. */
+        /** Allowed subset of the studio composition's camera moves and transitions. */
         cameraMoves: z.array(CameraMoveSchema),
         transitions: z.array(TransitionSchema),
       })

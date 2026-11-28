@@ -1,5 +1,5 @@
 import { AssetKindSchema, AssetRefSchema, MusicCategoryListSchema, type AssetKind } from '@studio/shared/catalog';
-import { BRIEF_INSTRUCTIONS_MAX, RecipeRefSchema, type MusicChoice } from '@studio/shared/recipes';
+import { BRIEF_INSTRUCTIONS_MAX, LanguageSchema, RecipeRefSchema, type MusicChoice } from '@studio/shared/recipes';
 import { z } from 'zod';
 import { type NewRunFormValues } from '@/features/runs/new-run-model';
 import { draftSteps, type DraftStep } from './wizard-steps';
@@ -30,12 +30,12 @@ export interface WizardDraft {
   values: NewRunFormValues;
   instructions: string;
   references: readonly string[];
-  /** Sites, skills, templates, prompts, models and media added after the references. */
+  /** Sites, skills, prompts, models and media added after the references. */
   pipelineItems: readonly PipelineItem[];
   choices: WizardChoices;
   /** "Choose the song" or "AI decides" with its categories; null keeps the base preset's choice. */
   musicChoice: MusicChoice | null;
-  /** Canvas and fps for this video, from a suggested format or typed; null keeps the base preset's. */
+  /** Size, fps, duration range, loudness and language for this video; null keeps the base preset's. */
   format: WizardFormat | null;
   saved: SavedComposition | null;
 }
@@ -71,14 +71,32 @@ const WizardDraftSchema = z
       .max(MAX_DRAFT_REFERENCES)
       .default([]),
     choices: z
-      .object({ voice: refOrEmpty.optional(), template: refOrEmpty.optional(), 'brand-kit': refOrEmpty.optional(), music: refOrEmpty.optional() })
+      .object({ voice: refOrEmpty.optional(), music: refOrEmpty.optional() })
       .strict(),
     // Drafts saved before the music choice existed have no key: they keep the preset's choice.
     musicChoice: MusicChoiceDraftSchema.nullable().default(null),
     // Drafts saved before the format choice existed have no key: they keep the preset's format.
+    // Drafts saved before the format step held only the size: they start the step from the preset.
     format: z
-      .object({ preset: z.enum(formatPresetIds), width: z.string().max(10), height: z.string().max(10), fps: z.string().max(10) })
-      .strict()
+      .union([
+        z
+          .object({
+            preset: z.enum(formatPresetIds),
+            width: z.string().max(10),
+            height: z.string().max(10),
+            fps: z.string().max(10),
+            durationMin: z.string().max(10),
+            durationMax: z.string().max(10),
+            integratedLufs: z.string().max(10),
+            truePeakDbtp: z.string().max(10),
+            language: LanguageSchema,
+          })
+          .strict(),
+        z
+          .object({ preset: z.enum(formatPresetIds), width: z.string().max(10), height: z.string().max(10), fps: z.string().max(10) })
+          .strict()
+          .transform(() => null),
+      ])
       .nullable()
       .default(null),
     saved: z.object({ key: z.string().max(2000), ref: RecipeRefSchema }).strict().nullable(),

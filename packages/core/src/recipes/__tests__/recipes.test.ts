@@ -12,7 +12,6 @@ import { AssetContentService } from '../../catalog/asset-content';
 import { AssetVersionRepository } from '../../catalog/asset-version.repository';
 import { BiometricSourceGuard } from '../../catalog/biometric-source.guard';
 import { CreateAssetHandler } from '../../catalog/commands/create-asset.handler';
-import { HyperframesTemplateCheck } from '../../catalog/hyperframes-template.check';
 import { GetAssetVersionHandler } from '../../catalog/queries/get-asset-version.handler';
 import { PrismaBiometricReferenceSource } from '../../redaction/biometric-reference.source';
 import { createCoverageHome, fixtures, type CoverageHome, type RecipeFixture } from '../../test-support';
@@ -25,6 +24,7 @@ import {
   RecipeAlreadyExistsError,
   RecipeBindingInvalidError,
   RecipeBindingVerifier,
+  RecipeCompositionCheck,
   RecipeNotFoundError,
   RecipeVersionNotFoundError,
   SaveRecipeVersionCommand,
@@ -84,9 +84,9 @@ async function recipesOf(home: CoverageHome): Promise<RecipesUnderTest> {
   const recipeVersions = new RecipeVersionRepository(home.prisma);
   return {
     app,
-    createAsset: new CreateAssetHandler(home.prisma, assetVersions, content, new HyperframesTemplateCheck(store)),
-    create: new CreateRecipeHandler(home.prisma, recipeVersions, bindings),
-    save: new SaveRecipeVersionHandler(home.prisma, recipeVersions, bindings),
+    createAsset: new CreateAssetHandler(home.prisma, assetVersions, content),
+    create: new CreateRecipeHandler(home.prisma, recipeVersions, bindings, new RecipeCompositionCheck()),
+    save: new SaveRecipeVersionHandler(home.prisma, recipeVersions, bindings, new RecipeCompositionCheck()),
     setStatus: new SetRecipeStatusHandler(home.prisma, recipeVersions),
     get: new GetRecipeVersionHandler(recipeVersions),
     list: new ListRecipeVersionsHandler(recipeVersions),

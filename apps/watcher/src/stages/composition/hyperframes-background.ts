@@ -6,10 +6,11 @@ import { type CapturesIndex, type NarrationIndex } from '../shared/stage-artifac
 import { sceneTimings, visualAsset, type StagedFile } from './render-plan.mapper';
 
 /*
- * The picture behind a HyperFrames template's text. Template variables are flat text and numbers,
- * so the run's media cannot be passed as variables: instead the scenes' visuals (the site capture,
- * a bound image or video) are cut into one clip the tool runner writes into the staged template
- * copy as `media/background.mp4`. A template opts in by referencing that file.
+ * The picture behind the generated composition's text. The composition is static HTML, so the
+ * run's media cannot be inlined: instead the scenes' visuals (the site capture, a bound image or
+ * video) are cut into one clip the tool runner writes into the staged composition folder as
+ * `media/background.mp4`. The generated composition references that file when the director's
+ * look keeps a background.
  */
 
 type BackgroundSegment = NonNullable<HyperframesRenderRequest['background']>['segments'][number];

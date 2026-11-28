@@ -44,7 +44,7 @@ function headOf(row: EmbeddingSourceRow, kind: AssetKind, ref: AssetRef): Embedd
 
 /**
  * Item 6 by kind, for content-store versions only (SPEC 0003 section 5.2, B11): the same text
- * kinds `AssetTextReader` serves to agents. Media, template and ai-model kinds have none.
+ * kinds `AssetTextReader` serves to agents. Media and ai-model kinds have none.
  */
 function kindTextOf(row: EmbeddingSourceRow, kind: AssetKind, ref: AssetRef): KindTextSource {
   if (row.storageMode !== 'store') return { type: 'none' };
@@ -62,7 +62,6 @@ function kindTextOf(row: EmbeddingSourceRow, kind: AssetKind, ref: AssetRef): Ki
       return { type: 'inline', text: parseJson(BrandKitDetailsSchema, row.detailsJson, ref).toneOfVoice };
     case 'reference':
       return { type: 'inline', text: parseJson(ReferenceDetailsSchema, row.detailsJson, ref).referenceNotes };
-    case 'template':
     case 'ai-model':
     case 'image':
     case 'music':

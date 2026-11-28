@@ -98,7 +98,6 @@ export class AssetTextReader {
         return version.storage.mode === 'reference'
           ? this.readReferencedSkillEntry(version, version.storage.absolutePath, signal)
           : this.readStoredSkillEntry(version, signal);
-      case 'template':
       case 'ai-model':
       case 'image':
       case 'music':

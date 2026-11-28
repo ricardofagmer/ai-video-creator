@@ -94,7 +94,7 @@ export function assetIdFromName(name: string): string {
     .replace(/-+$/g, '');
 }
 
-export function emptyAssetForm(kind: AssetKind = 'template'): AssetFormValues {
+export function emptyAssetForm(kind: AssetKind = 'reference'): AssetFormValues {
   return {
     kind,
     contentMode: 'upload',

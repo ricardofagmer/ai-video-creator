@@ -10,7 +10,6 @@ import { AssetJobStep } from './asset-job-step';
 import { AssetPurposeHandler } from './asset-purpose.handler';
 import { ASSET_JOB_COST, ASSET_JOBS_CLOCK, ASSET_JOBS_PROCESS, ASSET_JOBS_STOP, type AssetJobProcess } from './asset-jobs.tokens';
 import { ReferenceAnalysisHandler } from './reference-analysis.handler';
-import { TemplatePreviewHandler } from './template-preview.handler';
 import { VoiceSampleHandler } from './voice-sample.handler';
 
 export interface WatcherAssetJobsModuleOptions {
@@ -50,7 +49,6 @@ export class WatcherAssetJobsModule {
         AssetJobSpend,
         VoiceSampleHandler,
         ReferenceAnalysisHandler,
-        TemplatePreviewHandler,
         AssetPurposeHandler,
         AssetJobStep,
       ],

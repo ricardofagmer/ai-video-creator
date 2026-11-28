@@ -39,9 +39,6 @@
  * | GET | /catalog/assets/:assetId/versions/:version/voice-sample/audio | - | 200 audio bytes, `no-store` (guided creation) |
  * | POST | /catalog/assets/:assetId/versions/:version/reference-analysis | - | 202 ReferenceAnalysisView (guided creation) |
  * | GET | /catalog/assets/:assetId/versions/:version/reference-analysis | - | 200 ReferenceAnalysisView (guided creation) |
- * | GET | /catalog/assets/:assetId/versions/:version/template-preview | - | 200 TemplatePreviewView (template preview) |
- * | GET | /catalog/assets/:assetId/versions/:version/template-preview/clip | - | 200 video/mp4 bytes (template preview) |
- * | GET | /catalog/assets/:assetId/versions/:version/template-preview/poster | - | 200 image/png bytes (template preview) |
  * | PUT | /catalog/assets/:assetId/versions/:version/purpose | SetAssetPurposeRequest | 200 AssetVersionView, `purposeSource: owner` (asset purpose C-P4) |
  * | POST | /catalog/assets/:assetId/versions/:version/purpose/generation | - | 202 AssetVersionView; 409 `asset-purpose-job-open` while a job is open (asset purpose C-P4) |
  * | GET | /catalog/assets/purposes/backfill | - | 200 PurposeBackfillCountView (asset purpose C-P4) |
@@ -146,11 +143,6 @@ export const apiRouteSegments = {
   voiceSampleAudio: 'audio',
   /** Guided-creation spec: segment of the reference analysis routes, after `versions/:version`. */
   referenceAnalysis: 'reference-analysis',
-  /** Template preview (2026-11-25): segment of the template preview routes, after `versions/:version`. */
-  templatePreview: 'template-preview',
-  /** Template preview: last segments of `GET .../template-preview/clip` and `.../poster`. */
-  templatePreviewClip: 'clip',
-  templatePreviewPoster: 'poster',
   /** Asset purpose (ADR 0012, C-P4): segment of the purpose routes, after `versions/:version`. */
   purpose: 'purpose',
   /** Asset purpose: last segment of `POST .../purpose/generation`. */
@@ -229,12 +221,6 @@ export const apiPaths = {
     `/catalog/assets/${encodeURIComponent(assetId)}/versions/${version}/voice-sample/audio`,
   assetReferenceAnalysis: (assetId: string, version: number): string =>
     `/catalog/assets/${encodeURIComponent(assetId)}/versions/${version}/reference-analysis`,
-  assetTemplatePreview: (assetId: string, version: number): string =>
-    `/catalog/assets/${encodeURIComponent(assetId)}/versions/${version}/template-preview`,
-  assetTemplatePreviewClip: (assetId: string, version: number): string =>
-    `/catalog/assets/${encodeURIComponent(assetId)}/versions/${version}/template-preview/clip`,
-  assetTemplatePreviewPoster: (assetId: string, version: number): string =>
-    `/catalog/assets/${encodeURIComponent(assetId)}/versions/${version}/template-preview/poster`,
   assetPurpose: (assetId: string, version: number): string =>
     `/catalog/assets/${encodeURIComponent(assetId)}/versions/${version}/purpose`,
   assetPurposeGeneration: (assetId: string, version: number): string =>

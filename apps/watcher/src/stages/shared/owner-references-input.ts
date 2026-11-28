@@ -35,7 +35,7 @@ async function guidanceText(
 
 /**
  * Every item the owner put on the run: references of any sub-kind, catalog images, and the prompts,
- * skills, templates, models, music, effects and brand kits added in the wizard's "Add to pipeline"
+ * skills, models, music, effects and brand kits added in the wizard's "Add to pipeline"
  * step, as the writer and the director receive them: name, sub-kind (the kind for a non-reference)
  * and notes, plus the content of a text reference, a prompt or a skill's entry file. Image, audio and video bytes are never read
  * here: an image reaches the agents through its name and notes only. Biometric references are
@@ -59,7 +59,7 @@ export async function readOwnerReferences(context: StageExecutionContext, catalo
         continue;
       }
       if (version.kind !== 'reference') {
-        // A template, model, music, effect or brand kit added in the wizard reaches the agents by name and summary.
+        // A model, music, effect or brand kit added in the wizard reaches the agents by name and summary.
         notes.push({ ref, name: version.name, subKind: version.kind, notes: version.summary });
         continue;
       }

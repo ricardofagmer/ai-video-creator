@@ -21,10 +21,7 @@ import { GetAssetPurposeStatesHandler } from './queries/get-asset-purpose-states
 import { GetReferenceAnalysisHandler } from './queries/get-reference-analysis.handler';
 import { GetVoiceSampleAudioHandler } from './queries/get-voice-sample-audio.handler';
 import { GetVoiceSampleHandler } from './queries/get-voice-sample.handler';
-import { GetTemplatePreviewFileHandler } from './queries/get-template-preview-file.handler';
-import { GetTemplatePreviewHandler } from './queries/get-template-preview.handler';
 import { ReferenceAnalysisEnqueuer } from './reference-analysis.enqueuer';
-import { TemplatePreviewEnqueuer } from './template-preview.enqueuer';
 
 /**
  * Asset jobs for the api (guided-creation design sections 2 and 4): the voice sample and reference
@@ -43,7 +40,6 @@ import { TemplatePreviewEnqueuer } from './template-preview.enqueuer';
     AssetJobVersions,
     AssetJobRequester,
     ReferenceAnalysisEnqueuer,
-    TemplatePreviewEnqueuer,
     AssetPurposeEnqueuer,
     AssetVersionRepository,
     AssetPurposeSync,
@@ -53,13 +49,11 @@ import { TemplatePreviewEnqueuer } from './template-preview.enqueuer';
     GetVoiceSampleHandler,
     GetVoiceSampleAudioHandler,
     GetReferenceAnalysisHandler,
-    GetTemplatePreviewHandler,
-    GetTemplatePreviewFileHandler,
     RequestAssetPurposeGenerationHandler,
     GetAssetPurposeStatesHandler,
     CountMissingPurposesHandler,
     RequestPurposeBackfillHandler,
   ],
-  exports: [ReferenceAnalysisEnqueuer, TemplatePreviewEnqueuer, AssetPurposeEnqueuer, AssetJobCostService],
+  exports: [ReferenceAnalysisEnqueuer, AssetPurposeEnqueuer, AssetJobCostService],
 })
 export class AssetJobsModule {}

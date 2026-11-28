@@ -66,6 +66,11 @@ export type StageExecutionResult =
 /** One implementation per stage of SPEC 0002 A5 (R1-14); mock implementations in R1-04. */
 export interface StageExecutorPort {
   readonly stageId: StageId;
+  /**
+   * Floor for this stage's step timeout. A stage whose work is known to run long (a local voice
+   * clone on CPU) sets it so the engine does not abort the step at the run's command timeout.
+   */
+  readonly minimumStepTimeoutMs?: number;
   /** Preflight estimate; no side effects and no paid call. */
   estimate(context: StagePlanningContext): Promise<StageEstimate>;
   /**

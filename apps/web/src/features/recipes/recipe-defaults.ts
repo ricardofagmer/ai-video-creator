@@ -5,8 +5,8 @@ import { type WebMessages } from '@/messages';
 type RecipeDefaultTexts = WebMessages['recipes']['defaults'];
 
 /**
- * Starting definition of a brand-new recipe. The values mirror the R1 "Product tour 16:9" recipe
- * (watcher fixture, R1-04); a new version always starts from the version it was opened from.
+ * Starting definition of a brand-new recipe and of the built-in defaults (vertical 9:16, owner
+ * decision 2026-11-27); a new version always starts from the version it was opened from.
  */
 export const defaultStageChecks: Readonly<Record<StageId, readonly CheckId[]>> = {
   plan: ['output-schema'],
@@ -44,8 +44,8 @@ export const defaultChecks: readonly RecipeCheck[] = [
 ];
 
 export const defaultFormat: RecipeFormat = {
-  canvas: { width: 1920, height: 1080 },
-  aspect: '16:9',
+  canvas: { width: 1080, height: 1920 },
+  aspect: '9:16',
   fps: 30,
   duration: { minSec: 45, maxSec: 90 },
   language: 'pt-BR',

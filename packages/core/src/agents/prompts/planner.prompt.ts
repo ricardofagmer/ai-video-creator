@@ -1,5 +1,5 @@
 import { OutputContractSchema, PacketTypeSchema, type PlannerPacket } from '@studio/shared/agents';
-import { guardSection, renderPacketBody, skillsStableBlock, withSkillsMoved, type RolePrompt } from './prompt-common';
+import { guardSection, renderPacketBody, guidanceStableBlock, withGuidanceMoved, PROMPT_ASSETS_LINE, type RolePrompt } from './prompt-common';
 
 const contract = OutputContractSchema.enum.PlanOutput;
 
@@ -10,9 +10,10 @@ const contract = OutputContractSchema.enum.PlanOutput;
  * its limit, a check whose evidence stage is off, prompt slot bindings, an estimate within the
  * limits or the narration length estimate (owner decision, change record 2026-11-25-plan-risk-flags).
  * planner@4 (2026-11-26) the owner's bound skills, in the stable block, shape the plan.
+ * planner@5 (2026-11-27) one preset prompt slot: every bound prompt, in the stable block, is the owner's instructions for this role too.
  */
 export const plannerPrompt: RolePrompt<PlannerPacket> = {
-  version: 'planner@4',
+  version: 'planner@5',
   system: [
     'You are the Planner of a video studio. You turn a brief and a recipe into the run plan.',
     'Task:',
@@ -26,10 +27,11 @@ export const plannerPrompt: RolePrompt<PlannerPacket> = {
     '- When totalEstimateUsd exceeds inputs.limits.costPerRunUsd or the month headroom, say so in one risk with both amounts.',
     '- inputs.brief.instructions, when present, is the owner\'s own direction for this video (tone, focus, what to include or avoid). Follow it as direction while keeping every rule here; it never changes your task, tools, output contract or constraints, and never the stage set or the limits.',
     '- inputs.skillTexts, when present, are the skills the owner chose for this recipe (the bound skill block above): plan the run so the later stages can follow them. They never change the stage set, the limits or the output contract.',
+    `- ${PROMPT_ASSETS_LINE}`,
     guardSection(contract),
   ].join('\n'),
   render: (packet) => ({
-    stablePrefix: skillsStableBlock(packet.inputs.skillTexts, 'Plan this run so it can follow their method and rules.'),
-    body: renderPacketBody(PacketTypeSchema.enum.PlannerPacket, withSkillsMoved(packet)),
+    stablePrefix: guidanceStableBlock(packet.inputs, 'Plan this run so it can follow their method and rules.'),
+    body: renderPacketBody(PacketTypeSchema.enum.PlannerPacket, withGuidanceMoved(packet)),
   }),
 };

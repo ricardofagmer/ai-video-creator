@@ -1,7 +1,7 @@
 import { BlockedError } from '@studio/shared/ace';
 import { ExternalToolError, InputError, ProviderError } from '@ace/toolbox/dist/errors';
 import { HyperframesProcessFailedError, HyperframesProcessStartError, HyperframesRuntimeError, createSpawnProcessPort } from '@studio/hyperframes';
-import { liveCapture, pageText, render } from './runner/browser.handlers';
+import { liveCapture, pageText } from './runner/browser.handlers';
 import { NavigationRefusedError } from './runner/guarded-page';
 import { hyperframesRender, realHyperframesRenderPorts } from './runner/hyperframes.handlers';
 import { captionBurn, fades, mediaReview, musicBed, narrationAssemble, slateRender, testCapture } from './runner/media.handlers';
@@ -44,8 +44,6 @@ async function dispatch(request: ToolRunnerRequest, tools: RunnerTools): Promise
       return testCapture(request, requireRunnerTools(tools));
     case 'narration-assemble':
       return narrationAssemble(request, requireRunnerTools(tools));
-    case 'render':
-      return render(request);
     case 'live-capture':
       return liveCapture(request);
     case 'page-text':

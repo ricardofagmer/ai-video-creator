@@ -1,13 +1,5 @@
 import type { ApiGuidedCreationErrorReason, ApiRev5ErrorReason, ApiRev7ErrorReason } from '@studio/shared/api';
 
-/** The numbers of a duration conflict, already written in the reader's language. */
-export interface DurationRangeText {
-  requestedMin: string;
-  requestedMax: string;
-  templateMin: string;
-  templateMax: string;
-}
-
 /**
  * What a rev 7 sentence may name: the platform's display name and the word of the mode the account
  * was connected in. Either is null when the screen does not know it.
@@ -233,7 +225,6 @@ export const commonPtBR = {
     blockedHint: 'Enquanto a lista tiver um item, o botão fica desligado.',
     duplicateKind: {
       'ai-model': (count: number): string => `Há ${count} vozes no carrinho, mas o preset usa só uma. Deixe uma.`,
-      template: (count: number): string => `Há ${count} templates no carrinho. Escolha um.`,
       'brand-kit': (count: number): string => `Há ${count} kits de marca no carrinho. Escolha um.`,
       music: (count: number): string => `Há ${count} músicas no carrinho. Escolha uma.`,
     },
@@ -242,18 +233,9 @@ export const commonPtBR = {
       scenes: 'As cenas estão ligadas, mas o preset não tem kit de marca.',
       narration: 'A narração está ligada, mas o preset não tem voz.',
       music: 'A música está ligada, mas o preset não tem trilha.',
-      composition: 'A composição está ligada, mas o preset não tem template.',
+      composition: 'A composição está ligada, mas o preset não tem kit de marca.',
     },
     musicModeConflict: 'A música está em "A IA decide", mas o preset ainda tem uma trilha escolhida. Escolha a música ou deixe a IA decidir.',
-    formatMismatch: {
-      aspect: (recipe: string, template: string): string => `O preset é ${recipe} e o template é ${template}.`,
-      canvas: (recipe: string, template: string): string => `O preset tem ${recipe} pixels e o template tem ${template}.`,
-      fps: (recipe: string, template: string): string => `O preset usa ${recipe} fps e o template usa ${template} fps.`,
-    },
-    recipeRange: (range: DurationRangeText): string =>
-      `O template aceita de ${range.templateMin} a ${range.templateMax} s; o preset pede de ${range.requestedMin} a ${range.requestedMax} s.`,
-    runTarget: (range: DurationRangeText): string =>
-      `O template aceita de ${range.templateMin} a ${range.templateMax} s; o vídeo pede ${range.requestedMax} s.`,
   },
   /** Loading and error boundaries of each route (`loading.tsx`, `error.tsx`). */
   retry: 'Tentar de novo',

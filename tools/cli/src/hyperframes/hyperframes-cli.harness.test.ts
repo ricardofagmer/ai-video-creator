@@ -48,8 +48,6 @@ export const SEEDED_CHROME_SHA256 = createHash('sha256').update(PLACEHOLDER_SHEL
 export const PINNED_BUILD_FOLDER = `mac_arm-${HYPERFRAMES_CHROME_VERSION}`;
 export const SHELL_FILE_NAME = 'chrome-headless-shell';
 
-const TRACE_TEMPLATE_RELATIVE = join('seeds', 'templates', 'hyperframes', 'title-card');
-
 export interface HyperframesTestStudio {
   /** The temp root; every path the commands may use sits below it. */
   root: string;
@@ -70,10 +68,6 @@ export async function createHyperframesStudio(): Promise<HyperframesTestStudio> 
   const homeDirectory = join(root, 'home');
   await mkdir(dataHomeRoot, { recursive: true });
   await mkdir(homeDirectory, { recursive: true });
-  const templateDir = join(studioRoot, TRACE_TEMPLATE_RELATIVE);
-  await mkdir(templateDir, { recursive: true });
-  await writeFile(join(templateDir, 'index.html'), '<!doctype html><html><head><link rel="stylesheet" href="style.css"></head><body></body></html>\n');
-  await writeFile(join(templateDir, 'style.css'), 'body { margin: 0; }\n');
   // SPEC 0008 section 17.5 (B12, rev 2): the CLI resolves ffmpeg and ffprobe by name on its child
   // PATH. Placeholder executables in the temp root stand in for them; every start is faked, so
   // they are only found and resolved, never run.

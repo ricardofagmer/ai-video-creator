@@ -109,7 +109,8 @@ export function mockScenesFor(packet: DirectorPacket): ScenesOutput {
       ...(scene.onScreenText === undefined ? {} : { onScreenText: scene.onScreenText }),
     };
   });
-  return { scenes, citedRefs: packet.inputs.offeredRefs.filter((binding) => binding.slot === 'template').map((binding) => binding.ref) };
+  // The mock director only uses captures and title cards, so it cites no catalog asset.
+  return { scenes, citedRefs: [] };
 }
 
 /** A passing verdict that scores every rubric criterion 4, with evidence and no retry. */

@@ -174,7 +174,7 @@ export function CartPresetForm({ cart, onStateChange, onDone }: CartPresetFormPr
           {formError.editorLink && (
             <>
               {' '}
-              <Link href={`/receitas/nova?${CART_QUERY}=1`} onClick={onDone} className={textLinkClassName()}>
+              <Link href="/criar" onClick={onDone} className={textLinkClassName()}>
                 {texts.openEditor}
               </Link>
             </>

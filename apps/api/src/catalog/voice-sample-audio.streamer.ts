@@ -6,7 +6,7 @@ import { type AssetRef } from '@studio/shared/catalog';
 import { type Response } from 'express';
 import { parseByteRange } from '../runs/byte-range';
 
-/** A checked job file: a voice sample's clip or a template preview's clip or poster. */
+/** A checked job file: a voice sample's clip. */
 export interface AssetJobMedia {
   absolutePath: string;
   contentType: string;
@@ -29,8 +29,7 @@ function errnoCode(error: unknown): string | null {
  * biometric material: it is served with `no-store`, never cached, copied or named in a log, and the
  * response carries no file name. `Range` is honoured the way the run artifact route honours it, so
  * a browser `<audio>` element can seek. Every refusal is the same 404 `asset-job-sample-not-ready`;
- * the log names the ref and the failed check only, never the path. Template preview clips and
- * posters (2026-11-25) stream through the same checks.
+ * the log names the ref and the failed check only, never the path.
  */
 @Injectable()
 export class VoiceSampleAudioStreamer {

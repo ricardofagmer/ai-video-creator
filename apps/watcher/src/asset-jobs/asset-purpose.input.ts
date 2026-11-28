@@ -9,7 +9,7 @@ export const PURPOSE_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 
 /**
  * C-P6: the extra content a purpose input may carry beyond metadata (AP-06): the bounded entry
- * text of a prompt, skill or template, one stored image, or a done reference analysis. Built by
+ * text of a prompt or skill, one stored image, or a done reference analysis. Built by
  * `AssetPurposeContentReader` (`asset-purpose.content.ts`).
  */
 export type PurposeContent = AssetPurposeContent;

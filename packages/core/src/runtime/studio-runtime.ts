@@ -44,7 +44,7 @@ export interface PackagedRuntime {
   manifestFile: string;
   /**
    * `payload/resources/`: the checkout files a packaged process reads at run time (model manifest
-   * and fetch script, seed templates), staged with the same relative paths they have in the repository.
+   * and fetch script, seed files), staged with the same relative paths they have in the repository.
    */
   resources: string;
 }

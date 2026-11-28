@@ -8,6 +8,7 @@ import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { conflictsOfApiError } from '@/features/common/composition-conflict-text';
 import { describeApiError } from '@/features/common/api-error-text';
 import layout from '@/features/common/layout.module.css';
+import { isBuiltinRecipe } from '@/features/recipes/builtin-recipe';
 import { type BindingOption } from '@/features/recipes/recipe-form-model';
 import { defaultTargetDuration, newRunFieldIds, type NewRunErrors, type NewRunField } from '@/features/runs/new-run-model';
 import { describeRunError } from '@/features/runs/run-error-text';
@@ -19,13 +20,14 @@ import { type WizardDraft } from '../wizard-draft';
 import { resolveFormat, type WizardFormat } from '../wizard-format';
 import { type WizardSlot } from '../wizard-recipe';
 import { reviewOf } from '../wizard-review';
-import { choicesWithPipelinePins, runReferencesOf } from '../wizard-pipeline';
 import { withAppliedBriefing } from '../wizard-briefing';
+import { choicesWithPipelinePins, runReferencesOf } from '../wizard-pipeline';
 import { startWizardRun, wizardRunHref, type WizardStartCalls } from '../wizard-start';
 import { draftSteps, nextDraftStep, previousDraftStep, type DraftStep } from '../wizard-steps';
 import styles from '../wizard.module.css';
+import { FORMAT_FIRST_FIELD_ID } from './WizardFormatFields';
+import { WizardFormatStep } from './WizardFormatStep';
 import { WizardIdeaStep } from './WizardIdeaStep';
-import { WizardRecipeStep } from './WizardRecipeStep';
 import { WizardPipelineStep } from './WizardPipelineStep';
 import { WizardReferencesStep } from './WizardReferencesStep';
 import { WizardReviewStep } from './WizardReviewStep';
@@ -37,13 +39,13 @@ const TOPIC_MIN = 3;
 const TOPIC_MAX = 300;
 
 const startCalls: WizardStartCalls = {
-  saveRecipeVersion: browserStudioClient.saveRecipeVersion,
+  createRecipe: browserStudioClient.createRecipe,
   createRun: browserRunsApi.createRun,
   startRun: browserRunsApi.startRun,
 };
 
 interface WizardFlowProps {
-  /** Runnable recipe versions (draft or active), sorted by name. */
+  /** The built-in defaults first, then the runnable presets (draft or active), sorted by name. */
   recipes: readonly RecipeVersionView[];
   /** Active catalog versions for the step 3 slots, plus every recipe's own pins. */
   options: readonly BindingOption[];
@@ -61,9 +63,9 @@ function withRecipe(draft: WizardDraft, view: RecipeVersionView): WizardDraft {
   };
 }
 
-/** The preset a draft starts with: the first active version, else the first runnable one. */
+/** The preset a draft starts with: the built-in defaults, else the first active preset, else the first runnable one. */
 function defaultRecipeOf(recipes: readonly RecipeVersionView[]): RecipeVersionView | undefined {
-  return recipes.find((view) => view.recipe.status === 'active') ?? recipes[0];
+  return recipes.find((view) => isBuiltinRecipe(view.recipe.id)) ?? recipes.find((view) => view.recipe.status === 'active') ?? recipes[0];
 }
 
 /**
@@ -76,14 +78,13 @@ export function WizardFlow({ recipes, options }: WizardFlowProps): ReactElement 
   const texts = t.wizard;
   const { draft, update, restored, cartReferencesAdded, reset } = useWizardDraft(recipes.map((view) => view.ref));
   const [ideaErrors, setIdeaErrors] = useState<NewRunErrors>({});
-  const [recipeError, setRecipeError] = useState<string | undefined>(undefined);
   const [serverConflicts, setServerConflicts] = useState<readonly CompositionConflict[]>([]);
   const [failure, setFailure] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
-  const stepRef = useRef<HTMLElement>(null);
   // A URL briefing written but not yet approved or discarded keeps the idea step from advancing.
   const [briefingPending, setBriefingPending] = useState(false);
   const [briefingBlocked, setBriefingBlocked] = useState(false);
+  const stepRef = useRef<HTMLElement>(null);
   const shownStep = useRef<DraftStep | null>(null);
 
   // Moving to another step puts the keyboard and screen reader at its start; the first render does not move focus.
@@ -100,7 +101,7 @@ export function WizardFlow({ recipes, options }: WizardFlowProps): ReactElement 
   }, [draft.values.recipeRef, defaultRecipe, update]);
 
   const base = recipes.find((view) => view.ref === draft.values.recipeRef);
-  // Templates, brand kits and music added in "Add to pipeline" fill the preset pins the owner left alone.
+  // Brand kits and music added in "Add to pipeline" fill the preset pins the owner left alone.
   const pinnedDraft = { ...draft, choices: choicesWithPipelinePins(draft.choices, draft.pipelineItems) };
   const review = reviewOf(pinnedDraft, recipes, options, t.runs.brief.errors);
 
@@ -114,14 +115,6 @@ export function WizardFlow({ recipes, options }: WizardFlowProps): ReactElement 
     update((current) => ({ ...current, values: { ...current.values, [field]: value } }));
   }
 
-  function chooseRecipe(ref: string): void {
-    const view = recipes.find((candidate) => candidate.ref === ref);
-    if (view === undefined) return;
-    setRecipeError(undefined);
-    setServerConflicts([]);
-    update((current) => withRecipe(current, view));
-  }
-
   function chooseSlot(slot: WizardSlot, ref: string): void {
     setServerConflicts([]);
     update((current) => ({ ...current, choices: { ...current.choices, [slot]: ref } }));
@@ -133,8 +126,6 @@ export function WizardFlow({ recipes, options }: WizardFlowProps): ReactElement 
   }
 
   function chooseFormat(format: WizardFormat): void {
-      setBriefingBlocked(briefingPending);
-      if (briefingPending) return false;
     setServerConflicts([]);
     update((current) => ({ ...current, format }));
   }
@@ -142,19 +133,17 @@ export function WizardFlow({ recipes, options }: WizardFlowProps): ReactElement 
   /** Only what the step itself can tell; the brief against the recipe is checked at review. */
   function stepIsReady(step: DraftStep): boolean {
     if (step === 'idea') {
+      setBriefingBlocked(briefingPending);
+      if (briefingPending) return false;
       const topic = draft.values.topic.trim();
       if (topic.length >= TOPIC_MIN && topic.length <= TOPIC_MAX) return true;
       setIdeaErrors({ topic: texts.idea.topicRequired });
       document.getElementById(newRunFieldIds.topic)?.focus();
       return false;
     }
-    if (step === 'recipe' && base === undefined) {
-      setRecipeError(texts.recipe.required);
-      return false;
-    }
-    // A typed size that fits no accepted aspect stays on this step; the field shows why.
-    if (step === 'style' && draft.format !== null && resolveFormat(draft.format).kind === 'invalid') {
-      document.getElementById('criar-formato-largura')?.focus();
+    // A typed format the recipe would refuse stays on this step; the field shows why.
+    if (step === 'format' && draft.format !== null && resolveFormat(draft.format).kind === 'invalid') {
+      document.getElementById(FORMAT_FIRST_FIELD_ID)?.focus();
       return false;
     }
     return true;
@@ -180,7 +169,6 @@ export function WizardFlow({ recipes, options }: WizardFlowProps): ReactElement 
   function startOver(): void {
     reset();
     setIdeaErrors({});
-    setRecipeError(undefined);
     setServerConflicts([]);
     setFailure(null);
   }
@@ -229,14 +217,8 @@ export function WizardFlow({ recipes, options }: WizardFlowProps): ReactElement 
             </Button>
           }
         >
-            onApproveBriefing={(applied) => {
-              setIdeaErrors({});
-              update((current) => withAppliedBriefing(current, applied, t.briefing.instructionsHeading));
-            }}
-            onBriefingPendingChange={setBriefingPending}
           {texts.restored}
         </Alert>
-        {draft.step === 'idea' && briefingPending && briefingBlocked && <Alert variant="warning">{t.briefing.pendingApproval}</Alert>}
       )}
       <section ref={stepRef} tabIndex={-1} aria-label={texts.steps[draft.step]} className={layout.stack}>
         {draft.step === 'idea' && (
@@ -247,8 +229,14 @@ export function WizardFlow({ recipes, options }: WizardFlowProps): ReactElement 
             instructions={draft.instructions}
             onChange={changeIdea}
             onInstructionsChange={(instructions) => update((current) => ({ ...current, instructions }))}
+            onApproveBriefing={(applied) => {
+              setIdeaErrors({});
+              update((current) => withAppliedBriefing(current, applied, t.briefing.instructionsHeading));
+            }}
+            onBriefingPendingChange={setBriefingPending}
           />
         )}
+        {draft.step === 'idea' && briefingPending && briefingBlocked && <Alert variant="warning">{t.briefing.pendingApproval}</Alert>}
         {draft.step === 'references' && (
           <WizardReferencesStep
             references={draft.references}
@@ -263,31 +251,21 @@ export function WizardFlow({ recipes, options }: WizardFlowProps): ReactElement 
             onChange={(pipelineItems) => update((current) => ({ ...current, pipelineItems }))}
           />
         )}
-        {draft.step === 'recipe' && (
-          <WizardRecipeStep
-            recipes={recipes}
-            selectedRef={draft.values.recipeRef}
-            error={recipeError}
-            onChoose={chooseRecipe}
-            references={draft.references}
-            onReferencesChange={(references) => update((current) => ({ ...current, references }))}
-          />
+        {draft.step === 'format' && base !== undefined && review.kind === 'ready' && (
+          <WizardFormatStep base={base.recipe} format={draft.format} changed={review.composed.changed} onChange={chooseFormat} />
         )}
         {draft.step === 'style' && base !== undefined && review.kind === 'ready' && (
           <WizardStyleStep
             base={base.recipe}
             choices={pinnedDraft.choices}
             musicChoice={draft.musicChoice}
-            format={draft.format}
-            composedFormat={review.composed.recipe.format}
             options={options}
             changed={review.composed.changed}
             onChoose={chooseSlot}
             onMusicChoiceChange={chooseMusic}
-            onFormatChange={chooseFormat}
           />
         )}
-        {draft.step === 'style' && base === undefined && <Alert variant="warning">{texts.recipe.required}</Alert>}
+        {(draft.step === 'format' || draft.step === 'style') && base === undefined && <Alert variant="warning">{texts.recipe.required}</Alert>}
         {draft.step === 'review' && review.kind === 'ready' && (
           <WizardReviewStep
             review={review}
@@ -304,7 +282,7 @@ export function WizardFlow({ recipes, options }: WizardFlowProps): ReactElement 
       </section>
       {/* The review step carries its own Voltar and Iniciar; the other steps share this footer. */}
       {(draft.step !== 'review' || review.kind !== 'ready') && (
-        <div className={styles.footer}>
+        <div className={`${styles.footer} ${styles.actionBar}`}>
           {draft.step === 'idea' ? (
             <Button variant="secondary" onClick={startOver}>
               {texts.startOver}

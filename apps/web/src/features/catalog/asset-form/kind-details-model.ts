@@ -8,8 +8,6 @@ import {
   ReferenceDetailsSchema,
   SfxDetailsSchema,
   SkillDetailsSchema,
-  TemplateDetailsSchema,
-  type AspectRatio,
   type AssetKind,
   type MusicCategory,
   type PromptVariable,
@@ -65,8 +63,6 @@ const brandKitSkeleton = {
 /** Starting values when the owner picks a kind for a brand-new asset. */
 export function defaultDetailFields(kind: AssetKind): DetailFields {
   switch (kind) {
-    case 'template':
-      return { engine: 'remotion', fps: '30', inputSchema: '{}', sceneSchema: '', cameraMoves: '', transitions: '' };
     case 'ai-model':
       return { modelType: 'provider-model', provider: 'other', modelIdRefType: 'env', modelIdRefValue: '', voiceModelId: '' };
     case 'reference':
@@ -82,28 +78,11 @@ export function defaultDetailFields(kind: AssetKind): DetailFields {
   }
 }
 
-const joinList = (values: readonly string[]): string => values.join(', ');
 const optionalNumber = (value: number | null): string => (value === null ? '' : String(value));
 
 /** The form text of an existing version's details (new version copies the metadata, telas/03). */
 export function detailFieldsOf(version: AssetVersionView): DetailFields {
   switch (version.kind) {
-    case 'template': {
-      const details = version.details;
-      return {
-        engine: details.engine,
-        compositionId: details.compositionId,
-        width: String(details.canvas.width),
-        height: String(details.canvas.height),
-        fps: String(details.fps),
-        durationMin: String(details.duration.minSec),
-        durationMax: String(details.duration.maxSec),
-        inputSchema: JSON.stringify(details.inputSchema, null, 2),
-        sceneSchema: details.sceneSchema === null ? '' : JSON.stringify(details.sceneSchema, null, 2),
-        cameraMoves: joinList(details.cameraMoves),
-        transitions: joinList(details.transitions),
-      };
-    }
     case 'ai-model': {
       const reference = version.details.modelIdRef;
       return {
@@ -216,17 +195,6 @@ class FieldReader {
   }
 }
 
-const aspectRatios: readonly { aspect: AspectRatio; ratio: number }[] = [
-  { aspect: '16:9', ratio: 16 / 9 },
-  { aspect: '9:16', ratio: 9 / 16 },
-  { aspect: '1:1', ratio: 1 },
-];
-
-function aspectOf(width: number | null, height: number | null): AspectRatio | null {
-  if (width === null || height === null || height === 0) return null;
-  return aspectRatios.find((candidate) => Math.abs(width / height - candidate.ratio) <= 0.01)?.aspect ?? null;
-}
-
 function variableDefault(row: PromptVariableRow): unknown {
   const text = row.defaultText.trim();
   if (text === '') return null;
@@ -248,24 +216,6 @@ function variableDefault(row: PromptVariableRow): unknown {
 /** Untyped details as read from the form; the kind's C1 schema has the last word. */
 function rawDetails(kind: AssetKind, reader: FieldReader, variables: readonly PromptVariableRow[]): unknown {
   switch (kind) {
-    case 'template': {
-      const width = reader.number('width');
-      const height = reader.number('height');
-      const aspect = aspectOf(width, height);
-      if (width !== null && height !== null && aspect === null) reader.errors[detailFieldId('width')] = reader.m.aspect;
-      return {
-        engine: reader.required('engine'),
-        compositionId: reader.required('compositionId'),
-        canvas: { width, height },
-        aspect,
-        fps: reader.number('fps'),
-        duration: { minSec: reader.number('durationMin'), maxSec: reader.number('durationMax') },
-        inputSchema: reader.json('inputSchema'),
-        sceneSchema: reader.json('sceneSchema', { optional: true }),
-        cameraMoves: reader.list('cameraMoves'),
-        transitions: reader.list('transitions'),
-      };
-    }
     case 'ai-model': {
       const type = reader.required('modelIdRefType');
       const value = reader.required('modelIdRefValue');
@@ -313,7 +263,6 @@ function rawDetails(kind: AssetKind, reader: FieldReader, variables: readonly Pr
 }
 
 const detailSchemas: Readonly<Record<AssetKind, z.ZodTypeAny>> = {
-  template: TemplateDetailsSchema,
   'ai-model': AiModelDetailsSchema,
   reference: ReferenceDetailsSchema,
   prompt: PromptDetailsSchema,
@@ -329,8 +278,6 @@ function fieldIdOfIssue(kind: AssetKind, path: readonly PropertyKey[]): string {
   const [first] = path;
   if (kind === 'prompt') return VARIABLES_FIELD_ID;
   if (kind === 'brand-kit') return detailFieldId('brandKitJson');
-  if (first === 'canvas' || first === 'aspect') return detailFieldId('width');
-  if (first === 'duration') return detailFieldId('durationMin');
   if (first === 'durationMs') return detailFieldId('durationSec');
   if (first === 'modelIdRef') return detailFieldId('modelIdRefValue');
   return detailFieldId(typeof first === 'string' ? first : 'details');

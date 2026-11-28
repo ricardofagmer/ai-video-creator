@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { IsoDateTimeSchema, RelativePathSchema, RunIdSchema } from '../common/ids';
 import { AssetIdSchema, AssetRefSchema } from '../catalog/asset-kind';
 import { BriefSchema } from '../recipes/brief';
+import { BindingSchema } from '../recipes/recipe-parts';
 import { RecipePinSchema, RecipeRefSchema } from '../recipes/recipe';
 import { ApprovalFileSchema, GateDecisionSchema } from '../run-format/approval';
 import { RunEventSchema } from '../run-format/events';
@@ -164,11 +165,13 @@ export type RunArtifactQuery = z.infer<typeof RunArtifactQuerySchema>;
 /**
  * `POST /runs/:runId/control`: a `control.json` request (ADR 0003, A6). `resume` may carry the
  * owner's corrected `brief`; the run keeps its own `format` and `language` whatever the body says.
+ * `resume` may also carry one `binding`: the owner's replacement for a slot the run already binds
+ * (for example another catalog voice after the provider refused the bound one).
  */
 export const RunControlRequestSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('pause') }).strict(),
   z.object({ kind: z.literal('stop') }).strict(),
-  z.object({ kind: z.literal('resume'), brief: BriefSchema.optional() }).strict(),
+  z.object({ kind: z.literal('resume'), brief: BriefSchema.optional(), binding: BindingSchema.optional() }).strict(),
 ]);
 export type RunControlRequest = z.infer<typeof RunControlRequestSchema>;
 

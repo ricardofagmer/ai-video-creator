@@ -13,6 +13,12 @@ import { stageTexts } from '../shared/stage-texts';
 import { speakWithElevenLabs } from './elevenlabs-tts.client';
 import { selectElevenLabsVoice } from './elevenlabs-voice-selection';
 
+/**
+ * The cloned voice runs on CPU and takes far longer than a cloud voice: six scenes passed the
+ * 15 min command timeout. The old toolbox allowed it 90 min, so the local voice keeps that floor.
+ */
+export const LOCAL_VOICE_MIN_TIMEOUT_MS = 90 * 60_000;
+
 export type TtsProvider = 'elevenlabs' | 'local-voice';
 
 export type VoicePlan =
@@ -156,7 +162,7 @@ async function speakLocal(
     lines,
     voice: voicePath.path,
     signal: context.signal,
-    timeoutMs: commandTimeoutMs(context),
+    timeoutMs: Math.max(commandTimeoutMs(context), LOCAL_VOICE_MIN_TIMEOUT_MS),
   });
   if (outcome.status === 'not-configured') return biometricStop(stageTexts.localVoiceNotConfigured);
   if (outcome.status === 'failed') return biometricStop(stageTexts.localVoiceFailed(outcome.reason));

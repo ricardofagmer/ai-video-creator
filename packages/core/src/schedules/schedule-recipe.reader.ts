@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { TemplateDetailsSchema, formatAssetRef, parseAssetRef, type AssetRef, type TemplateDetails } from '@studio/shared/catalog';
+import { formatAssetRef, parseAssetRef, type AssetRef } from '@studio/shared/catalog';
 import { type Binding, type Recipe, type RecipeRef } from '@studio/shared/recipes';
 import { PrismaService } from '../prisma';
 import { parseRecipeRef } from '../recipes/recipe-ref';
@@ -69,25 +69,6 @@ export class ScheduleRecipeReader {
       bindings: query.bindings.filter((binding) => hashes.get(binding.ref) !== binding.contentHash).map((binding) => binding.ref),
       references: query.references.filter((ref) => !hashes.has(ref)),
     };
-  }
-
-  /**
-   * Details of the version bound to the recipe's `template` slot, for the composition rules. Null
-   * when unbound, not a template, missing or unreadable, which leaves only the binding rules, as
-   * `RecipeCompositionCheck` does; the bindings check runs first and refuses a missing pin.
-   */
-  async templateDetails(recipe: Pick<Recipe, 'bindings'>): Promise<TemplateDetails | null> {
-    const binding = recipe.bindings.find((candidate) => candidate.slot === 'template');
-    if (binding === undefined) return null;
-    const row = await this.prisma.assetVersion.findFirst({
-      where: parseAssetRef(binding.ref),
-      select: { detailsJson: true, asset: { select: { kind: true } } },
-    });
-    if (row === null || row.asset.kind !== 'template') return null;
-    const details = TemplateDetailsSchema.safeParse(parseJsonOrUndefined(row.detailsJson));
-    if (details.success) return details.data;
-    this.logger.warn({ event: 'schedule.template-unreadable', ref: binding.ref });
-    return null;
   }
 
   /** `contentHash` per existing asset version, keyed by ref; an unknown ref is absent. */

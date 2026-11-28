@@ -1,6 +1,6 @@
 import 'server-only';
 import { type AssetVersionView } from '@studio/shared/api';
-import { type Binding } from '@studio/shared/recipes';
+import { isPromptSlot, type Binding } from '@studio/shared/recipes';
 import { parseAssetRef } from '@studio/shared/catalog';
 import { isNotFound } from '@/lib/api';
 import { serverStudioClient } from '@/lib/api/server';
@@ -13,8 +13,7 @@ import { WRITER_SKILL_SLOT, editorKinds, slotSpecs } from './recipe-slots';
  * Active catalog versions (and draft skills) the editor may pin (design/telas/06: "só versões active"), plus the
  * base version's own pins so an unchanged slot keeps its exact ref and hash. Only names, refs and
  * hashes cross to the browser; biometric voice rows appear by name and ref, never by content.
- * Template options also carry their details, which the editor checks the recipe's format against
- * (guided-creation spec section 3); voice options say they can be heard.
+ * Voice options say they can be heard.
  */
 export async function loadBindingOptions(basePins: readonly Binding[]): Promise<BindingOption[]> {
   const { t, locale } = await getI18n();
@@ -28,7 +27,7 @@ export async function loadBindingOptions(basePins: readonly Binding[]): Promise<
   const outsidePins = basePins.filter((pin) => !options.some((option) => option.ref === pin.ref));
   const pinVersions = await Promise.all(outsidePins.map((pin) => (pinNeedsDetails(pin) ? readPinVersion(pin) : Promise.resolve(null))));
   outsidePins.forEach((pin, index) => {
-    const kind = pin.slot === WRITER_SKILL_SLOT ? 'skill' : slotSpecs.find((candidate) => candidate.slot === pin.slot)?.kind;
+    const kind = pin.slot === WRITER_SKILL_SLOT ? 'skill' : isPromptSlot(pin.slot) ? 'prompt' : slotSpecs.find((candidate) => candidate.slot === pin.slot)?.kind;
     if (kind === undefined || options.some((option) => option.ref === pin.ref)) return;
     const version = pinVersions[index] ?? null;
     options.push({
@@ -42,9 +41,9 @@ export async function loadBindingOptions(basePins: readonly Binding[]): Promise<
   return options.sort((left, right) => left.label.localeCompare(right.label, locale));
 }
 
-/** A kept pin that is no longer active: only the template and the voice slot need its details. */
+/** A kept pin that is no longer active: only the voice slot needs its details. */
 function pinNeedsDetails(pin: Binding): boolean {
-  return pin.slot === 'template' || pin.slot === 'voice';
+  return pin.slot === 'voice';
 }
 
 async function readPinVersion(pin: Binding): Promise<AssetVersionView | null> {
@@ -52,7 +51,7 @@ async function readPinVersion(pin: Binding): Promise<AssetVersionView | null> {
   try {
     return await serverStudioClient().getAssetVersion(assetId, version);
   } catch (error) {
-    // A pin whose version was removed stays selectable by ref; its format just cannot be checked here (the api still checks on save).
+    // A pin whose version was removed stays selectable by ref; it just cannot be heard here.
     if (isNotFound(error)) return null;
     throw error;
   }

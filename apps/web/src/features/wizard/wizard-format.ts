@@ -1,5 +1,5 @@
-import { AspectRatioSchema, CanvasSchema, FpsSchema, type AspectRatio, type Canvas, type TemplateDetails } from '@studio/shared/catalog';
-import { type Recipe } from '@studio/shared/recipes';
+import { AspectRatioSchema, CanvasSchema, DurationRangeSchema, FpsSchema, type AspectRatio, type Canvas, type DurationRange } from '@studio/shared/catalog';
+import { type Language, type Recipe, type RecipeFormat } from '@studio/shared/recipes';
 
 /** The suggested video formats; each keeps to the three aspects a recipe accepts (16:9, 9:16, 1:1). */
 export const formatPresetIds = [
@@ -32,37 +32,70 @@ const presetSizes: Readonly<Record<Exclude<FormatPresetId, 'custom'>, PresetSize
   traditional: { width: 1920, height: 1080, fps: 30 },
 };
 
-/** The owner's format answer as typed: the fields stay text so a half-typed number is kept. */
+/** The owner's format answer as typed: the number fields stay text so a half-typed number is kept. */
 export interface WizardFormat {
   preset: FormatPresetId;
   width: string;
   height: string;
   fps: string;
+  durationMin: string;
+  durationMax: string;
+  integratedLufs: string;
+  truePeakDbtp: string;
+  language: Language;
 }
 
-/** The format a recipe takes, once the typed answer is a canvas of an accepted aspect. */
+export type WizardFormatField = Exclude<keyof WizardFormat, 'preset' | 'language'>;
+
+/** The format a recipe takes, once every typed value fits the recipe's own rules. */
 export interface ResolvedFormat {
   canvas: Canvas;
   aspect: AspectRatio;
   fps: number;
+  duration: DurationRange;
+  integratedLufs: number;
+  truePeakDbtp: number;
+  language: Language;
 }
 
-export type FormatProblem = 'size' | 'fps' | 'aspect';
+export type FormatProblem = 'size' | 'fps' | 'aspect' | 'duration' | 'loudness' | 'peak';
 
 export type FormatResult = { kind: 'valid'; format: ResolvedFormat } | { kind: 'invalid'; problem: FormatProblem };
 
 /** The recipe's own rule: the canvas ratio may differ from the aspect by at most 0.01. */
 const ASPECT_TOLERANCE = 0.01;
 
-export function presetFormat(preset: Exclude<FormatPresetId, 'custom'>): WizardFormat {
+/** RecipeFormatSchema `loudness` bounds. */
+const LUFS_MIN = -40;
+const LUFS_MAX = -5;
+const PEAK_MIN = -12;
+const PEAK_MAX = 0;
+
+/** A suggested size applied to the answer: only width, height and fps change. */
+export function withPreset(format: WizardFormat, preset: Exclude<FormatPresetId, 'custom'>): WizardFormat {
+  const size = presetSizes[preset];
+  return { ...format, preset, width: String(size.width), height: String(size.height), fps: String(size.fps) };
+}
+
+export function presetFormat(preset: Exclude<FormatPresetId, 'custom'>): Pick<WizardFormat, 'preset' | 'width' | 'height' | 'fps'> {
   const size = presetSizes[preset];
   return { preset, width: String(size.width), height: String(size.height), fps: String(size.fps) };
 }
 
 /** The base recipe's format as an answer: a preset when its size matches one, else "Custom". */
 export function formatOfRecipe(recipe: Pick<Recipe, 'format'>): WizardFormat {
-  const { canvas, fps } = recipe.format;
-  return { preset: presetOfSize(canvas.width, canvas.height, fps), width: String(canvas.width), height: String(canvas.height), fps: String(fps) };
+  const { canvas, fps, duration, loudness, language } = recipe.format;
+  return {
+    preset: presetOfSize(canvas.width, canvas.height, fps),
+    width: String(canvas.width),
+    height: String(canvas.height),
+    fps: String(fps),
+    durationMin: String(duration.minSec),
+    durationMax: String(duration.maxSec),
+    integratedLufs: String(loudness.integratedLufs),
+    truePeakDbtp: String(loudness.truePeakDbtp),
+    language,
+  };
 }
 
 /** The first suggested format with this exact size and fps, else "Custom". */
@@ -92,7 +125,17 @@ function wholeNumber(text: string): number | null {
   return /^\d{1,5}$/.test(trimmed) ? Number.parseInt(trimmed, 10) : null;
 }
 
-/** The typed answer checked against the recipe's canvas, fps and aspect rules. */
+/** A signed decimal such as "-16" or "45.5"; a comma is read as the decimal point. */
+function decimalNumber(text: string): number | null {
+  const trimmed = text.trim().replace(',', '.');
+  return /^-?\d{1,4}(\.\d{1,3})?$/.test(trimmed) ? Number.parseFloat(trimmed) : null;
+}
+
+function within(value: number | null, min: number, max: number): value is number {
+  return value !== null && value >= min && value <= max;
+}
+
+/** The typed answer checked against the recipe's canvas, fps, aspect, duration and loudness rules. */
 export function resolveFormat(format: WizardFormat): FormatResult {
   const canvas = CanvasSchema.safeParse({ width: wholeNumber(format.width), height: wholeNumber(format.height) });
   if (!canvas.success) return { kind: 'invalid', problem: 'size' };
@@ -100,14 +143,41 @@ export function resolveFormat(format: WizardFormat): FormatResult {
   if (!fps.success) return { kind: 'invalid', problem: 'fps' };
   const aspect = aspectOfCanvas(canvas.data);
   if (aspect === null) return { kind: 'invalid', problem: 'aspect' };
-  return { kind: 'valid', format: { canvas: canvas.data, aspect, fps: fps.data } };
+  const duration = DurationRangeSchema.safeParse({ minSec: decimalNumber(format.durationMin), maxSec: decimalNumber(format.durationMax) });
+  if (!duration.success) return { kind: 'invalid', problem: 'duration' };
+  const integratedLufs = decimalNumber(format.integratedLufs);
+  if (!within(integratedLufs, LUFS_MIN, LUFS_MAX)) return { kind: 'invalid', problem: 'loudness' };
+  const truePeakDbtp = decimalNumber(format.truePeakDbtp);
+  if (!within(truePeakDbtp, PEAK_MIN, PEAK_MAX)) return { kind: 'invalid', problem: 'peak' };
+  return { kind: 'valid', format: { canvas: canvas.data, aspect, fps: fps.data, duration: duration.data, integratedLufs, truePeakDbtp, language: format.language } };
 }
 
-export function sameFormat(left: ResolvedFormat, right: Pick<Recipe['format'], 'canvas' | 'aspect' | 'fps'>): boolean {
+/** Same canvas, aspect and fps. */
+function sameFormat(left: Pick<Recipe['format'], 'canvas' | 'aspect' | 'fps'>, right: Pick<Recipe['format'], 'canvas' | 'aspect' | 'fps'>): boolean {
   return left.aspect === right.aspect && left.fps === right.fps && left.canvas.width === right.canvas.width && left.canvas.height === right.canvas.height;
 }
 
-/** A template renders only at its own canvas and fps, so the composition rules refuse any other. */
-export function templateFitsFormat(details: Pick<TemplateDetails, 'canvas' | 'aspect' | 'fps'>, format: Pick<Recipe['format'], 'canvas' | 'aspect' | 'fps'>): boolean {
-  return sameFormat({ canvas: details.canvas, aspect: details.aspect, fps: details.fps }, format);
+/** The recipe's format with the owner's answer applied; the fields the step does not show stay as the base has them. */
+export function applyFormat(base: RecipeFormat, answer: ResolvedFormat): RecipeFormat {
+  return {
+    ...base,
+    canvas: answer.canvas,
+    aspect: answer.aspect,
+    fps: answer.fps,
+    duration: answer.duration,
+    language: answer.language,
+    loudness: { ...base.loudness, integratedLufs: answer.integratedLufs, truePeakDbtp: answer.truePeakDbtp },
+  };
+}
+
+/** Every field the format step shows is equal. */
+export function sameRecipeFormat(left: RecipeFormat, right: RecipeFormat): boolean {
+  return (
+    sameFormat(left, right) &&
+    left.duration.minSec === right.duration.minSec &&
+    left.duration.maxSec === right.duration.maxSec &&
+    left.language === right.language &&
+    left.loudness.integratedLufs === right.loudness.integratedLufs &&
+    left.loudness.truePeakDbtp === right.loudness.truePeakDbtp
+  );
 }

@@ -1,11 +1,12 @@
 'use client';
 
 import { type RunStateResponse } from '@studio/shared/api';
-import { Alert, Button, Card, CostMeter, EventLog, StepTimeline, buttonClassName, useI18n } from '@studio/ui';
+import { Alert, Button, Card, CostMeter, EventLog, buttonClassName, useI18n } from '@studio/ui';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import layout from '@/features/common/layout.module.css';
+import { LiveStepTimeline } from '@/features/runs/components/LiveStepTimeline';
 import { MonthSpendMeter } from '@/features/runs/components/MonthSpendMeter';
 import { RunNowCard } from '@/features/runs/components/RunNowCard';
 import { RunPlanCard } from '@/features/runs/components/RunPlanCard';
@@ -13,7 +14,7 @@ import { RunWaitingNotice } from '@/features/runs/components/RunWaitingNotice';
 import { useRunLive } from '@/features/runs/hooks/useRunLive';
 import { describeRunError } from '@/features/runs/run-error-text';
 import { hasReview } from '@/features/runs/run-labels';
-import { buildTimeline, currentPosition } from '@/features/runs/run-timeline';
+import { currentPosition } from '@/features/runs/run-timeline';
 import { browserRunsApi } from '@/features/runs/runs-api';
 import runStyles from '@/features/runs/runs.module.css';
 import { useWebMessages } from '@/lib/i18n/client';
@@ -94,8 +95,9 @@ export function WizardProduction({ runId, initialState, startFailed }: WizardPro
         </div>
         <div className={runStyles.timeline}>
           <Card title={texts.timelineCard}>
-            <StepTimeline
-              phases={buildTimeline(run, displayedStatus, { runs: t.runs, locale })}
+            <LiveStepTimeline
+              run={run}
+              displayedStatus={displayedStatus}
               current={position}
               currentStepContent={position === undefined ? undefined : waitingNotice}
             />

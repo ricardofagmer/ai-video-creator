@@ -5,7 +5,7 @@ import type { StageExecutionContext, StageExecutionResult, StageFailure, StagePl
 import { type DeclaredOutput, type ModelUse, type StageEstimate, type StageId } from '@studio/shared/run-format';
 import { clip } from '../../engine/text';
 import { callAgent } from '../agents/agent-call';
-import { boundSkillTexts, buildPacket, coordinatesOf, unreadableSkillStop } from '../agents/packet-sources';
+import { boundPromptTexts, boundSkillTexts, promptsField, buildPacket, coordinatesOf, unreadableSkillStop } from '../agents/packet-sources';
 import { BaseStageExecutor } from '../shared/base-stage.executor';
 import { PlanSourceSchema } from '../shared/stage-artifacts';
 import { type StageDependencies } from '../shared/stage-dependencies';
@@ -86,6 +86,7 @@ export class PlanExecutor extends BaseStageExecutor {
       costPerRunUsd: context.limits.costPerRunUsd,
       costPerMonthUsd: context.limits.costPerMonthUsd,
       monthToDateUsd: await ledger.monthToDateUsd(clock.now()),
+      ...promptsField(await boundPromptTexts(context)),
       ...(skills.skills.length === 0 ? {} : { skills: skills.skills }),
     };
   }

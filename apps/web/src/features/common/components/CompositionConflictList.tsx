@@ -1,6 +1,6 @@
 'use client';
 
-import { Alert, useI18n } from '@studio/ui';
+import { Alert } from '@studio/ui';
 import { type CompositionConflict } from '@studio/shared/recipes';
 import { type ReactElement } from 'react';
 import { useWebMessages } from '@/lib/i18n/client';
@@ -18,9 +18,8 @@ export interface CompositionConflictListProps {
  */
 export function CompositionConflictList({ conflicts, id }: CompositionConflictListProps): ReactElement | null {
   const t = useWebMessages();
-  const { locale } = useI18n();
   if (conflicts.length === 0) return null;
-  const texts = compositionConflictTexts(conflicts, t, locale);
+  const texts = compositionConflictTexts(conflicts, t);
   return (
     <div id={id}>
       <Alert variant="warning" title={t.common.compositionConflicts.title}>

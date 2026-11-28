@@ -1,6 +1,6 @@
 import type { AssetVersionView, SearchIndexStatusResponse } from '@studio/shared/api';
 import type { AssetJobErrorCode } from '@studio/shared/asset-jobs';
-import type { AiModelDetails, AspectRatio, AssetKind, ImageDetails, LicenseUse, MusicCategory, ReferenceDetails } from '@studio/shared/catalog';
+import type { AiModelDetails, AssetKind, ImageDetails, LicenseUse, MusicCategory, ReferenceDetails } from '@studio/shared/catalog';
 import type { CatalogSection } from '@/features/catalog/catalog-sections';
 import type { ImageCategoryName } from '@/features/catalog/image-categories';
 import type { TemplateCategory } from '@/features/catalog/template-categories';
@@ -10,7 +10,6 @@ import type { VideoPlatform } from '@/features/catalog/video-link';
 export const catalogPtBR = {
   /** design/telas/02, "Tipos de ativo (PRD 5.1)". */
   kinds: {
-    template: 'Template',
     'ai-model': 'Modelo de IA',
     reference: 'Referência',
     prompt: 'Prompt',
@@ -33,7 +32,6 @@ export const catalogPtBR = {
   usage: (count: number): string => (count === 1 ? '1 execução' : `${count} execuções`),
   /** Short type names for the dropzone hint ("MP3, WAV ou M4A, até 200 MB"). */
   uploadHintTypes: {
-    template: 'JSON ou pasta',
     'ai-model': 'JSON, WAV, MP3, binário ou pasta',
     reference: 'Vídeo, imagem, áudio, texto, PDF ou pasta',
     prompt: 'TXT ou Markdown',
@@ -48,7 +46,7 @@ export const catalogPtBR = {
   /** design/telas/02, `/catalogo`. */
   list: {
     title: 'Catálogo',
-    description: 'Templates, modelos, prompts, mídias e kits de marca usados nos presets.',
+    description: 'Modelos, prompts, mídias e kits de marca usados nos presets.',
     uploadAsset: 'Enviar ativo',
     edit: 'Editar',
     editHidden: (name: string): string => `Editar ${name}`,
@@ -91,12 +89,10 @@ export const catalogPtBR = {
   /** design/telas/02 kind tabs (`?tipo=`); plural, unlike the card badge in `kinds`. */
   tabs: {
     label: 'Tipos de ativo',
-    templateCategoriesLabel: 'Categorias de template',
     referenceCategoriesLabel: 'Categorias de referência',
     imageCategoriesLabel: 'Categorias de imagem',
     all: 'Todos',
     kinds: {
-      template: 'Templates',
       'ai-model': 'Modelos de IA',
       reference: 'Referências',
       prompt: 'Prompts',
@@ -114,7 +110,6 @@ export const catalogPtBR = {
     names: {
       references: 'Referências',
       sites: 'Sites',
-      templates: 'Modelos de vídeo',
       images: 'Imagens',
       prompts: 'Prompts',
       'ai-writing': 'IA e escrita',
@@ -239,11 +234,6 @@ export const catalogPtBR = {
       'product-tour': 'Tours de produto',
       other: 'Outros',
     } satisfies Record<TemplateCategory, string>,
-    templateAspects: {
-      '9:16': 'Vertical (9:16)',
-      '16:9': 'Horizontal (16:9)',
-      '1:1': 'Quadrado (1:1)',
-    } satisfies Record<AspectRatio, string>,
     modelTypes: {
       'voice-clone': 'Clones de voz',
       avatar: 'Avatares',
@@ -345,10 +335,6 @@ export const catalogPtBR = {
     sensitivity: 'Sensibilidade',
     storedByReference: 'Armazenado por referência',
     hiddenPath: 'Caminho oculto (material biométrico)',
-    format: 'Formato',
-    fps: 'FPS',
-    durationRange: 'Faixa de duração',
-    durationRangeValue: (minSeconds: number, maxSeconds: number): string => `${minSeconds}–${maxSeconds} s`,
     provider: 'Provedor',
     modelReference: 'Referência do modelo',
     speechModel: 'Modelo de fala',
@@ -449,7 +435,6 @@ export const catalogPtBR = {
       tags: 'Use etiquetas em minúsculas, separadas por vírgula.',
       licenseUses: 'Escolha pelo menos um uso permitido.',
       origin: 'Escolha a origem.',
-      aspect: 'A largura e a altura precisam formar 16:9, 9:16 ou 1:1.',
       path: 'Informe um caminho absoluto, começando com /, sem trechos "." ou ".." e sem barra no final.',
       biometricUpload: 'Material biométrico só entra por referência.',
       missingFile: 'Escolha um arquivo.',
@@ -516,19 +501,8 @@ export const catalogPtBR = {
     kindDetails: {
       title: 'Campos do tipo',
       listHelp: 'Enter ou vírgula adiciona. Em minúsculas com hífens.',
-      engine: 'Motor',
-      compositionId: 'Id da composição',
       width: 'Largura (px)',
       height: 'Altura (px)',
-      fps: 'FPS',
-      durationMin: 'Duração mínima (s)',
-      durationMax: 'Duração máxima (s)',
-      inputSchema: 'Esquema de entrada',
-      inputSchemaHelp: 'JSON Schema das props da composição.',
-      sceneSchema: 'Esquema de cena',
-      sceneSchemaHelp: 'JSON Schema de uma cena.',
-      cameraMoves: 'Movimentos de câmera',
-      transitions: 'Transições',
       modelType: 'Tipo de modelo',
       modelTypes: {
         providerModel: 'Modelo de provedor',
@@ -722,21 +696,6 @@ export const catalogPtBR = {
     noSample: 'Ainda não há amostra desta voz.',
     waitedTooLong: 'A amostra está demorando mais de 2 minutos. Tente de novo mais tarde.',
     audioUnreadable: 'O navegador não conseguiu tocar a amostra.',
-  },
-  /** Template preview (2026-11-25): the card's sample clip, rendered when the template is registered. */
-  templatePreview: {
-    rendering: 'Gerando prévia…',
-    clipLabel: (name: string): string => `Prévia do template ${name}`,
-    /** What a template of each category makes; shown under the clip in the hover popover. */
-    descriptions: {
-      hook: 'Abertura curta que prende a atenção nos primeiros segundos do vídeo.',
-      title: 'Cartela de título com texto animado para abrir ou separar partes do vídeo.',
-      'tool-demo': 'Mostra uma ferramenta resolvendo uma tarefa, passo a passo, com o texto na tela.',
-      'ai-battle': 'Coloca duas IAs lado a lado na mesma tarefa e mostra qual se saiu melhor.',
-      automation: 'Explica uma automação etapa por etapa, do gatilho ao resultado.',
-      'product-tour': 'Tour guiado pelas telas e recursos de um produto.',
-      other: 'Template de vídeo pronto para usar nos presets.',
-    },
   },
   /** Music preview (docs/specs/2026-11-25-music-preview.md): hear a track before choosing it. */
   musicPreview: {

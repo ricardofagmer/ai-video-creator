@@ -4,22 +4,21 @@ import { isSiteReference } from './site-link-draft';
 
 /**
  * The sections of `/catalogo` (docs/specs/2026-11-23-catalog-sections-and-link-embed-design.md). They group
- * the nine kinds by what the owner does with them, so the page never shows nine tabs in a row. Images and
+ * the eight kinds by what the owner does with them, so the page never shows eight tabs in a row. Images and
  * Prompts have their own sections since docs/specs/2026-11-23-images-prompts-and-run-instructions-design.md.
  * Sites (docs/specs/2026-11-23-site-analysis-design.md) are references with `subKind: 'website'`, so two
  * sections share the `reference` kind and `versionInSection` tells them apart.
  */
-export type CatalogSection = 'references' | 'sites' | 'templates' | 'images' | 'prompts' | 'ai-writing' | 'media-brand';
+export type CatalogSection = 'references' | 'sites' | 'images' | 'prompts' | 'ai-writing' | 'media-brand';
 
 /** References first: keeping video references is the catalog's main job. */
-export const catalogSections: readonly CatalogSection[] = ['references', 'sites', 'templates', 'images', 'prompts', 'ai-writing', 'media-brand'];
+export const catalogSections: readonly CatalogSection[] = ['references', 'sites', 'images', 'prompts', 'ai-writing', 'media-brand'];
 
 export const DEFAULT_CATALOG_SECTION: CatalogSection = 'references';
 
 const sectionKinds: Record<CatalogSection, readonly AssetKind[]> = {
   references: ['reference'],
   sites: ['reference'],
-  templates: ['template'],
   images: ['image'],
   prompts: ['prompt'],
   'ai-writing': ['ai-model', 'skill'],
@@ -30,7 +29,6 @@ const sectionKinds: Record<CatalogSection, readonly AssetKind[]> = {
 const sectionSlugs: Record<CatalogSection, string> = {
   references: 'referencias',
   sites: 'sites',
-  templates: 'modelos',
   images: 'imagens',
   prompts: 'prompts',
   'ai-writing': 'ia-e-escrita',
@@ -41,7 +39,7 @@ export function kindsOfSection(section: CatalogSection): readonly AssetKind[] {
   return sectionKinds[section];
 }
 
-/** The single kind of a one-kind section (References, Sites, Video templates, Images, Prompts); null for the others. */
+/** The single kind of a one-kind section (References, Sites, Images, Prompts); null for the others. */
 export function onlyKindOfSection(section: CatalogSection): AssetKind | null {
   const kinds = sectionKinds[section];
   return kinds.length === 1 ? (kinds[0] ?? null) : null;
@@ -79,10 +77,10 @@ export function catalogSectionTabId(section: CatalogSection): string {
 }
 
 /**
- * Sections whose items are sorted into content categories by tag: Video templates, References since
+ * Sections whose items are sorted into content categories by tag: References since
  * docs/specs/2026-11-23-reference-link-save-and-categories-design.md, and Images since
  * docs/specs/2026-11-24-catalog-image-categories.md (which has its own list, image-categories.ts).
  */
 export function sectionHasCategories(section: CatalogSection): boolean {
-  return section === 'templates' || section === 'references' || section === 'images';
+  return section === 'references' || section === 'images';
 }

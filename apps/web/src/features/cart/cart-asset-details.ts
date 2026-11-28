@@ -3,11 +3,7 @@ import { type AssetVersionView } from '@studio/shared/api';
 /** Labels of the asset facts the video prompt lists under each item. */
 export interface CartAssetDetailLabels {
   description: string;
-  engine: string;
-  format: string;
   duration: string;
-  cameraMoves: string;
-  transitions: string;
   modelType: string;
   provider: string;
   colors: string;
@@ -31,16 +27,6 @@ function seconds(ms: number): string {
 
 function kindLines(version: AssetVersionView, labels: CartAssetDetailLabels): Line[] {
   switch (version.kind) {
-    case 'template': {
-      const { engine, compositionId, canvas, aspect, fps, duration, cameraMoves, transitions } = version.details;
-      return [
-        [labels.engine, `${engine} (${compositionId})`],
-        [labels.format, `${canvas.width}x${canvas.height}, ${aspect}, ${fps} fps`],
-        [labels.duration, `${duration.minSec}s - ${duration.maxSec}s`],
-        [labels.cameraMoves, cameraMoves.join(', ')],
-        [labels.transitions, transitions.join(', ')],
-      ];
-    }
     case 'ai-model':
       return [
         [labels.modelType, version.details.modelType],

@@ -4,7 +4,6 @@ import {
   type AssetJobKind,
   type AssetPurposeJobFile,
   type ReferenceAnalysisJobFile,
-  type TemplatePreviewJobFile,
   type VoiceSampleJobFile,
 } from '@studio/shared/asset-jobs';
 import {
@@ -26,7 +25,6 @@ export type AssetJobLookup<Job> = { status: 'none' } | { status: 'present'; job:
 export interface AssetJobFileOf {
   'voice-sample': VoiceSampleJobFile;
   'reference-analysis': ReferenceAnalysisJobFile;
-  'template-preview': TemplatePreviewJobFile;
   'asset-purpose': AssetPurposeJobFile;
 }
 

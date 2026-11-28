@@ -1,8 +1,12 @@
 import { RecipeDefinitionInputSchema, type RecipeDefinitionInput } from '@studio/shared/api';
-import { type AspectRatio, type AssetKind, type TemplateDetails } from '@studio/shared/catalog';
+import { type AspectRatio, type AssetKind } from '@studio/shared/catalog';
 import {
+  PROMPTS_PER_PRESET_MAX,
+  PROMPT_SLOT,
   RecipeIdSchema,
+  isPromptSlot,
   musicChoiceOf,
+  promptBindingsOf,
   researchStageParams,
   withMusicChoice,
   type Binding,
@@ -35,8 +39,6 @@ export interface BindingOption {
   contentHash: string;
   kind: AssetKind;
   label: string;
-  /** Template options only: what the recipe's format is checked against (guided-creation spec section 3). */
-  templateDetails?: TemplateDetails;
   /** Voice options only: the editor offers "Ouvir" next to the chosen voice. */
   voice?: boolean;
 }
@@ -59,6 +61,8 @@ export interface RecipeFormValues {
   enabledStages: readonly StageId[];
   /** Chosen `assetId@version` per known slot; '' leaves the slot unbound. */
   bindings: Readonly<Record<string, string>>;
+  /** The preset's prompts in order (at most `PROMPTS_PER_PRESET_MAX`); every agent reads all of them. */
+  prompts: readonly string[];
   /** `skill:writer` refs in order (at most `WRITER_SKILLS_MAX`); the slot repeats, so it lives apart from `bindings`. */
   writerSkills: readonly string[];
   scriptApproval: boolean;
@@ -124,6 +128,7 @@ export function emptyRecipeForm(defaults: RecipeTexts['defaults']): RecipeFormVa
     truePeakDbtp: String(loudness.truePeakDbtp),
     enabledStages: [...stageOrder],
     bindings: {},
+    prompts: [],
     writerSkills: [],
     scriptApproval: false,
     siteAnalysis: true,
@@ -154,6 +159,8 @@ export function recipeFormFrom(id: string, definition: RecipeDefinitionInput): R
     truePeakDbtp: String(loudness.truePeakDbtp),
     enabledStages: definition.graph.stages.filter((stage) => stage.enabled).map((stage) => stage.stageId),
     bindings: Object.fromEntries(definition.bindings.filter((binding) => isKnownSlot(binding.slot)).map((binding) => [binding.slot, binding.ref])),
+    // Older presets keep one prompt per agent slot (`prompt:writer`, ...); they all load into the one list.
+    prompts: promptBindingsOf(definition.bindings).map((binding) => binding.ref).slice(0, PROMPTS_PER_PRESET_MAX),
     writerSkills: definition.bindings.filter((binding) => binding.slot === WRITER_SKILL_SLOT).map((binding) => binding.ref).slice(0, WRITER_SKILLS_MAX),
     scriptApproval: definition.gates.some((gate) => gate.id === SCRIPT_APPROVAL_GATE_ID),
     siteAnalysis: researchStageParams(definition.graph.stages.find((stage) => stage.stageId === 'research')?.params ?? {}).siteAnalysis,
@@ -211,7 +218,7 @@ function checksFor(stages: readonly RecipeStage[], base: readonly RecipeCheck[])
   return checks;
 }
 
-/** Known slots of enabled stages with a chosen version, the writer's skills, plus the base's own extra slots. */
+/** Known slots of enabled stages with a chosen version, the prompts, the writer's skills, plus the base's own extra slots. */
 export function bindingsOf(values: RecipeFormValues, options: readonly BindingOption[], enabled: ReadonlySet<StageId>): Binding[] {
   const known = slotsForStages(enabled).flatMap((spec) => {
     // In "AI decides" the music stage picks its own song; a binding there would be a music-mode-conflict.
@@ -220,14 +227,18 @@ export function bindingsOf(values: RecipeFormValues, options: readonly BindingOp
     const option = options.find((candidate) => candidate.ref === ref && candidate.kind === spec.kind);
     return option === undefined ? [] : [{ slot: spec.slot, ref: option.ref, contentHash: option.contentHash }];
   });
+  const prompts = values.prompts.slice(0, PROMPTS_PER_PRESET_MAX).flatMap((ref) => {
+    const option = options.find((candidate) => candidate.ref === ref && candidate.kind === 'prompt');
+    return option === undefined ? [] : [{ slot: PROMPT_SLOT, ref: option.ref, contentHash: option.contentHash }];
+  });
   const skills = enabled.has('script')
     ? values.writerSkills.slice(0, WRITER_SKILLS_MAX).flatMap((ref) => {
         const option = options.find((candidate) => candidate.ref === ref && candidate.kind === 'skill');
         return option === undefined ? [] : [{ slot: WRITER_SKILL_SLOT, ref: option.ref, contentHash: option.contentHash }];
       })
     : [];
-  const extra = (values.base?.bindings ?? []).filter((binding) => !isKnownSlot(binding.slot) && binding.slot !== WRITER_SKILL_SLOT);
-  return [...known, ...skills, ...extra];
+  const extra = (values.base?.bindings ?? []).filter((binding) => !isKnownSlot(binding.slot) && !isPromptSlot(binding.slot) && binding.slot !== WRITER_SKILL_SLOT);
+  return [...known, ...prompts, ...skills, ...extra];
 }
 
 export type NumberRead = { value: number; ok: true } | { ok: false };

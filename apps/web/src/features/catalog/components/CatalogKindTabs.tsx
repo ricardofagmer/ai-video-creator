@@ -24,7 +24,7 @@ export interface CatalogKindTab {
 interface CatalogKindTabsProps {
   label: string;
   tabs: readonly CatalogKindTab[];
-  /** Id of the tab panel; the template category tabs nest their own panel inside the kind panel. */
+  /** Id of the tab panel; the content category tabs nest their own panel inside the kind panel. */
   panelId?: string;
   /** `underline` for the top level, drawn as a capsule floating at the bottom of the window; `segmented` for a nested row, so it never reads as a second top row. */
   appearance?: 'underline' | 'segmented';

@@ -185,8 +185,8 @@ export const curationsPtBR = {
       title: 'Nova comparação',
       back: '← Comparações',
       noRecipesTitle: 'Nenhum preset ainda',
-      noRecipesDescription: 'Crie um preset antes de comparar versões.',
-      newRecipe: 'Novo preset',
+      noRecipesDescription: 'Termine um vídeo e salve-o como preset primeiro.',
+      newRecipe: 'Criar um vídeo',
     },
     detail: {
       titleOf: (title: string): string => `${title} · Comparações`,

@@ -28,6 +28,7 @@ import {
   delimitUntrusted,
   packetBaseFor,
   packetLearnings,
+  promptTextsField,
   skillTextsField,
   type AssetText,
   type BoundAssetSummary,
@@ -127,15 +128,14 @@ export interface WriterPacketSource {
   readonly coordinates: PacketCoordinates;
   readonly brief: Brief;
   readonly verifiedClaims: readonly VerifiedClaim[];
-  /** The bound template version's props schema. */
-  readonly templateInputSchema: JsonObject;
-  readonly prompt: AssetText;
+  /** The preset's bound prompts (`prompt` slot), in binding order (at most `PROMPTS_PER_PRESET_MAX`). */
+  readonly prompts?: readonly AssetText[];
   /** Bound `skill:writer` entry texts, in binding order (at most `WRITER_SKILLS_MAX`). */
   readonly skills?: readonly AssetText[];
   /** Brand-kit tone section. */
   readonly brandVoice?: AssetText;
   readonly format: Pick<Recipe['format'], 'narration' | 'sceneCount'>;
-  /** Longest narration composition accepts: the bound template's `duration.maxSec`; absent with no template. */
+  /** Longest narration composition accepts, when the caller knows one; absent keeps the brief's target. */
   readonly narrationCeilingSec?: number;
   /** The stage brief's `learnings` (`stageBrief.learnings ?? []`); never notes read here. */
   readonly learnings: BriefLearnings;
@@ -151,7 +151,7 @@ export interface WriterPacketSource {
 /**
  * Share of the narration ceiling the Scriptwriter may aim at. Spoken narration ran up to 17% over
  * the script's estimate (pauses between scenes, voice pace), and composition refuses a narration
- * longer than the template allows, so the target keeps that margin below the ceiling.
+ * longer than it allows, so the target keeps that margin below the ceiling.
  */
 const NARRATION_CEILING_SHARE = 0.85;
 
@@ -180,8 +180,7 @@ export function buildWriterPacket(source: WriterPacketSource): WriterPacket {
         text: delimitUntrusted(claim.text, { attributes: { id: claim.claimId }, maxChars: CLAIM_TEXT_MAX_CHARS, overflow: 'truncate' }),
         evidenceRef: claim.evidenceRef,
       })),
-      templateInputSchema: source.templateInputSchema,
-      promptText: delimitAssetText(source.prompt),
+      ...promptTextsField(source.prompts),
       ...skillTextsField(source.skills),
       ...(source.brandVoice === undefined ? {} : { brandVoice: delimitAssetText(source.brandVoice) }),
       targetDurationSec: writerTargetSec(source.brief.targetDurationSec, source.narrationCeilingSec),
@@ -216,10 +215,10 @@ export interface DirectorPacketSource {
   /** The approved script output only, never the Scriptwriter session. */
   readonly script: ScriptOutput;
   readonly capturesIndex: readonly CaptureSummary[];
-  readonly templateSceneSchema: JsonObject;
   readonly boundAssets: readonly BoundAssetSummary[];
-  readonly brandKit: BrandKitSummary;
-  /** The template's allowed ids, narrowed for this call. */
+  /** Absent when the recipe binds no brand kit: the director picks the look on its own. */
+  readonly brandKit?: BrandKitSummary;
+  /** The studio composition's allowed ids, narrowed for this call. */
   readonly cameraMoves: readonly CameraMove[];
   readonly transitions: readonly Transition[];
   /** The stage brief's `learnings` (`stageBrief.learnings ?? []`); never notes read here. */
@@ -238,6 +237,8 @@ export interface DirectorPacketSource {
    * (docs/specs/2026-11-25-ai-music-choice-design.md, implementation amendments).
    */
   readonly music?: { readonly categories: readonly MusicCategory[]; readonly candidates: readonly MusicCandidate[] };
+  /** The preset's bound prompts (`prompt` slot), in binding order (at most `PROMPTS_PER_PRESET_MAX`). */
+  readonly prompts?: readonly AssetText[];
   /** Bound skill texts for the director (its slot, else every skill of the recipe); absent when none. */
   readonly skills?: readonly AssetText[];
 }
@@ -274,9 +275,8 @@ export function buildDirectorPacket(source: DirectorPacketSource): DirectorPacke
         label: capture.label.slice(0, CAPTURE_LABEL_MAX_CHARS),
         durationMs: capture.durationMs,
       })),
-      templateSceneSchema: source.templateSceneSchema,
       offeredRefs: bindingSummaries(source.boundAssets),
-      brandKit: source.brandKit,
+      ...(source.brandKit === undefined ? {} : { brandKit: source.brandKit }),
       ...(source.ownerInstructions === undefined
         ? {}
         : { ownerInstructions: delimitUntrusted(source.ownerInstructions, { maxChars: OWNER_INSTRUCTIONS_MAX_CHARS, overflow: 'truncate' }) }),
@@ -286,6 +286,7 @@ export function buildDirectorPacket(source: DirectorPacketSource): DirectorPacke
       ...referenceAnalysesField(source.referenceAnalyses),
       ...ownerReferencesField(source.ownerReferences),
       ...musicField(source.music),
+      ...promptTextsField(source.prompts),
       ...skillTextsField(source.skills),
     },
     constraints: {

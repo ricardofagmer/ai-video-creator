@@ -1,12 +1,10 @@
 import { type AssetVersionView } from '@studio/shared/api';
 import {
   AiModelDetailsSchema,
-  AspectRatioSchema,
   ImageDetailsSchema,
   ReferenceDetailsSchema,
   assetKinds,
   type AiModelDetails,
-  type AspectRatio,
   type AssetKind,
   type ImageDetails,
   type ReferenceDetails,
@@ -18,15 +16,12 @@ import { type WebMessages } from '@/messages';
  * in C1, so it comes from the kind's own subtype in `details`; the other five kinds have none.
  */
 export type CatalogSubtype =
-  | { kind: 'template'; value: AspectRatio }
   | { kind: 'ai-model'; value: AiModelDetails['modelType'] }
   | { kind: 'reference'; value: ReferenceDetails['subKind'] }
   | { kind: 'image'; value: ImageDetails['purpose'] };
 
 export function categoryOf(version: AssetVersionView): CatalogSubtype | null {
   switch (version.kind) {
-    case 'template':
-      return { kind: 'template', value: version.details.aspect };
     case 'ai-model':
       return { kind: 'ai-model', value: version.details.modelType };
     case 'reference':
@@ -38,12 +33,8 @@ export function categoryOf(version: AssetVersionView): CatalogSubtype | null {
   }
 }
 
-/** Vertical first: it is the format of most templates and of TikTok, Shorts and Reels. */
-const templateAspectOrder: readonly AspectRatio[] = ['9:16', ...AspectRatioSchema.options.filter((aspect) => aspect !== '9:16')];
-
-/** Each subtype's values in schema order (vertical first for templates), which is the order of the sections. */
+/** Each subtype's values in schema order, which is the order of the sections. */
 const categoryOrder: Partial<Record<AssetKind, readonly string[]>> = {
-  template: templateAspectOrder,
   'ai-model': AiModelDetailsSchema.shape.modelType.options,
   reference: ReferenceDetailsSchema.shape.subKind.options,
   image: ImageDetailsSchema.shape.purpose.options,
@@ -96,8 +87,6 @@ export function catalogGroupLabel(group: CatalogGroup, tab: AssetKind | null, t:
   const category = group.category;
   if (category === null) return null;
   switch (category.kind) {
-    case 'template':
-      return t.categories.templateAspects[category.value];
     case 'ai-model':
       return t.categories.modelTypes[category.value];
     case 'reference':
@@ -116,7 +105,6 @@ export interface CatalogKindCounts {
 
 export function countCatalogKinds(versions: readonly AssetVersionView[]): CatalogKindCounts {
   const byKind: Record<AssetKind, number> = {
-    template: 0,
     'ai-model': 0,
     reference: 0,
     prompt: 0,

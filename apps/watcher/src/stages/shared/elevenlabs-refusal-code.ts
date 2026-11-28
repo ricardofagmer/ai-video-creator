@@ -1,3 +1,5 @@
+import { Logger } from '@nestjs/common';
+
 /** Statuses on which ElevenLabs names why it refused (`quota_exceeded`, `invalid_api_key`, ...). */
 const REFUSAL_STATUSES: ReadonlySet<number> = new Set([401, 403]);
 /** The refusal JSON is a few hundred bytes; anything larger is not a refusal body. */
@@ -5,20 +7,25 @@ const MAX_REFUSAL_BYTES = 4096;
 /** Only a short snake_case code leaves this module, never free text from the body. */
 const REFUSAL_CODE = /^[a-z_]{1,40}$/;
 
+const logger = new Logger('ElevenLabsRefusal');
+
 /**
- * Reads ElevenLabs' refusal code (`detail.status`) from a 401/403 response, so a spent quota is not
- * reported as a bad key. Reads at most 4 KB; the body itself is never logged, stored or returned.
- * Any other status, a larger or malformed body, or a code of another shape yields null. The body
- * is always consumed or cancelled.
+ * Reads ElevenLabs' refusal code (`detail.status`) from a 4xx response. Only a 401/403 code is
+ * returned, so a spent quota is not reported as a bad key and other statuses classify as before.
+ * Every 4xx logs its status and code (`voice_not_found`, `payment_required`, ...) so a
+ * `rejected-request` can be traced to its cause. Reads at most 4 KB; the body itself is never
+ * logged, stored or returned. A larger or malformed body, or a code of another shape, yields a
+ * null code. The body is always consumed or cancelled.
  */
 export async function elevenLabsRefusalCode(response: Response): Promise<string | null> {
-  if (!REFUSAL_STATUSES.has(response.status)) {
+  if (response.status < 400 || response.status > 499) {
     await response.body?.cancel();
     return null;
   }
   const text = await boundedText(response);
-  if (text === null) return null;
-  return refusalCodeOf(text);
+  const code = text === null ? null : refusalCodeOf(text);
+  logger.warn({ event: 'elevenlabs.refused', status: response.status, code });
+  return REFUSAL_STATUSES.has(response.status) ? code : null;
 }
 
 async function boundedText(response: Response): Promise<string | null> {

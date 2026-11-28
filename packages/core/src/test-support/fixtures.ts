@@ -119,7 +119,7 @@ function asset(overrides: Partial<AssetFixture> = {}): AssetFixture {
 
 /**
  * The fixture recipe as a new draft. Its bindings pin the watcher fixture's catalog refs
- * (`product-tour-template@1`, `fagmer-brand@1`, `writer-prompt@1`, `spesia-music-680@1`), which a
+ * (`fagmer-brand@1`, `writer-prompt@1`, `spesia-music-680@1`), which a
  * test seeds first or replaces through `definition`.
  */
 function recipe(overrides: Partial<RecipeFixture> = {}): RecipeFixture {

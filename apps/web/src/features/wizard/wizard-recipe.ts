@@ -4,10 +4,10 @@ import { musicChoiceOf, withMusicChoice, type Binding, type MusicChoice, type Re
 import { type StageId } from '@studio/shared/run-format';
 import { type BindingOption } from '@/features/recipes/recipe-form-model';
 import { slotSpecs, type SlotSpec } from '@/features/recipes/recipe-slots';
-import { sameFormat, type ResolvedFormat } from './wizard-format';
+import { applyFormat, sameRecipeFormat, type ResolvedFormat } from './wizard-format';
 
-/** The pins step 3 offers (guided-creation spec section 5): one voice, one template, optional brand kit and music. */
-export const wizardSlotIds = ['voice', 'template', 'brand-kit', 'music'] as const;
+/** The pins step 3 offers (guided-creation spec section 5): one voice and music. Videos use no brand kit. */
+export const wizardSlotIds = ['voice', 'music'] as const;
 export type WizardSlot = (typeof wizardSlotIds)[number];
 
 /** The owner's step 3 answers; a missing slot keeps the base recipe's pin, '' leaves the slot empty. */
@@ -62,7 +62,7 @@ export interface WizardAnswers {
   choices: WizardChoices;
   /** null keeps the base recipe's music choice. */
   musicChoice: MusicChoice | null;
-  /** null keeps the base recipe's canvas, aspect and fps. */
+  /** null keeps the base recipe's size, duration range, loudness and language. */
   format: ResolvedFormat | null;
 }
 
@@ -107,8 +107,9 @@ export function composeRecipe(base: Recipe, answers: WizardAnswers, options: rea
   }
   // A new pin must be of a kind the recipe accepts, or core refuses the version.
   const allowedKinds = [...new Set<AssetKind>([...base.allowedKinds, ...addedKinds])];
-  const newFormat = answers.format !== null && !sameFormat(answers.format, base.format);
-  const format = newFormat && answers.format !== null ? { ...base.format, ...answers.format } : base.format;
+  const answered = answers.format === null ? base.format : applyFormat(base.format, answers.format);
+  const newFormat = !sameRecipeFormat(answered, base.format);
+  const format = newFormat ? answered : base.format;
   if (newFormat) changed = true;
   if (sameMusicChoice(music, baseMusic)) return { recipe: { ...base, bindings, allowedKinds, format }, changed };
   const stages = base.graph.stages.map((stage) => (stage.stageId === 'music' ? { ...stage, params: withMusicChoice(stage.params, music) } : stage));
@@ -145,6 +146,7 @@ export function compositionKeyOf(baseRef: string, recipe: Pick<Recipe, 'bindings
   const music = musicChoiceOfRecipe(recipe);
   // "Choose the song" adds nothing, so keys remembered before the music choice existed still match.
   const musicKey = music.mode === 'track' ? '' : `|music=auto:${music.categories.join('+')}`;
-  const { canvas, fps } = recipe.format;
-  return `${baseRef}|${pins.join(',')}${musicKey}|format=${canvas.width}x${canvas.height}@${fps}`;
+  const { canvas, fps, duration, loudness, language } = recipe.format;
+  const formatKey = `${canvas.width}x${canvas.height}@${fps}|${duration.minSec}-${duration.maxSec}s|${loudness.integratedLufs}/${loudness.truePeakDbtp}|${language}`;
+  return `${baseRef}|${pins.join(',')}${musicKey}|format=${formatKey}`;
 }

@@ -39,18 +39,6 @@ const spesiaLicense: License = LicenseSchema.parse({
  */
 const mockCatalog: readonly MockCatalogEntry[] = [
   {
-    ref: 'product-tour-template@1',
-    kind: 'template',
-    title: 'Tour de produto 16:9',
-    contentHash: '1e45a2d45d6dbc3cb36361f53a06d83f2095871926c4b052bcfd1152941c8762',
-    sizeBytes: 4096,
-    mimeType: 'application/vnd.studio.folder+json',
-    layout: 'folder',
-    sensitivity: 'normal',
-    license: null,
-    text: 'Modelo de tour de produto com cenas de captura, cartões de título e encerramento com logo.',
-  },
-  {
     ref: 'fagmer-brand@1',
     kind: 'brand-kit',
     title: 'Identidade Fagmer',
@@ -102,12 +90,6 @@ export const mockBrandKitSummary: BrandKitSummary = BrandKitSummarySchema.parse(
   logoRef: null,
   motionStyle: 'Movimentos curtos com mola suave; cortes no tempo da narração.',
 });
-
-/** Camera moves and transitions the template allows (TemplateDetails in the real catalog). */
-export const mockTemplateMotion = {
-  cameraMoves: ['push-in', 'pan-right', 'static'],
-  transitions: ['cut', 'crossfade'],
-};
 
 export function findMockCatalogEntry(ref: AssetRef): MockCatalogEntry | undefined {
   return mockCatalog.find((entry) => entry.ref === ref);

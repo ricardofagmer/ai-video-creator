@@ -5,7 +5,7 @@ import { AssetPurposeSchema } from '../catalog/asset-version';
 import { IsoDateTimeSchema } from '../common/ids';
 import { LanguageSchema } from '../recipes/brief';
 
-export const AssetJobKindSchema = z.enum(['voice-sample', 'reference-analysis', 'template-preview', 'asset-purpose']);
+export const AssetJobKindSchema = z.enum(['voice-sample', 'reference-analysis', 'asset-purpose']);
 export type AssetJobKind = z.infer<typeof AssetJobKindSchema>;
 
 /**
@@ -90,21 +90,6 @@ export const ReferenceAnalysisJobFileSchema = z
 export type ReferenceAnalysisJobFile = z.infer<typeof ReferenceAnalysisJobFileSchema>;
 
 /**
- * A short muted clip of a template rendered from its sample input, so the catalog card shows what the
- * template does. Requested when the template version is registered; rendered on this machine, $0.
- */
-export const TemplatePreviewJobFileSchema = z
-  .object({
-    ...jobBaseShape,
-    kind: z.literal('template-preview'),
-    /** Set when the clip and its poster are in the job folder. */
-    clip: z.literal('mp4').optional(),
-    durationS: z.number().positive().max(60).optional(),
-  })
-  .strict();
-export type TemplatePreviewJobFile = z.infer<typeof TemplatePreviewJobFileSchema>;
-
-/**
  * Version of the asset purpose writer's prompt (ADR 0012); the watcher records it in every `done`
  * job. Bump it on any change to `asset-purpose.prompt.ts`.
  */
@@ -131,7 +116,7 @@ export type AssetPurposeJobFile = z.infer<typeof AssetPurposeJobFileSchema>;
 
 /** `job.json`. A `done` job always carries its result; a `failed` or `refused` one its error. */
 export const AssetJobFileSchema = z
-  .discriminatedUnion('kind', [VoiceSampleJobFileSchema, ReferenceAnalysisJobFileSchema, TemplatePreviewJobFileSchema, AssetPurposeJobFileSchema])
+  .discriminatedUnion('kind', [VoiceSampleJobFileSchema, ReferenceAnalysisJobFileSchema, AssetPurposeJobFileSchema])
   .superRefine((job, context) => {
     const issue = (path: string, message: string): void => context.addIssue({ code: 'custom', path: [path], message });
     if ((job.status === 'failed' || job.status === 'refused') && job.error === undefined) issue('error', 'an ended job without a result needs its error');
@@ -139,7 +124,6 @@ export const AssetJobFileSchema = z
     if (job.mode === undefined) issue('mode', 'a done job records its mode');
     if (job.kind === 'voice-sample' && (job.engine === undefined || job.audio === undefined)) issue('audio', 'a done voice sample records its engine and audio');
     if (job.kind === 'reference-analysis' && job.analysis === undefined) issue('analysis', 'a done analysis carries its result');
-    if (job.kind === 'template-preview' && (job.clip === undefined || job.durationS === undefined)) issue('clip', 'a done template preview records its clip');
     if (job.kind === 'asset-purpose' && (job.purpose === undefined || job.promptVersion === undefined)) issue('purpose', 'a done purpose job carries its text and prompt version');
   });
 export type AssetJobFile = z.infer<typeof AssetJobFileSchema>;

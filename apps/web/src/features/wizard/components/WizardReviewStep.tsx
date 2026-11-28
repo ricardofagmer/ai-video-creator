@@ -36,8 +36,6 @@ type ReviewTexts = WebMessages['wizard']['review'];
 
 function slotTerm(slot: WizardSlot, texts: ReviewTexts): string {
   if (slot === 'voice') return texts.voice;
-  if (slot === 'template') return texts.template;
-  if (slot === 'brand-kit') return texts.brandKit;
   return texts.music;
 }
 
@@ -129,7 +127,7 @@ export function WizardReviewStep(props: WizardReviewStepProps): ReactElement {
       )}
       {failure !== null && <Alert variant="error">{failure}</Alert>}
 
-      <div className={styles.footer}>
+      <div className={`${styles.footer} ${styles.actionBar}`}>
         <Button variant="secondary" onClick={() => onEdit('style')} disabled={starting}>
           {t.wizard.back}
         </Button>

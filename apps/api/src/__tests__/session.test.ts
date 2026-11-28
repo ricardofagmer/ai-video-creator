@@ -95,6 +95,7 @@ function routesOf(controller: Type<unknown>): RouteRow[] {
       for (const own of pathsOf(Reflect.getMetadata(PATH_METADATA, handler))) {
         const template = joinPath(base, own);
         const verb = RequestMethod[method];
+        if (verb === undefined) continue;
         // The guard runs before any pipe, so a placeholder value reaches no validation.
         const path = template.replace(/:[A-Za-z]+/g, 'sample-value');
         rows.push({ route: `${verb} ${template}`, method: verb, path, isPublic });

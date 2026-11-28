@@ -3,6 +3,8 @@ import {
   OutputContractSchema,
   PLAN_RUN_TASK,
   REVIEW_TASK,
+  STUDIO_CAMERA_MOVES,
+  STUDIO_TRANSITIONS,
   UNTRUSTED_TAG,
   WRITE_SCRIPT_TASK,
   agentBounds,
@@ -19,9 +21,9 @@ import {
   type WriterPacket,
 } from '@studio/shared/agents';
 import type { StageExecutionContext } from '@studio/shared/ports';
-import { recipeRefOf, type Recipe } from '@studio/shared/recipes';
+import { promptBindingsOf, recipeRefOf, type Recipe } from '@studio/shared/recipes';
 import { stagePhase, type PhaseId, type QaMetrics, type ReviewSubject } from '@studio/shared/run-format';
-import { mockBrandKitSummary, mockTemplateMotion, findMockCatalogEntry } from '../fixtures/catalog.fixtures';
+import { mockBrandKitSummary, findMockCatalogEntry } from '../fixtures/catalog.fixtures';
 import { type MockStageTools } from './mock-stage-behaviour';
 
 /**
@@ -66,8 +68,8 @@ function recipeSummary(recipe: Recipe): RecipeSummary {
   };
 }
 
-function delimitedTextOf(context: StageExecutionContext, slot: string): string | undefined {
-  const binding = context.recipe.bindings.find((candidate) => candidate.slot === slot);
+function delimitedTextOf(context: StageExecutionContext, slot: string, ref?: string): string | undefined {
+  const binding = context.recipe.bindings.find((candidate) => candidate.slot === slot && (ref === undefined || candidate.ref === ref));
   const entry = binding === undefined ? undefined : findMockCatalogEntry(binding.ref);
   return entry === undefined || entry.text.length === 0 ? undefined : wrapDelimited(UNTRUSTED_TAG, entry.text, { ref: entry.ref });
 }
@@ -93,7 +95,7 @@ export async function plannerPacket(context: StageExecutionContext, tools: MockS
 }
 
 export function writerPacket(context: StageExecutionContext, verifiedClaims: WriterPacket['inputs']['verifiedClaims']): WriterPacket {
-  const promptText = delimitedTextOf(context, 'prompt:writer') ?? wrapDelimited(UNTRUSTED_TAG, 'Escreva o roteiro.');
+  const promptTexts = promptBindingsOf(context.recipe.bindings).flatMap((binding) => delimitedTextOf(context, binding.slot, binding.ref) ?? []);
   const brandVoice = delimitedTextOf(context, 'brand-kit');
   return {
     ...packetBase(context, 'writer'),
@@ -101,8 +103,7 @@ export function writerPacket(context: StageExecutionContext, verifiedClaims: Wri
     inputs: {
       brief: context.brief,
       verifiedClaims,
-      templateInputSchema: {},
-      promptText,
+      ...(promptTexts.length === 0 ? {} : { promptTexts }),
       ...(brandVoice === undefined ? {} : { brandVoice }),
       targetDurationSec: context.brief.targetDurationSec,
       language: context.brief.language,
@@ -129,7 +130,6 @@ export function directorPacket(
     inputs: {
       script,
       capturesIndex,
-      templateSceneSchema: {},
       offeredRefs: bindingSummaries(context),
       brandKit: mockBrandKitSummary,
       // Required block, `[]` when none (topology 0004 section 4): the mock catalog carries no notes.
@@ -137,8 +137,9 @@ export function directorPacket(
     },
     constraints: {
       citeOnlyOfferedRefs: true,
-      cameraMoves: mockTemplateMotion.cameraMoves,
-      transitions: mockTemplateMotion.transitions,
+      // The real director is offered the studio's own moves (scenes.executor.ts); the mock matches.
+      cameraMoves: [...STUDIO_CAMERA_MOVES],
+      transitions: [...STUDIO_TRANSITIONS],
     },
     outputContract: OutputContractSchema.enum.ScenesOutput,
   };

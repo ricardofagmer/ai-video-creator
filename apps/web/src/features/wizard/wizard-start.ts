@@ -1,13 +1,14 @@
 import { type RecipeVersionView } from '@studio/shared/api';
 import { BRIEF_INSTRUCTIONS_MAX, type Brief } from '@studio/shared/recipes';
+import { isUnsavedBuiltin, newVideoRecipeId } from '@/features/recipes/builtin-recipe';
 import { type RunsApi } from '@/features/runs/runs-api';
 import { type StudioClient } from '@/lib/api';
 import { type SavedComposition } from './wizard-draft';
 import { compositionKeyOf, definitionOf, type ComposedRecipe } from './wizard-recipe';
 
-/** The three calls "Iniciar" may make, injected so the sequence can be checked without a network. */
+/** The calls "Iniciar" may make, injected so the sequence can be checked without a network. */
 export interface WizardStartCalls {
-  saveRecipeVersion: StudioClient['saveRecipeVersion'];
+  createRecipe: StudioClient['createRecipe'];
   createRun: RunsApi['createRun'];
   startRun: RunsApi['startRun'];
 }
@@ -31,21 +32,21 @@ export type WizardStartOutcome =
   | { kind: 'create-failed'; error: unknown; saved: SavedComposition | null };
 
 /**
- * "Iniciar" (guided-creation spec section 5). A voice or template lives in a recipe version, so
- * when step 3 changed a pin a new draft version of the base recipe is saved first (drafts run;
- * core refuses deprecated versions only). Then the run is created and started with the same
- * calls and body as the new-run form. Nothing is saved before this is called.
+ * "Iniciar" (guided-creation spec section 5). A voice, brand kit or song lives in a recipe version, so
+ * the video's settings are stored first as a new recipe under a fresh auto-generated id (drafts
+ * run; core refuses deprecated versions only), so a video never reuses another video's recipe.
+ * Then the run is created and started with the same calls and body as the new-run form. Nothing is saved before this is called.
  */
 export async function startWizardRun(calls: WizardStartCalls, input: WizardStartInput): Promise<WizardStartOutcome> {
   let recipeRef = input.base.ref;
   let saved: SavedComposition | null = null;
-  if (input.composed.changed) {
+  if (input.composed.changed || isUnsavedBuiltin(input.base)) {
     const key = compositionKeyOf(input.base.ref, input.composed.recipe);
     if (input.saved !== null && input.saved.key === key) {
       saved = input.saved;
     } else {
       try {
-        const version = await calls.saveRecipeVersion(input.base.recipe.id, { definition: definitionOf(input.composed.recipe) });
+        const version = await calls.createRecipe({ recipeId: newVideoRecipeId(), definition: definitionOf(input.composed.recipe) });
         saved = { key, ref: version.ref };
       } catch (error) {
         return { kind: 'save-failed', error };

@@ -38,21 +38,6 @@ export async function loadCartPresetOptions(): Promise<BindingOption[]> {
 // Stages that add to a video but are not needed to make one: with no cart item for their slot, checkout turns them off.
 const OPTIONAL_WHEN_UNBOUND: readonly StageId[] = ['music'];
 
-/** The cart's template format, so a 9:16 or short template is not checked against the 16:9 defaults. */
-function withTemplateFormat(values: RecipeFormValues, options: readonly BindingOption[]): RecipeFormValues {
-  const ref = values.bindings.template ?? '';
-  const template = options.find((option) => option.ref === ref && option.kind === 'template')?.templateDetails;
-  if (template === undefined) return values;
-  return {
-    ...values,
-    width: String(template.canvas.width),
-    height: String(template.canvas.height),
-    fps: String(template.fps),
-    durationMin: String(template.duration.minSec),
-    durationMax: String(template.duration.maxSec),
-  };
-}
-
 function withoutUnboundOptionalStages(values: RecipeFormValues): RecipeFormValues {
   const unbound = new Set<StageId>(
     stageRequiredSlots.filter((required) => OPTIONAL_WHEN_UNBOUND.includes(required.stageId) && (values.bindings[required.slot] ?? '') === '').map((required) => required.stageId),
@@ -61,7 +46,7 @@ function withoutUnboundOptionalStages(values: RecipeFormValues): RecipeFormValue
 }
 
 /**
- * A new preset from the cart: the cart's items in their slots, the cart template's format, optional
+ * A new preset from the cart: the cart's items in their slots, the default format, optional
  * stages the cart has nothing for turned off, and the conflicts that would still stop a video.
  */
 export function cartPresetDefinition(
@@ -73,8 +58,16 @@ export function cartPresetDefinition(
   const values = { ...emptyRecipeForm(t.recipes.defaults), name: fields.name.trim(), description: fields.description.trim(), owner: fields.owner.trim() };
   const recipeId = recipeIdFromName(values.name);
   const enabled = new Set<StageId>([...values.enabledStages, ...mandatoryStages]);
-  const fill = fillSlotsFromCart(slotsForStages(enabled), cart, options, values.bindings, values.writerSkills, enabled.has('script'));
-  const filled = withoutUnboundOptionalStages(withTemplateFormat({ ...values, recipeId, bindings: fill.bindings, writerSkills: fill.writerSkills }, options));
+  const fill = fillSlotsFromCart({
+    slots: slotsForStages(enabled),
+    cart,
+    options,
+    current: values.bindings,
+    currentPrompts: values.prompts,
+    currentSkills: values.writerSkills,
+    scriptEnabled: enabled.has('script'),
+  });
+  const filled = withoutUnboundOptionalStages({ ...values, recipeId, bindings: fill.bindings, prompts: fill.prompts, writerSkills: fill.writerSkills });
   const result = buildRecipeDefinition(filled, options, true, t.recipes);
   return { recipeId, result, conflicts: recipeFormConflicts(filled, options) };
 }

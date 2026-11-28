@@ -92,8 +92,8 @@ export class RecipeBindingInvalidError extends RecipesError {
 
 /**
  * 422 `composition-conflict` (guided-creation design section 3): the recipe, or the run asked of
- * it, breaks a composition rule of `@studio/shared/recipes` (a stage on without what it needs, a
- * template whose format or duration range does not fit). `conflicts` carries ids and numbers only,
+ * it, breaks a composition rule of `@studio/shared/recipes` (a stage on without what it needs, or
+ * a single-slot kind bound twice). `conflicts` carries ids and numbers only,
  * capped at `COMPOSITION_CONFLICTS_MAX`; the web builds the owner's message from them. The api
  * puts them in `ApiError.details.conflicts`.
  */

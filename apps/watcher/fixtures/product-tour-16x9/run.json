@@ -173,11 +173,6 @@
       },
       "bindings": [
         {
-          "slot": "template",
-          "ref": "product-tour-template@1",
-          "contentHash": "1e45a2d45d6dbc3cb36361f53a06d83f2095871926c4b052bcfd1152941c8762"
-        },
-        {
           "slot": "brand-kit",
           "ref": "fagmer-brand@1",
           "contentHash": "91c73265dc123d75d49b348ae0c251fd9cae31d5037f88a5448dac08a2052e8a"
@@ -339,7 +334,6 @@
         }
       ],
       "allowedKinds": [
-        "template",
         "prompt",
         "brand-kit",
         "music",

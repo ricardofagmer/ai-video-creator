@@ -68,37 +68,6 @@ export const CaptionBurnRequestSchema = z
   })
   .strict();
 
-const RenderSceneRequestSchema = z
-  .object({
-    id: z.string().min(1).max(64),
-    kind: z.enum(['hook', 'problem', 'rubric', 'overview', 'step', 'evidence', 'result', 'analysis', 'verdict', 'cta']),
-    startS: seconds,
-    endS: seconds,
-    onScreenText: z.string().max(200),
-    /** Relative to `serveRoot`; served read-only on 127.0.0.1 to the renderer. */
-    asset: z.object({ path: z.string().min(1).max(512), kind: z.enum(['image', 'video']) }).strict().nullable(),
-  })
-  .strict();
-export type RenderSceneRequest = z.infer<typeof RenderSceneRequestSchema>;
-
-const RenderRequestSchema = z
-  .object({
-    command: z.literal('render'),
-    serveRoot: absolutePath,
-    /** `@studio/shared/ace` `RenderTemplateIdSchema`: the 9:16 templates plus the 16:9 tour. */
-    template: z.enum(['TOOL_DEMO', 'AI_BATTLE', 'AUTOMATION_BLUEPRINT', 'PRODUCT_TOUR_16X9']),
-    title: z.string().max(200),
-    durationS: z.number().positive().max(36_000),
-    audioPath: z.string().min(1).max(512),
-    scenes: z.array(RenderSceneRequestSchema).min(1).max(100),
-    captions: z.array(wordTiming).max(20_000),
-    disclosure: z.string().max(200),
-    output: absolutePath,
-    thumbnail: absolutePath,
-  })
-  .strict();
-export type RenderRequest = z.infer<typeof RenderRequestSchema>;
-
 export const SlateRenderRequestSchema = z
   .object({
     command: z.literal('slate-render'),
@@ -243,7 +212,6 @@ export const ToolRunnerRequestSchema = z.discriminatedUnion('command', [
   MusicBedRequestSchema,
   FadesRequestSchema,
   CaptionBurnRequestSchema,
-  RenderRequestSchema,
   SlateRenderRequestSchema,
   TestCaptureRequestSchema,
   LiveCaptureRequestSchema,

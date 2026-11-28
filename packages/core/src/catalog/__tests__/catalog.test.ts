@@ -34,7 +34,6 @@ import { CreateAssetHandler } from '../commands/create-asset.handler';
 import { SaveAssetVersionHandler } from '../commands/save-asset-version.handler';
 import { PromotionApprovalRequiredError } from '../commands/set-asset-status.errors';
 import { SetAssetStatusHandler } from '../commands/set-asset-status.handler';
-import { HyperframesTemplateCheck } from '../hyperframes-template.check';
 import { GetAssetVersionHandler } from '../queries/get-asset-version.handler';
 import { ListAssetVersionsHandler } from '../queries/list-asset-versions.handler';
 import { SearchAssetsHandler } from '../queries/search-assets.handler';
@@ -64,11 +63,10 @@ function catalogOf(home: CoverageHome): CatalogUnderTest {
   const references = new ReferenceInspector(home.dataHome);
   const guard = new BiometricSourceGuard(new PrismaBiometricReferenceSource(home.prisma));
   const content = new AssetContentService(store, references, guard);
-  const hyperframes = new HyperframesTemplateCheck(store);
   return {
-    create: new CreateAssetHandler(home.prisma, versions, content, hyperframes),
-    save: new SaveAssetVersionHandler(home.prisma, versions, content, hyperframes, new SkillEntryFileService(store, new FolderReader(store, references))),
-    setStatus: new SetAssetStatusHandler(home.prisma, versions),
+    create: new CreateAssetHandler(home.prisma, versions, content),
+    save: new SaveAssetVersionHandler(home.prisma, versions, content, new SkillEntryFileService(store, new FolderReader(store, references))),
+    setStatus: new SetAssetStatusHandler(home.prisma, versions, home.dataHome),
     get: new GetAssetVersionHandler(versions),
     list: new ListAssetVersionsHandler(versions),
     search: new SearchAssetsHandler(versions),

@@ -1,9 +1,12 @@
 import { Command } from '@nestjs/cqrs';
-import { type Brief } from '@studio/shared/recipes';
+import { type Binding, type Brief } from '@studio/shared/recipes';
 import { type RunId } from '@studio/shared/run-format';
 
-/** `resume` may carry the owner's corrected brief; the watcher applies it when it takes the run. */
-export type RunControlRequest = { kind: 'pause' } | { kind: 'stop' } | { kind: 'resume'; brief?: Brief };
+/**
+ * `resume` may carry the owner's corrected brief and one replacement binding; the watcher applies
+ * both when it takes the run.
+ */
+export type RunControlRequest = { kind: 'pause' } | { kind: 'stop' } | { kind: 'resume'; brief?: Brief; binding?: Binding };
 
 export interface RequestRunControlInput {
   runId: RunId;

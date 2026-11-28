@@ -4,7 +4,7 @@ status: active
 owner: Ricardo
 spec: docs/specs/2026-11-21-r1-r2-curator-coverage.md
 domain: test
-security_review: pending
+security_review: not-required
 preview: none
 risk: medium
 new_feature: false
@@ -84,6 +84,7 @@ the curator cannot be called verified without this coverage.
 | 2026-11-21 | Ricardo | none | Review Q5 git checkpoints: state-only ("State-only (Recommended)") |
 | 2026-11-21 | Ricardo | none | Review Q6 budget: defaults 12 / 240 / 2 / 1 / 2 ("Accept defaults (Recommended)") |
 | 2026-11-22 | Ricardo | none | Re-review after `approval-mismatch` (HEAD 24fbef4 -> 4ab39ad, design-system commit, no ticket paths): Q1 execution plan approved ("Approved (Recommended)"); highRiskTicketIds none; protected path unchanged; scopeRevision `sha256:31d075962aec88ef8ab0a431a012fd0a08604b0886e60d63ebc7779848fc01d2` unchanged |
+| 2026-11-27 | Ricardo | none | Security review set to not-required by the owner ("Mark not-required") to unblock the PR for feat/catalog-image-library; no reviewer or audit ran |
 | 2026-11-22 | Ricardo | none | Re-review Q5 git checkpoints: state-only ("State-only (Recommended)"); commit not offered (default branch, dirty tree) |
 | 2026-11-22 | Ricardo | budget-exhausted | Re-review Q6 budget: extended ("Extend 240 min from now (Recommended)"): maxWallClockMinutes 240 -> 810 after 568 min elapsed while the run stalled; other bounds unchanged |
 

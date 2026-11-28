@@ -13,7 +13,7 @@ const REF = 'hf-title-card@1';
 const sectionFiveSeven: Readonly<Record<HyperframesRefusalReason, { message: string; whatToDo: string }>> = {
   'engine-disabled': {
     message: 'O motor HyperFrames está desligado.',
-    whatToDo: 'Rode `studio hyperframes status` e siga os passos, ou vincule um modelo Remotion.',
+    whatToDo: 'Rode `studio hyperframes status` e siga os passos.',
   },
   'chrome-missing': { message: 'O Chrome do HyperFrames não está instalado.', whatToDo: 'Rode `studio hyperframes chrome install`.' },
   'runtime-not-prepared': { message: 'A pasta de configuração do HyperFrames não foi preparada.', whatToDo: 'Rode `studio hyperframes chrome install`.' },
@@ -28,7 +28,7 @@ const sectionFiveSeven: Readonly<Record<HyperframesRefusalReason, { message: str
   'pin-mismatch': { message: 'A versão instalada do HyperFrames não é a aprovada (0.9.72).', whatToDo: 'Reinstale as dependências do estúdio.' },
   'sandbox-unavailable': {
     message: 'O isolamento de rede do macOS não está disponível.',
-    whatToDo: 'O motor HyperFrames não roda sem ele. Use um modelo Remotion.',
+    whatToDo: 'O motor HyperFrames não roda sem ele. Rode o estúdio em um Mac com o isolamento disponível.',
   },
   'template-not-flat': { message: `O modelo ${REF} não segue as regras de um modelo HyperFrames.`, whatToDo: 'Corrija o modelo e crie uma nova versão.' },
   'template-not-self-contained': {

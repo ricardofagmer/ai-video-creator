@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { UntrustedTextTooLongError, type AssetText, type PacketCoordinates } from '@studio/core/agents';
 import { WRITER_SKILLS_MAX, type BrandKitSummary, type ModelRoleName, type RunArtifactId } from '@studio/shared/agents';
-import { type TemplateDetails } from '@studio/shared/catalog';
+import { PROMPTS_PER_PRESET_MAX, isPromptSlot } from '@studio/shared/recipes';
 import type { StageExecutionContext, StageFailure } from '@studio/shared/ports';
 import { type ReviewSubject } from '@studio/shared/run-format';
 import { ZodError } from 'zod';
@@ -21,14 +21,26 @@ export function coordinatesOf(context: StageExecutionContext): PacketCoordinates
 }
 
 /**
- * Text of a bound prompt or skill version, read from the path the engine re-hashed at
- * `preflight`. Only file-layout, non-biometric text assets are read; the packet builder delimits
- * the text as untrusted (topology section 8).
+ * Texts of every prompt the preset binds (the `prompt` slot, or the per-agent `prompt:<role>`
+ * slots older presets carry), in binding order, each ref once, at most `PROMPTS_PER_PRESET_MAX`.
+ * Every agent reads all of them. Only file-layout, non-biometric versions are read, from the path the
+ * engine re-hashed at `preflight`; the packet builder delimits each text as untrusted (topology section 8).
  */
-export async function boundPromptText(context: StageExecutionContext, preferredSlot: string): Promise<AssetText | null> {
-  const bound = boundOfKind(context, 'prompt', preferredSlot);
-  if (bound === null || bound.asset.layout !== 'file' || bound.asset.sensitivity === 'biometric') return null;
-  return { ref: bound.asset.ref, text: await readFile(bound.asset.absolutePath, 'utf8') };
+export async function boundPromptTexts(context: StageExecutionContext): Promise<AssetText[]> {
+  const prompts = boundAssets(context).filter(
+    (bound) => isPromptSlot(bound.slot) && bound.asset.kind === 'prompt' && bound.asset.layout === 'file' && bound.asset.sensitivity !== 'biometric',
+  );
+  const once = prompts.filter((bound, index) => prompts.findIndex((other) => other.asset.ref === bound.asset.ref) === index);
+  const texts: AssetText[] = [];
+  for (const { asset } of once.slice(0, PROMPTS_PER_PRESET_MAX)) {
+    texts.push({ ref: asset.ref, text: await readFile(asset.absolutePath, 'utf8') });
+  }
+  return texts;
+}
+
+/** `prompts` on a packet source, or nothing when the preset binds none. */
+export function promptsField(prompts: readonly AssetText[]): { prompts?: readonly AssetText[] } {
+  return prompts.length === 0 ? {} : { prompts };
 }
 
 /**
@@ -83,16 +95,6 @@ export async function brandKitSummary(context: StageExecutionContext, catalog: C
   if (version === null) return null;
   const { colors, fonts, logoRefs, motionStyle } = version.details;
   return { palette: colors, fonts, logoRef: logoRefs[0] ?? null, motionStyle };
-}
-
-export async function boundTemplate(
-  context: StageExecutionContext,
-  catalog: CatalogLookup,
-): Promise<{ ref: string; details: TemplateDetails } | null> {
-  const bound = boundOfKind(context, 'template', 'template');
-  if (bound === null) return null;
-  const version = await catalog.versionOfKind(bound.asset, 'template');
-  return version === null ? null : { ref: bound.asset.ref, details: version.details };
 }
 
 export type PacketBuild<Packet> = { status: 'built'; packet: Packet } | { status: 'invalid'; failure: StageFailure };

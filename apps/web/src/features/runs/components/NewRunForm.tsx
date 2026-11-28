@@ -2,7 +2,7 @@
 
 import { Alert, Button, Card, FormField, Select, buttonClassName, useI18n } from '@studio/ui';
 import { type RecipeVersionView } from '@studio/shared/api';
-import { BRIEF_INSTRUCTIONS_MAX, type CompositionConflict } from '@studio/shared/recipes';
+import { BRIEF_INSTRUCTIONS_MAX, runConflicts, type CompositionConflict } from '@studio/shared/recipes';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState, type FormEvent, type ReactElement } from 'react';
@@ -14,7 +14,6 @@ import layout from '@/features/common/layout.module.css';
 import { CompositionConflictList } from '@/features/common/components/CompositionConflictList';
 import { conflictsOfApiError } from '@/features/common/composition-conflict-text';
 import { useWebMessages } from '@/lib/i18n/client';
-import { newRunConflicts, type TemplateDetailsByRef } from '../run-composition';
 import { describeRunError } from '../run-error-text';
 import { browserRunsApi } from '../runs-api';
 import {
@@ -36,8 +35,6 @@ interface NewRunFormProps {
   recipes: readonly RecipeVersionView[];
   /** `?receita=` when it names one of `recipes`. */
   preselectedRef: string | null;
-  /** Details of the templates `recipes` pin, to check the target duration before the run is created. */
-  templates: TemplateDetailsByRef;
 }
 
 const CONFLICT_LIST_ID = 'execucao-conflitos';
@@ -46,7 +43,7 @@ const CONFLICT_LIST_ID = 'execucao-conflitos';
  * design/telas/07 "Nova execução": recipe version, the brief its `inputs` ask for, optional
  * run references; then `POST /runs` (draft) and `POST /runs/:runId/start` (pending), both C10.
  */
-export function NewRunForm({ recipes, preselectedRef, templates }: NewRunFormProps): ReactElement {
+export function NewRunForm({ recipes, preselectedRef }: NewRunFormProps): ReactElement {
   const router = useRouter();
   const t = useWebMessages();
   const { ui } = useI18n();
@@ -67,7 +64,7 @@ export function NewRunForm({ recipes, preselectedRef, templates }: NewRunFormPro
   const [serverConflicts, setServerConflicts] = useState<readonly CompositionConflict[]>([]);
 
   const selected = recipes.find((view) => view.ref === values.recipeRef);
-  const conflicts = [...(selected === undefined ? [] : newRunConflicts(selected.recipe, templates, values.targetDurationSec)), ...serverConflicts];
+  const conflicts = [...(selected === undefined ? [] : runConflicts(selected.recipe)), ...serverConflicts];
   const searchParams = useSearchParams();
   const [cartReferencesAdded, setCartReferencesAdded] = useState(0);
   const cartReadRef = useRef(false);

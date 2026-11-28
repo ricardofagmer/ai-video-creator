@@ -5,7 +5,7 @@ import { ScenesOutputSchema } from './director';
 import { packetBaseShape } from './packet-base';
 import { UntrustedTextSchema } from './packet-parts';
 import { OutputContractSchema, REVIEW_TASK, RunArtifactIdSchema } from './protocol';
-import { ScriptOutputSchema, WRITER_SKILLS_MAX } from './writer';
+import { ScriptOutputSchema, PromptTextsSchema, WRITER_SKILLS_MAX } from './writer';
 
 /**
  * Reviewer packet (topology section 5). Evidence only: the engine postcondition decides pass.
@@ -40,6 +40,7 @@ export const ReviewPacketSchema = z
         qaMetrics: QaMetricsSchema.optional(),
         /** Bound skill asset versions (the role's `skill:evaluator` slot, else every skill of the recipe): the method the work must follow. */
         skillTexts: z.array(UntrustedTextSchema).min(1).max(WRITER_SKILLS_MAX).optional(),
+        promptTexts: PromptTextsSchema,
       })
       .strict(),
     constraints: z

@@ -10,7 +10,6 @@ import { AssetContentService } from '../../catalog/asset-content';
 import { AssetVersionRepository } from '../../catalog/asset-version.repository';
 import { BiometricSourceGuard } from '../../catalog/biometric-source.guard';
 import { CreateAssetHandler } from '../../catalog/commands/create-asset.handler';
-import { HyperframesTemplateCheck } from '../../catalog/hyperframes-template.check';
 import { GetAssetVersionHandler } from '../../catalog/queries/get-asset-version.handler';
 import { PrismaBiometricReferenceSource } from '../../redaction/biometric-reference.source';
 import { createCoverageHome, fixtures, type CoverageHome, type RunFixture } from '../../test-support';
@@ -39,7 +38,7 @@ function outcomesOf(home: CoverageHome): OutcomesUnderTest {
   );
   return {
     recorder: new RunOutcomeRecorder(new RunOutcomeRepository(home.prisma)),
-    createAsset: new CreateAssetHandler(home.prisma, versions, content, new HyperframesTemplateCheck(store)),
+    createAsset: new CreateAssetHandler(home.prisma, versions, content),
     getAsset: new GetAssetVersionHandler(versions),
   };
 }

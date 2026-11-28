@@ -3,6 +3,7 @@ import { EgressLog } from '@studio/core/providers';
 import { ANALYST_ROLE } from '@studio/shared/agents';
 import type { StageExecutionContext, StageExecutionResult, StagePlanningContext } from '@studio/shared/ports';
 import { type DeclaredOutput, type StageEstimate } from '@studio/shared/run-format';
+import { commandSignal } from '../process/spawn-bounded';
 import { PageTextResultSchema } from '../process/tool-runner.protocol';
 import { BaseStageExecutor, zeroEstimate } from '../shared/base-stage.executor';
 import { ResearchArtifactSchema, type ResearchArtifact } from '../shared/stage-artifacts';
@@ -10,6 +11,7 @@ import { agentCallsEstimate } from '../shared/stage-estimates';
 import { stageOutput, type StageOutputSink } from '../shared/stage-io';
 import { commandTimeoutMs, needsPerson, reportedSuccess, stageFailed, toolFailure, type CheckEvidenceMap } from '../shared/stage-results';
 import { stageTexts } from '../shared/stage-texts';
+import { githubRepositoryOf, readGithubRepository, repositoryLabel } from './github-repo-source';
 import { analysisRunsNow, analyzeSiteLive, siteAnalysisOutputs, siteAnalysisPlanOf, skippedAnalysisNote, writeMockSiteAnalysis } from './site-analysis';
 
 /** Visible text kept from the brief's page; long pages are cut, and the cut is recorded. */
@@ -60,22 +62,52 @@ export class ResearchExecutor extends BaseStageExecutor {
       return stageFailed(needsPerson({ kind: 'needs-person', stepKey: context.stepKey }, stageTexts.captureBlocked, stageTexts.captureBlockedWhatToDo));
     }
 
-    const egress = await EgressLog.open(context.runDir);
-    await egress.record({
-      provider: 'capture',
-      what: 'page-fetch',
-      stepKey: context.stepKey,
-      sessionId: null,
-      at: this.dependencies.clock.now(),
-      measure: { unit: 'pages', amount: 1 },
-    });
+    const read = await this.readSource(context, sourceUrl);
+    if (read.status === 'stop') return read.result;
+    const research = read.research;
+    await outputs.writeJson('research', ResearchArtifactSchema, research);
+    const readSummary = read.summary;
+    if (!analyze) return reportedSuccess(withNote(readSummary, skippedNote));
+    const analysis = await analyzeSiteLive(this.dependencies, { context, outputs, sourceUrl, page: research });
+    if (analysis.status === 'failed') return stageFailed(analysis.failure, analysis.models);
+    return reportedSuccess(withNote(readSummary, analysis.summary), analysis.models);
+  }
+
+  /**
+   * The source's text: a GitHub repository through the public API, else the page itself. A page
+   * that answers HTTP 400 or above (missing, private, login wall) stops the run for the owner:
+   * a video about an error page would not be about the owner's content.
+   */
+  private async readSource(context: StageExecutionContext, sourceUrl: string): Promise<SourceRead> {
+    const repository = githubRepositoryOf(sourceUrl);
+    if (repository !== null) {
+      const label = repositoryLabel(repository);
+      await this.recordPageFetch(context, 2);
+      context.report({ kind: 'tool', text: `Lendo o README do repositório ${label} pela API do GitHub.` });
+      const read = await readGithubRepository(repository, { maxChars: PAGE_TEXT_MAX_CHARS, signal: commandSignal(context.signal, commandTimeoutMs(context)) });
+      context.signal.throwIfAborted();
+      if (read.status === 'missing') {
+        return stop(context, stageTexts.githubRepoUnreadable(label), stageTexts.githubRepoUnreadableWhatToDo);
+      }
+      if (read.status === 'ok') {
+        const research: ResearchArtifact = { format: 1, mode: 'live', sourceUrl, title: read.title, text: read.text, truncated: read.truncated };
+        return { status: 'read', research, summary: stageTexts.githubRepoRead(label, read.text.length) };
+      }
+      // Rate limit or outage: the page itself is the fallback.
+    }
+
+    await this.recordPageFetch(context, 1);
     context.report({ kind: 'tool', text: `Lendo a página ${new URL(sourceUrl).hostname}.` });
     const page = await this.dependencies.runner.run(
       { command: 'page-text', url: sourceUrl, maxChars: PAGE_TEXT_MAX_CHARS },
       PageTextResultSchema,
       { signal: context.signal, timeoutMs: commandTimeoutMs(context) },
     );
-    if (page.status === 'failed') return stageFailed(toolFailure(page, context));
+    if (page.status === 'failed') return { status: 'stop', result: stageFailed(toolFailure(page, context)) };
+    const { httpStatus } = page.result;
+    if (httpStatus !== null && httpStatus >= 400) {
+      return stop(context, stageTexts.sourceUnreadable(httpStatus), stageTexts.sourceUnreadableWhatToDo);
+    }
     const research: ResearchArtifact = {
       format: 1,
       mode: 'live',
@@ -84,13 +116,26 @@ export class ResearchExecutor extends BaseStageExecutor {
       text: page.result.text,
       truncated: page.result.truncated,
     };
-    await outputs.writeJson('research', ResearchArtifactSchema, research);
-    const readSummary = `Página lida: ${page.result.text.length} caracteres de texto visível.`;
-    if (!analyze) return reportedSuccess(withNote(readSummary, skippedNote));
-    const analysis = await analyzeSiteLive(this.dependencies, { context, outputs, sourceUrl, page: research });
-    if (analysis.status === 'failed') return stageFailed(analysis.failure, analysis.models);
-    return reportedSuccess(withNote(readSummary, analysis.summary), analysis.models);
+    return { status: 'read', research, summary: `Página lida: ${page.result.text.length} caracteres de texto visível.` };
   }
+
+  private async recordPageFetch(context: StageExecutionContext, pages: number): Promise<void> {
+    const egress = await EgressLog.open(context.runDir);
+    await egress.record({
+      provider: 'capture',
+      what: 'page-fetch',
+      stepKey: context.stepKey,
+      sessionId: null,
+      at: this.dependencies.clock.now(),
+      measure: { unit: 'pages', amount: pages },
+    });
+  }
+}
+
+type SourceRead = { status: 'read'; research: ResearchArtifact; summary: string } | { status: 'stop'; result: StageExecutionResult };
+
+function stop(context: StageExecutionContext, message: string, whatToDo: string): SourceRead {
+  return { status: 'stop', result: stageFailed(needsPerson({ kind: 'needs-person', stepKey: context.stepKey }, message, whatToDo)) };
 }
 
 function withNote(summary: string, note: string): string {

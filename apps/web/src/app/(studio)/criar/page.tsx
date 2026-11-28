@@ -6,6 +6,7 @@ import { StudioHero } from '@/features/common/components/StudioHero';
 import layout from '@/features/common/layout.module.css';
 import { loadReviewData } from '@/features/review/review-data.server';
 import { WizardFlow } from '@/features/wizard/components/WizardFlow';
+import { WizardNewVideoButton } from '@/features/wizard/components/WizardNewVideoButton';
 import { WizardProduction } from '@/features/wizard/components/WizardProduction';
 import { WizardResult } from '@/features/wizard/components/WizardResult';
 import { WizardStepList } from '@/features/wizard/components/WizardStepList';
@@ -25,7 +26,16 @@ interface CreateVideoPageProps {
 }
 
 function Header({ t, facts }: { t: WebMessages; facts?: readonly string[] }): ReactElement {
-  return <StudioHero eyebrow={t.common.heroEyebrows.create} glyph="sparkles" title={t.wizard.title} description={t.wizard.description} facts={facts} />;
+  return (
+    <StudioHero
+      eyebrow={t.common.heroEyebrows.create}
+      glyph="sparkles"
+      title={t.wizard.title}
+      description={t.wizard.description}
+      facts={facts}
+      actions={<WizardNewVideoButton />}
+    />
+  );
 }
 
 /** Steps 5 and 6 for `?execucao=<runId>`: the step follows the run's state, so a reload resumes there. */
@@ -92,22 +102,11 @@ export default async function CreateVideoPage({ searchParams }: CreateVideoPageP
   }
 
   const { recipes, options } = await loadWizardSetup(locale);
+  // With no preset the guide runs on the built-in defaults (docs/specs/2026-11-27-video-first-presets-design.md).
   return (
     <div className={layout.page}>
-      <Header t={t} facts={recipes.length === 0 ? [] : [t.wizard.recipeCount(recipes.length)]} />
-      {recipes.length === 0 ? (
-        <EmptyState
-          title={t.wizard.noRecipesTitle}
-          description={t.wizard.noRecipesDescription}
-          action={
-            <Link href="/receitas/nova" className={buttonClassName({ variant: 'primary' })}>
-              {t.wizard.newRecipe}
-            </Link>
-          }
-        />
-      ) : (
-        <WizardFlow recipes={recipes} options={options} />
-      )}
+      <Header t={t} />
+      <WizardFlow recipes={recipes} options={options} />
     </div>
   );
 }

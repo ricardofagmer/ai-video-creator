@@ -5,7 +5,6 @@ import {
   isPicture,
   missingBriefInputs,
   recipeForBrief,
-  recipeWithPromptSlotsCorrected,
   visualMediaProblem,
   type Brief,
   type Recipe,
@@ -72,14 +71,13 @@ export class RunDraftService {
     const fields = parseRunInput(CreateRunDraftInputSchema, input, '');
     const arm = armInput === undefined ? null : parseRunInput(ComparisonArmDraftSchema, armInput, 'comparison');
     const resolved = await this.queryBus.execute(new GetRecipeVersionQuery(fields.recipeRef));
-    // A preset saved with prompts in the wrong agents' slots runs with them put right.
-    const recipe = recipeWithPromptSlotsCorrected(resolved.recipe);
+    const recipe = resolved.recipe;
     if (!RUNNABLE_RECIPE_STATUSES.includes(recipe.status)) throw new RecipeNotRunnableError(resolved.ref, recipe.status);
     const missing = missingBriefInputs(fields.brief, recipe.inputs);
     if (missing.length > 0) throw new BriefInputsMissingError(resolved.ref, missing);
     await this.bindings.verify(recipe);
     // Section 3: a saved version that breaks a rule (saved before the rules existed) cannot start.
-    await this.composition.assertRun(recipe, fields.brief.targetDurationSec);
+    this.composition.assertRun(recipe);
     await this.verifyReferences(fields.references);
     // The preset as this brief runs it: the stages a Source URL switches on are part of the pin.
     const definition = recipeForBrief(recipe, fields.brief);

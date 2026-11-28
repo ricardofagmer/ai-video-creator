@@ -23,7 +23,6 @@ export const studioNavigationGroups: readonly StudioNavGroup[] = [
     key: 'content',
     links: [
       { href: '/catalogo', key: 'catalog', icon: 'folder' },
-      { href: '/receitas', key: 'recipes', icon: 'clipboard' },
     ],
   },
   {

@@ -171,7 +171,6 @@ export const commonEn: Messages<typeof commonPtBR> = {
     blockedHint: 'While the list has an item, the button stays off.',
     duplicateKind: {
       'ai-model': (count) => `There are ${count} voices in the cart, but a preset uses only one. Keep one.`,
-      template: (count) => `There are ${count} templates in the cart. Choose one.`,
       'brand-kit': (count) => `There are ${count} brand kits in the cart. Choose one.`,
       music: (count) => `There are ${count} music tracks in the cart. Choose one.`,
     },
@@ -180,17 +179,9 @@ export const commonEn: Messages<typeof commonPtBR> = {
       scenes: 'Scenes is on, but the preset has no brand kit.',
       narration: 'Narration is on, but the preset has no voice.',
       music: 'Music is on, but the preset has no track.',
-      composition: 'Composition is on, but the preset has no template.',
+      composition: 'Composition is on, but the preset has no brand kit.',
     },
     musicModeConflict: 'Music is set to "AI decides", but the preset still has a track bound. Choose the song or let the AI decide.',
-    formatMismatch: {
-      aspect: (recipe, template) => `The preset is ${recipe} and the template is ${template}.`,
-      canvas: (recipe, template) => `The preset is ${recipe} pixels and the template is ${template}.`,
-      fps: (recipe, template) => `The preset uses ${recipe} fps and the template uses ${template} fps.`,
-    },
-    recipeRange: (range) =>
-      `The template takes ${range.templateMin} to ${range.templateMax} s; the preset asks for ${range.requestedMin} to ${range.requestedMax} s.`,
-    runTarget: (range) => `The template takes ${range.templateMin} to ${range.templateMax} s; the video asks for ${range.requestedMax} s.`,
   },
   retry: 'Try again',
   cancel: 'Cancel',

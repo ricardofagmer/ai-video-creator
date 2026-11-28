@@ -13,7 +13,6 @@ import {
   AssetVersionNotFoundError,
   BiometricDowngradeError,
 } from '../catalog.errors';
-import { HyperframesTemplateCheck } from '../hyperframes-template.check';
 import { SkillEntryFileService } from '../skill-entry-file';
 import { SaveAssetVersionCommand } from './save-asset-version.command';
 
@@ -36,7 +35,6 @@ export class SaveAssetVersionHandler implements ICommandHandler<SaveAssetVersion
     private readonly prisma: PrismaService,
     private readonly versions: AssetVersionRepository,
     private readonly content: AssetContentService,
-    private readonly hyperframes: HyperframesTemplateCheck,
     private readonly entryFiles: SkillEntryFileService,
   ) {}
 
@@ -89,7 +87,6 @@ export class SaveAssetVersionHandler implements ICommandHandler<SaveAssetVersion
     signal: AbortSignal | undefined,
   ): Promise<PreparedVersionContent> {
     if (content.source !== 'previous-version' && content.source !== 'previous-version-entry-file') {
-      await this.hyperframes.assertNewContent(kind, metadata.details, content);
       return { content: await this.content.prepare({ kind, sensitivity: metadata.sensitivity, content, signal }), inheritedPurpose: null };
     }
     const version = parseInput(VersionNumberSchema, content.version, 'content.version');
@@ -104,7 +101,6 @@ export class SaveAssetVersionHandler implements ICommandHandler<SaveAssetVersion
       return { content: await this.entryFiles.replaceText(previous, content.text, signal), inheritedPurpose: null };
     }
     assertBiometricStorage(metadata.sensitivity, previous.storage.mode);
-    await this.hyperframes.assertReusedContent(kind, metadata.details, previous);
     return {
       content: {
         contentHash: previous.contentHash,

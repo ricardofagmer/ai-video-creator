@@ -34,7 +34,7 @@ export const cartEs: Messages<typeof cartPtBR> = {
     unused: 'Queda fuera',
   },
   destinationHints: {
-    slot: 'Template, voz, kit de marca, música y prompts van a los vínculos.',
+    slot: 'Voz, kit de marca, música y prompts van a los vínculos.',
     'writer-skill': 'Cada skill llega al guionista como su propio bloque.',
     reference: 'Imágenes, efectos, videos de referencia y versiones no activas van como referencias.',
     unused: 'Los elementos biométricos nunca se envían como referencias.',
@@ -50,7 +50,7 @@ export const cartEs: Messages<typeof cartPtBR> = {
   },
   preset: {
     title: 'Guardar como preset',
-    help: 'El preset guarda los elementos del carrito en el formato de la plantilla; la música se apaga si el carrito no tiene pista. Puedes ajustar todo después en el editor de presets.',
+    help: 'El preset guarda los elementos del carrito en el formato predeterminado; la música se apaga si el carrito no tiene pista. Puedes ajustar todo después en el editor de presets.',
     name: 'Nombre del preset',
     description: 'Descripción',
     owner: 'Responsable',
@@ -62,8 +62,8 @@ export const cartEs: Messages<typeof cartPtBR> = {
     saving: 'Guardando…',
     saved: 'Preset guardado.',
     openSaved: 'Abrir el preset',
-    invalid: 'El carrito no forma un preset completo (por ejemplo, falta una plantilla activa).',
-    openEditor: 'Abrir en el editor de presets',
+    invalid: 'El carrito no forma un preset completo.',
+    openEditor: 'Crear un video en su lugar',
     saveFailed: (reason: string) => `No se pudo guardar el preset: ${reason}`,
   },
   site: {
@@ -88,11 +88,7 @@ export const cartEs: Messages<typeof cartPtBR> = {
     loadFailed: (names: string) => `No se pudo leer el contenido de: ${names}. Aparecen solo por nombre.`,
     fields: {
       description: 'Descripción',
-      engine: 'Motor',
-      format: 'Formato',
       duration: 'Duración',
-      cameraMoves: 'Movimientos de cámara',
-      transitions: 'Transiciones',
       modelType: 'Tipo de modelo',
       provider: 'Proveedor',
       colors: 'Colores',

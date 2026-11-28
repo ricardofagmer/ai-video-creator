@@ -12,7 +12,7 @@ interface WizardStepListProps {
 }
 
 /**
- * Where the owner is among the seven steps. In the draft flow the five browser steps are buttons that
+ * Where the owner is among the nine steps. In the draft flow the seven browser steps are buttons that
  * jump there (the flow still checks the steps in between); production and result stay plain, as the
  * run does not exist yet. No hooks, so the server result page renders the plain list too.
  */

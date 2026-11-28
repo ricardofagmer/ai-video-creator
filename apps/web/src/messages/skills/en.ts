@@ -48,7 +48,7 @@ export const skillsEn: Messages<typeof skillsPtBR> = {
         request: 'Make one TikTok video about "Mock smoke test: automate meeting notes".',
         steps: [
           'Researched the topic and verified 2 claims against 2 sources',
-          'Wrote a 192-word script in 6 scenes on the Automation Blueprint template',
+          'Wrote a 192-word script in 6 scenes for Automation Blueprint',
           'Narrated, rendered and ran 15 quality checks (14 passed)',
         ],
         result: 'The run reached Review with an 81.6 s, 1080x1920 video; cost US$ 0.',
@@ -100,7 +100,7 @@ export const skillsEn: Messages<typeof skillsPtBR> = {
       },
       'fagmer-video-tiktok-render': {
         request: 'Render the narrated run for TikTok.',
-        steps: ['Rendered the Automation Blueprint template', 'Exported 1080x1920 at 30 fps', 'Saved video.mp4 and thumbnail.png'],
+        steps: ['Rendered the Automation Blueprint composition', 'Exported 1080x1920 at 30 fps', 'Saved video.mp4 and thumbnail.png'],
         result: 'An 81.6 s video, rendered in 58 s.',
       },
       'fagmer-video-quality-gate': {

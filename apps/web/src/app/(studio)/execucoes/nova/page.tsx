@@ -1,14 +1,11 @@
 import { EmptyState, buttonClassName, textLinkClassName, type Locale } from '@studio/ui';
 import { type RecipeVersionView } from '@studio/shared/api';
-import { AssetRefSchema, parseAssetRef, type TemplateDetails } from '@studio/shared/catalog';
 import { RecipeRefSchema } from '@studio/shared/recipes';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { StudioHero } from '@/features/common/components/StudioHero';
 import layout from '@/features/common/layout.module.css';
 import { NewRunForm } from '@/features/runs/components/NewRunForm';
-import { templateRefOf, type TemplateDetailsByRef } from '@/features/runs/run-composition';
-import { isNotFound } from '@/lib/api';
 import { serverStudioClient } from '@/lib/api/server';
 import { getI18n } from '@/lib/i18n/server';
 
@@ -30,36 +27,11 @@ async function loadRunnableRecipes(locale: Locale): Promise<RecipeVersionView[]>
   );
 }
 
-/** Details of one pinned template; a version that is gone leaves the duration check to the api. */
-async function loadTemplateDetails(ref: string): Promise<TemplateDetails | null> {
-  const { assetId, version } = parseAssetRef(ref);
-  try {
-    const view = await serverStudioClient().getAssetVersion(assetId, version);
-    return view.kind === 'template' ? view.details : null;
-  } catch (error) {
-    if (isNotFound(error)) return null;
-    throw error;
-  }
-}
-
-/** The templates the listed recipes pin (guided-creation spec section 3), read once each. */
-async function loadPinnedTemplates(recipes: readonly RecipeVersionView[]): Promise<TemplateDetailsByRef> {
-  const refs = [...new Set(recipes.map((view) => templateRefOf(view.recipe)).filter((ref): ref is string => ref !== null && AssetRefSchema.safeParse(ref).success))];
-  const details = await Promise.all(refs.map(loadTemplateDetails));
-  const byRef: Record<string, TemplateDetails> = {};
-  refs.forEach((ref, index) => {
-    const found = details[index];
-    if (found !== null && found !== undefined) byRef[ref] = found;
-  });
-  return byRef;
-}
-
 /** design/telas/07: `/execucoes/nova?receita=<id>@<versão>`. */
 export default async function NewRunPage({ searchParams }: NewRunPageProps) {
   const query = await searchParams;
   const { t, locale } = await getI18n();
   const recipes = await loadRunnableRecipes(locale);
-  const templates = await loadPinnedTemplates(recipes);
   const requested = typeof query.receita === 'string' && RecipeRefSchema.safeParse(query.receita).success ? query.receita : null;
   const preselectedRef = recipes.some((view) => view.ref === requested) ? requested : null;
 
@@ -82,13 +54,13 @@ export default async function NewRunPage({ searchParams }: NewRunPageProps) {
           title={t.runs.newRun.noRecipesTitle}
           description={t.runs.newRun.noRecipesDescription}
           action={
-            <Link href="/receitas/nova" className={buttonClassName({ variant: 'primary' })}>
+            <Link href="/criar" className={buttonClassName({ variant: 'primary' })}>
               {t.runs.newRun.newRecipe}
             </Link>
           }
         />
       ) : (
-        <NewRunForm recipes={recipes} preselectedRef={preselectedRef} templates={templates} />
+        <NewRunForm recipes={recipes} preselectedRef={preselectedRef} />
       )}
     </div>
   );

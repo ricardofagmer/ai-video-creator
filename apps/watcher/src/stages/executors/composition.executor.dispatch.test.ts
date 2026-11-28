@@ -3,125 +3,33 @@ import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import { afterEach, describe, it } from 'node:test';
-import { DEFAULT_TEMPLATE_ENGINE, HYPERFRAMES_PIN, hyperframesPaths } from '@studio/shared/hyperframes';
+import { HYPERFRAMES_PIN, hyperframesPaths } from '@studio/shared/hyperframes';
 import { HyperframesRenderRequestSchema, ToolRunnerRequestSchema } from '../process/tool-runner.protocol';
 import {
-  BRAND_ACCENT,
+  COMPOSITION_REF,
   FAKE_BIN_PATH,
   FAKE_PROFILE,
-  HYPERFRAMES_TEMPLATE_REF,
   NARRATION_AUDIO_PATH,
   PRICE_PER_RENDER_SECOND,
-  PT_BR_DISCLOSURE,
   RENDER_SECONDS,
   STEP_KEY,
-  VARIABLES_INPUT_SCHEMA,
   FAKE_STUDIO_ROOT,
   FAKE_TOOLS_DIR,
   chromeExecutablePath,
   createCompositionHarness,
   eventRecords,
   failureOf,
-  hyperframesDetails,
   onlyRequest,
-  remotionDetails,
-  scriptFixture,
   type CompositionHarness,
-  type CompositionHarnessOptions,
 } from './composition-stage.harness.test';
 
 /*
- * Engine dispatch of the composition stage (SPEC 0008 sections 5.1 to 5.3): the Remotion request
- * is the pre-change golden (AC 71), a HyperFrames template only ever produces
- * `hyperframes-render`, mock mode renders the slate for either engine without touching the
- * HyperFrames ports (AC 74), and the request's variables follow section 5.3 (AC 78).
+ * Dispatch of the composition stage: live mode sends one `hyperframes-render` of the studio's own
+ * generated composition, and mock mode renders the slate without touching the HyperFrames ports
+ * (AC 74).
  */
 
-describe('composition dispatch by template engine (AC 71)', () => {
-  let harness: CompositionHarness | null = null;
-
-  afterEach(async () => {
-    await harness?.close();
-    harness = null;
-  });
-
-  async function open(options: CompositionHarnessOptions): Promise<CompositionHarness> {
-    harness = await createCompositionHarness(options);
-    return harness;
-  }
-
-  it('sends the pre-change Remotion request for a remotion template (golden)', async () => {
-    const current = await open({ template: remotionDetails() });
-    const script = scriptFixture();
-
-    const result = await current.execute();
-
-    assert.equal(result.status, 'reported-success');
-    const request = onlyRequest(current.runner, 'render');
-    const scratch = dirname(request.output);
-    assert.equal(dirname(scratch), current.scratchRoot);
-    assert.deepEqual(request, {
-      command: 'render',
-      serveRoot: join(scratch, 'serve'),
-      template: 'PRODUCT_TOUR_16X9',
-      title: script.title,
-      durationS: 50,
-      audioPath: 'narration.wav',
-      scenes: [
-        { id: 's1', kind: 'hook', startS: 0, endS: 20, onScreenText: 'Primeira cena', asset: null },
-        { id: 's2', kind: 'cta', startS: 20, endS: 50, onScreenText: 'Segunda cena', asset: null },
-      ],
-      captions: [],
-      disclosure: PT_BR_DISCLOSURE,
-      output: join(scratch, 'composition.mp4'),
-      thumbnail: join(scratch, 'thumbnail.png'),
-    });
-  });
-
-  it('never consults the HyperFrames ports for a remotion template', async () => {
-    const current = await open({ template: remotionDetails() });
-
-    await current.execute();
-
-    assert.deepEqual(current.ports.calls, []);
-    assert.deepEqual(eventRecords(current.logs, 'hyperframes.render-finished'), []);
-  });
-
-  it('sends hyperframes-render and never render for a hyperframes template', async () => {
-    const current = await open({ template: hyperframesDetails() });
-
-    const result = await current.execute();
-
-    assert.equal(result.status, 'reported-success');
-    assert.deepEqual(
-      current.runner.requests.map((request) => request.command),
-      ['hyperframes-render'],
-    );
-  });
-
-  it('does not send a hyperframes template whose compositionId is ToolDemo to Remotion', async () => {
-    const current = await open({ template: hyperframesDetails({ compositionId: 'ToolDemo' }) });
-
-    await current.execute();
-
-    assert.deepEqual(
-      current.runner.requests.map((request) => request.command),
-      ['hyperframes-render'],
-    );
-  });
-
-  it('does not fall back to Remotion when a ToolDemo-labelled hyperframes template is refused', async () => {
-    const current = await open({ template: hyperframesDetails({ compositionId: 'ToolDemo' }) });
-    current.ports.refusal = 'engine-disabled';
-
-    const result = await current.execute();
-
-    assert.equal(failureOf(result).class, 'needs-person');
-    assert.deepEqual(current.runner.requests, []);
-  });
-});
-
-describe('mock mode renders the slate for either engine (AC 74)', () => {
+describe('mock mode renders the slate (AC 74)', () => {
   let harness: CompositionHarness | null = null;
 
   afterEach(async () => {
@@ -146,16 +54,16 @@ describe('mock mode renders the slate for either engine (AC 74)', () => {
     assert.equal(existsSync(current.compositionOutputPath), true);
   }
 
-  it('renders the slate and reads no HyperFrames file for a hyperframes template while the engine is enabled', async () => {
-    const current = await createCompositionHarness({ renderLive: false, template: hyperframesDetails() });
+  it('renders the slate and reads no HyperFrames file while the engine is enabled', async () => {
+    const current = await createCompositionHarness({ renderLive: false });
     harness = current;
 
     await assertSlateOnly(current);
     assert.deepEqual(current.ports.calls, []);
   });
 
-  it('renders the slate and reads no HyperFrames file for a hyperframes template while the engine is disabled', async () => {
-    const current = await createCompositionHarness({ renderLive: false, template: hyperframesDetails() });
+  it('renders the slate and reads no HyperFrames file while the engine is disabled', async () => {
+    const current = await createCompositionHarness({ renderLive: false });
     harness = current;
     current.ports.refusal = 'engine-disabled';
 
@@ -163,16 +71,8 @@ describe('mock mode renders the slate for either engine (AC 74)', () => {
     assert.deepEqual(current.ports.calls, []);
   });
 
-  it('renders the slate for a remotion template', async () => {
-    const current = await createCompositionHarness({ renderLive: false, template: remotionDetails() });
-    harness = current;
-
-    await assertSlateOnly(current);
-    assert.deepEqual(current.ports.calls, []);
-  });
-
   it('records no render cost and logs no HyperFrames event in mock mode', async () => {
-    const current = await createCompositionHarness({ renderLive: false, template: hyperframesDetails() });
+    const current = await createCompositionHarness({ renderLive: false });
     harness = current;
 
     await current.execute();
@@ -180,12 +80,6 @@ describe('mock mode renders the slate for either engine (AC 74)', () => {
     assert.deepEqual(current.ledger.records, []);
     assert.deepEqual(eventRecords(current.logs, 'hyperframes.render-finished'), []);
     assert.deepEqual(eventRecords(current.logs, 'hyperframes.render-refused'), []);
-  });
-});
-
-describe('the default template engine (AC 73)', () => {
-  it('keeps remotion as the default template engine', () => {
-    assert.equal(DEFAULT_TEMPLATE_ENGINE, 'remotion');
   });
 });
 
@@ -197,10 +91,9 @@ describe('a ready HyperFrames render (SPEC 0008 section 5.2)', () => {
     harness = null;
   });
 
-  it('stages the template copy in scratch and sends the ready runtime in one hyperframes-render request the runner protocol accepts', async () => {
+  it('stages the generated composition in scratch and sends the ready runtime in one hyperframes-render request the runner protocol accepts', async () => {
     const current = await createCompositionHarness();
     harness = current;
-    const script = scriptFixture();
 
     await current.execute();
 
@@ -209,11 +102,10 @@ describe('a ready HyperFrames render (SPEC 0008 section 5.2)', () => {
     const paths = hyperframesPaths(current.dataHomeRoot);
     assert.equal(dirname(scratch), current.scratchRoot);
     assert.match(basename(scratch), /^studio-stage-/);
-    assert.deepEqual(current.runner.stagedTemplateFiles, [['index.html', 'style.css']]);
     assert.deepEqual(request, {
       command: 'hyperframes-render',
       templateDir: join(scratch, 'template'),
-      variables: { title: script.title, hook: script.hook, disclosure: PT_BR_DISCLOSURE, accent: BRAND_ACCENT, durationS: 50 },
+      variables: {},
       width: 1920,
       height: 1080,
       fps: 30,
@@ -255,7 +147,7 @@ describe('a ready HyperFrames render (SPEC 0008 section 5.2)', () => {
     assert.equal(await readFile(current.compositionOutputPath, 'utf8'), 'fake composition bytes');
   });
 
-  it('records the render cost exactly as for Remotion', async () => {
+  it('records the render cost', async () => {
     const current = await createCompositionHarness();
     harness = current;
 
@@ -278,7 +170,7 @@ describe('a ready HyperFrames render (SPEC 0008 section 5.2)', () => {
 
     await current.execute();
 
-    assert.deepEqual(current.activities, [{ kind: 'tool', text: 'Renderizando o modelo hf-title-card@1 (HyperFrames).' }]);
+    assert.deepEqual(current.activities, [{ kind: 'tool', text: `Renderizando o modelo ${COMPOSITION_REF} (HyperFrames).` }]);
   });
 
   it('removes the scratch copy once the render is adopted', async () => {
@@ -302,11 +194,11 @@ describe('a ready HyperFrames render (SPEC 0008 section 5.2)', () => {
         event: 'hyperframes.render-finished',
         runId: current.context.runId,
         stepKey: STEP_KEY,
-        templateRef: HYPERFRAMES_TEMPLATE_REF,
+        templateRef: COMPOSITION_REF,
         pin: HYPERFRAMES_PIN,
         ok: true,
         renderSeconds: RENDER_SECONDS,
-        variableCount: 5,
+        variableCount: 0,
       },
     ]);
   });
@@ -325,93 +217,5 @@ describe('a ready HyperFrames render (SPEC 0008 section 5.2)', () => {
       eventRecords(current.logs, 'hyperframes.render-finished').map((event) => [event.ok, event.renderSeconds]),
       [[false, null]],
     );
-  });
-});
-
-describe('template variables in the hyperframes-render request (AC 78)', () => {
-  let harness: CompositionHarness | null = null;
-
-  afterEach(async () => {
-    await harness?.close();
-    harness = null;
-  });
-
-  async function variablesSent(options: CompositionHarnessOptions): Promise<Readonly<Record<string, string | number | boolean>>> {
-    const current = await createCompositionHarness(options);
-    harness = current;
-    await current.execute();
-    return onlyRequest(current.runner, 'hyperframes-render').variables;
-  }
-
-  it('prefers the recipe value over the studio vocabulary', async () => {
-    const variables = await variablesSent({
-      template: hyperframesDetails({ inputSchema: VARIABLES_INPUT_SCHEMA }),
-      params: { templateVariables: { title: 'Titulo da receita', accent: '#00ff00' } },
-    });
-
-    assert.deepEqual(variables, {
-      title: 'Titulo da receita',
-      hook: scriptFixture().hook,
-      disclosure: PT_BR_DISCLOSURE,
-      durationS: 50,
-      accent: '#00ff00',
-    });
-  });
-
-  it('fills title, hook, disclosure, durationS and accent from the run when the recipe is silent', async () => {
-    const variables = await variablesSent({ template: hyperframesDetails({ inputSchema: VARIABLES_INPUT_SCHEMA }) });
-
-    assert.deepEqual(variables, {
-      title: scriptFixture().title,
-      hook: scriptFixture().hook,
-      disclosure: PT_BR_DISCLOSURE,
-      durationS: 50,
-      accent: BRAND_ACCENT,
-    });
-  });
-
-  it('sends a recipe value for a declared name outside the studio vocabulary', async () => {
-    const variables = await variablesSent({
-      template: hyperframesDetails({ inputSchema: VARIABLES_INPUT_SCHEMA }),
-      params: { templateVariables: { tagline: 'Feito no estudio', showLogo: true } },
-    });
-
-    assert.deepEqual(variables, {
-      title: scriptFixture().title,
-      hook: scriptFixture().hook,
-      disclosure: PT_BR_DISCLOSURE,
-      durationS: 50,
-      accent: BRAND_ACCENT,
-      tagline: 'Feito no estudio',
-      showLogo: true,
-    });
-  });
-
-  it('leaves out a declared property with no value so the template default applies', async () => {
-    const variables = await variablesSent({ template: hyperframesDetails({ inputSchema: VARIABLES_INPUT_SCHEMA }) });
-
-    assert.equal(Object.hasOwn(variables, 'tagline'), false);
-    assert.equal(Object.hasOwn(variables, 'showLogo'), false);
-  });
-
-  it('sends only the names the template declares', async () => {
-    const variables = await variablesSent({
-      template: hyperframesDetails({
-        inputSchema: { type: 'object', additionalProperties: false, required: ['title'], properties: { title: { type: 'string', maxLength: 120 } } },
-      }),
-    });
-
-    assert.deepEqual(variables, { title: scriptFixture().title });
-  });
-
-  it('omits accent when no brand kit is bound', async () => {
-    const variables = await variablesSent({ brandKit: false });
-
-    assert.deepEqual(variables, {
-      title: scriptFixture().title,
-      hook: scriptFixture().hook,
-      disclosure: PT_BR_DISCLOSURE,
-      durationS: 50,
-    });
   });
 });

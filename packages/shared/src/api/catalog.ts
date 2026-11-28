@@ -20,7 +20,6 @@ import {
   ReferenceAssetVersionSchema,
   SfxAssetVersionSchema,
   SkillAssetVersionSchema,
-  TemplateAssetVersionSchema,
   assetVersionBaseShape,
 } from '../catalog/asset-version';
 import { PageLimitQuerySchema, pageOf, queryInteger, queryList } from './common';
@@ -75,7 +74,6 @@ const withoutVector: { embedding: true } = { embedding: true };
  * `embedding`, plus the rev 3 fields above.
  */
 export const AssetVersionViewSchema = z.discriminatedUnion('kind', [
-  TemplateAssetVersionSchema.omit(withoutVector).extend(versionView),
   AiModelAssetVersionSchema.omit(withoutVector).extend(versionView),
   ReferenceAssetVersionSchema.omit(withoutVector).extend(versionView),
   PromptAssetVersionSchema.omit(withoutVector).extend(versionView),

@@ -3,7 +3,7 @@ import { canonicalJson } from '@studio/shared/recipes';
 import { KEYCHAIN_ACCOUNTS, KEYCHAIN_SERVICE, SECRET_ENVIRONMENT_VARIABLES } from '../secrets';
 import { SeedEntryInvalidError } from './seed.errors';
 import { type SeedAssetPlan, type SeedAssetUnit, seedProvenance, truncateText } from './seed-asset-plan';
-import { parseSkillFrontMatter, readSeedJson, readSeedText } from './seed-files';
+import { parseSkillFrontMatter, readSeedText } from './seed-files';
 import {
   type BrandKitSeedEntry,
   type MusicSeedEntry,
@@ -11,7 +11,6 @@ import {
   type SeedEntry,
   type SeedManifest,
   type SkillSetSeedEntry,
-  type TemplateSeedEntry,
   type VoiceReferenceSeedEntry,
 } from './seed-manifest.schema';
 import { resolveSeedPath } from './seed-source';
@@ -25,27 +24,6 @@ const MAX_LICENSE_TERMS_LENGTH = 4000;
 interface PlanContext {
   root: string;
   owner: string;
-}
-
-async function planTemplate(entry: TemplateSeedEntry, context: PlanContext): Promise<SeedAssetPlan> {
-  const inputSchema = await readSeedJson(resolveSeedPath(context.root, entry.inputSchemaFile), entry.assetId);
-  const sceneSchema =
-    entry.sceneSchemaFile === null ? null : await readSeedJson(resolveSeedPath(context.root, entry.sceneSchemaFile), entry.assetId);
-  return {
-    assetId: entry.assetId,
-    kind: 'template',
-    metadata: {
-      name: entry.name,
-      summary: entry.summary,
-      tags: entry.tags,
-      owner: context.owner,
-      provenance: seedProvenance(entry.origin, context.owner),
-      sensitivity: 'normal',
-      notes: entry.notes,
-      details: { ...entry.details, inputSchema, sceneSchema },
-    },
-    content: { source: 'import-folder', absolutePath: resolveSeedPath(context.root, entry.sourceFolder) },
-  };
 }
 
 function planBrandKit(entry: BrandKitSeedEntry, context: PlanContext): SeedAssetPlan {
@@ -170,8 +148,6 @@ async function planMusic(entry: MusicSeedEntry, context: PlanContext): Promise<S
 
 function unitsOf(entry: SeedEntry, context: PlanContext): SeedAssetUnit[] {
   switch (entry.type) {
-    case 'template':
-      return [{ entryId: entry.assetId, plan: () => planTemplate(entry, context) }];
     case 'brand-kit':
       return [{ entryId: entry.assetId, plan: async () => planBrandKit(entry, context) }];
     case 'skill-set':

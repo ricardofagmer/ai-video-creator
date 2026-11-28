@@ -34,7 +34,7 @@ export const cartEn: Messages<typeof cartPtBR> = {
     unused: 'Left out',
   },
   destinationHints: {
-    slot: 'Template, voice, brand kit, music and prompts go to the bindings.',
+    slot: 'Voice, brand kit, music and prompts go to the bindings.',
     'writer-skill': 'Each skill reaches the scriptwriter as its own block.',
     reference: 'Images, sound effects, reference videos and inactive versions go as references.',
     unused: 'Biometric items are never sent as references.',
@@ -50,7 +50,7 @@ export const cartEn: Messages<typeof cartPtBR> = {
   },
   preset: {
     title: 'Save as preset',
-    help: 'The preset keeps the cart items in the template format; music turns off when the cart has no track. You can adjust everything later in the preset editor.',
+    help: 'The preset keeps the cart items in the default format; music turns off when the cart has no track. You can adjust everything later in the preset editor.',
     name: 'Preset name',
     description: 'Description',
     owner: 'Owner',
@@ -62,8 +62,8 @@ export const cartEn: Messages<typeof cartPtBR> = {
     saving: 'Saving…',
     saved: 'Preset saved.',
     openSaved: 'Open the preset',
-    invalid: 'The cart does not make a complete preset (for example, an active template is missing).',
-    openEditor: 'Open in the preset editor',
+    invalid: 'The cart does not make a complete preset.',
+    openEditor: 'Create a video instead',
     saveFailed: (reason: string) => `The preset could not be saved: ${reason}`,
   },
   site: {
@@ -88,11 +88,7 @@ export const cartEn: Messages<typeof cartPtBR> = {
     loadFailed: (names: string) => `Could not read the content of: ${names}. They are listed by name only.`,
     fields: {
       description: 'Description',
-      engine: 'Engine',
-      format: 'Format',
       duration: 'Duration',
-      cameraMoves: 'Camera moves',
-      transitions: 'Transitions',
       modelType: 'Model type',
       provider: 'Provider',
       colors: 'Colors',

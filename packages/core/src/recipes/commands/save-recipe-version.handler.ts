@@ -30,7 +30,7 @@ export class SaveRecipeVersionHandler implements ICommandHandler<SaveRecipeVersi
     const planned = (await this.versions.findLatestVersionNumber(recipeId)) + 1;
     const draft = buildDraftRecipe({ recipeId, version: planned, definition: command.input.definition, now: new Date() });
     await this.bindings.verify(draft);
-    await this.composition.assertRecipe(draft);
+    this.composition.assertRecipe(draft);
     const hashed = hashRecipeDefinition(draft);
 
     const saved = await this.prisma

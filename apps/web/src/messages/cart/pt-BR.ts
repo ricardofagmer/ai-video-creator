@@ -32,7 +32,7 @@ export const cartPtBR = {
     unused: 'Fica de fora',
   },
   destinationHints: {
-    slot: 'Template, voz, kit de marca, música e prompts vão para os vínculos.',
+    slot: 'Voz, kit de marca, música e prompts vão para os vínculos.',
     'writer-skill': 'Cada skill vai para o roteirista como um bloco próprio.',
     reference: 'Imagens, efeitos, vídeos de referência e versões não ativas vão como referência.',
     unused: 'Itens biométricos não entram como referência.',
@@ -50,7 +50,7 @@ export const cartPtBR = {
   /** Checkout: save the cart as a preset, or save it and start the video (2026-11-24). */
   preset: {
     title: 'Salvar como preset',
-    help: 'O preset guarda os itens do carrinho no formato do template; a música desliga quando o carrinho não tem trilha. Dá para ajustar tudo depois no editor de presets.',
+    help: 'O preset guarda os itens do carrinho no formato padrão; a música desliga quando o carrinho não tem trilha. Dá para ajustar tudo depois no editor de presets.',
     name: 'Nome do preset',
     description: 'Descrição',
     owner: 'Responsável',
@@ -62,8 +62,8 @@ export const cartPtBR = {
     saving: 'Salvando…',
     saved: 'Preset salvo.',
     openSaved: 'Abrir o preset',
-    invalid: 'O carrinho não forma um preset completo (por exemplo, falta um template ativo).',
-    openEditor: 'Abrir no editor de presets',
+    invalid: 'O carrinho não forma um preset completo.',
+    openEditor: 'Criar um vídeo em vez disso',
     saveFailed: (reason: string): string => `Não foi possível salvar o preset: ${reason}`,
   },
   /** Checkout site field (docs/specs/2026-11-23-site-analysis-design.md). */
@@ -90,11 +90,7 @@ export const cartPtBR = {
     loadFailed: (names: string): string => `Não foi possível ler o conteúdo de: ${names}. Eles aparecem só pelo nome.`,
     fields: {
       description: 'Descrição',
-      engine: 'Motor',
-      format: 'Formato',
       duration: 'Duração',
-      cameraMoves: 'Movimentos de câmera',
-      transitions: 'Transições',
       modelType: 'Tipo de modelo',
       provider: 'Provedor',
       colors: 'Cores',

@@ -24,7 +24,6 @@ export const RESOURCE_PATHS = Object.freeze([
   'scripts/models/embedding-model.source.json',
   'scripts/models/fetch-embedding-model.sh',
   'scripts/lib/common.sh',
-  'seeds/templates/hyperframes/title-card',
   'packages/core/prisma',
 ]);
 

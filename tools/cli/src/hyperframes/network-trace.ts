@@ -15,7 +15,8 @@ import {
   checkPicture,
   type PictureExpectation,
 } from '@studio/hyperframes';
-import { HYPERFRAMES_FORMAT_VERSION, HYPERFRAMES_PIN, hyperframesBounds, type HyperframesTraceFile } from '@studio/shared/hyperframes';
+import { DEFAULT_COMPOSITION_LOOK } from '@studio/shared/agents';
+import { HYPERFRAMES_FORMAT_VERSION, HYPERFRAMES_PIN, generatedCompositionFiles, hyperframesBounds, type HyperframesTraceFile } from '@studio/shared/hyperframes';
 import { HYPERFRAMES_CLI_ACTOR } from './cli-runtime.js';
 import { type HyperframesSystemPort, type SandboxDenial } from './hyperframes-ports.js';
 import { cliText } from '../i18n/messages.js';
@@ -48,27 +49,43 @@ import {
  * network denials and no `credentials*` file in the studio config folder.
  */
 
-/** The studio seed template (`title-card-hf-template` in `seeds/catalog.seed.json`). */
-export const TRACE_TEMPLATE_FOLDER = join('seeds', 'templates', 'hyperframes', 'title-card');
 const TRACE_EXPECTATION: PictureExpectation = Object.freeze({ width: 1080, height: 1920, fps: 30, durationS: 30 });
-/** Fixed values for the template's declared variables; no owner text reaches the trace. They are video content, so they stay pt-BR in every language. */
-const TRACE_VARIABLES = Object.freeze({ title: 'Verificação de rede', hook: 'Renderização de teste do estúdio', disclosure: '', accent: '#f97316', durationS: 30 });
+/** The studio composition declares no variables; the render still takes a variables file. */
+const TRACE_VARIABLES = Object.freeze({});
+
+/**
+ * Writes the composition the studio renders for every video, with fixed texts (no owner text
+ * reaches the trace), into the empty folder `folder`. The texts are video content, so they stay pt-BR in every language.
+ */
+export async function writeTraceComposition(folder: string): Promise<void> {
+  const files = generatedCompositionFiles({
+    canvas: { width: TRACE_EXPECTATION.width, height: TRACE_EXPECTATION.height },
+    fps: TRACE_EXPECTATION.fps,
+    lengthS: TRACE_EXPECTATION.durationS,
+    look: DEFAULT_COMPOSITION_LOOK,
+    title: 'Verificação de rede',
+    disclosure: 'Renderização de teste do estúdio',
+    scenes: [{ text: 'Renderização de teste do estúdio', startS: 0, endS: TRACE_EXPECTATION.durationS }],
+    withBackground: false,
+  });
+  for (const file of files) await writeFile(join(folder, file.path), file.text, { flag: 'wx', mode: 0o600 });
+}
 
 const WINDOW_MARGIN_MS = 1000;
 const LOG_FLUSH_MS = 2000;
 /** `renderExitCode` when the render was not started because the Chrome binary changed before it. */
 const RENDER_NOT_STARTED = -1;
 
-export class TraceTemplateError extends Error {
+export class TraceCompositionError extends Error {
   constructor(reason: 'not-a-plain-file' | 'too-many-files') {
-    super(`The trace template folder was refused (${reason})`);
-    this.name = 'TraceTemplateError';
+    super(`The trace composition folder was refused (${reason})`);
+    this.name = 'TraceCompositionError';
   }
 }
 
 export interface NetworkTraceInputs {
   runtime: HyperframesRuntime;
-  templateSource: string;
+  compositionSource: string;
   /** A private, empty scratch folder, by its real path; `runtime.tmpDir` is this folder. */
   scratchDir: string;
   templateContentHash: string;
@@ -90,8 +107,8 @@ export interface NetworkTraceOutcome {
   findings: readonly string[];
 }
 
-/** Copies the template folder file by file; a link or any other kind of entry refuses. */
-async function stageTemplate(source: string, target: string): Promise<void> {
+/** Copies the composition folder file by file; a link or any other kind of entry refuses. */
+async function stageComposition(source: string, target: string): Promise<void> {
   let copied = 0;
   const walk = async (from: string, to: string): Promise<void> => {
     await mkdir(to, { mode: 0o700 });
@@ -99,9 +116,9 @@ async function stageTemplate(source: string, target: string): Promise<void> {
       if (entry.isDirectory()) await walk(join(from, entry.name), join(to, entry.name));
       else if (entry.isFile()) {
         copied += 1;
-        if (copied > hyperframesBounds.maxFiles) throw new TraceTemplateError('too-many-files');
+        if (copied > hyperframesBounds.maxFiles) throw new TraceCompositionError('too-many-files');
         await copyFile(join(from, entry.name), join(to, entry.name), constants.COPYFILE_EXCL);
-      } else throw new TraceTemplateError('not-a-plain-file');
+      } else throw new TraceCompositionError('not-a-plain-file');
     }
   };
   await walk(source, target);
@@ -179,7 +196,7 @@ export async function runNetworkTrace(inputs: NetworkTraceInputs, ports: Network
   const { runtime, scratchDir } = inputs;
   // The staged copy is the TEMPLATE_DIR parameter, so it exists before the controls share the render's arguments.
   const templateDir = join(scratchDir, 'template');
-  await stageTemplate(inputs.templateSource, templateDir);
+  await stageComposition(inputs.compositionSource, templateDir);
   const sandboxArgs = buildSandboxArgs({ templateDir, runtime });
   const env = buildRenderEnv(runtime);
   const windowStart = new Date(ports.now().getTime() - WINDOW_MARGIN_MS);

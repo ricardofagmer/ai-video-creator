@@ -7,7 +7,6 @@ import {
   CostMeter,
   EventLog,
   StatusBadge,
-  StepTimeline,
   WatcherIndicator,
   buttonClassName,
   textLinkClassName,
@@ -23,9 +22,10 @@ import { useWebMessages } from '@/lib/i18n/client';
 import { useRunLive } from '../hooks/useRunLive';
 import { describeRunError } from '../run-error-text';
 import { formatDateTime, hasReview, runWatcherState } from '../run-labels';
-import { buildTimeline, currentPosition } from '../run-timeline';
+import { currentPosition } from '../run-timeline';
 import { browserRunsApi } from '../runs-api';
 import styles from '../runs.module.css';
+import { LiveStepTimeline } from './LiveStepTimeline';
 import { MonthSpendMeter } from './MonthSpendMeter';
 import { RunNowCard } from './RunNowCard';
 import { RunPlanCard } from './RunPlanCard';
@@ -193,8 +193,9 @@ export function RunLiveView({ runId, initialState, startFailed, scheduleOrigin, 
         </div>
         <div className={styles.timeline}>
           <Card title={texts.timelineCard}>
-            <StepTimeline
-              phases={buildTimeline(run, displayedStatus, { runs: t.runs, locale })}
+            <LiveStepTimeline
+              run={run}
+              displayedStatus={displayedStatus}
               current={position}
               currentStepContent={position === undefined ? undefined : waitingNotice}
             />

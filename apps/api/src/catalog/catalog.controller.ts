@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Headers, HttpCode, Logger, Param, Post, Put, Query, Req, Res, StreamableFile } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
-import { AssetPurposeEnqueuer, ReferenceAnalysisEnqueuer, TemplatePreviewEnqueuer } from '@studio/core/asset-jobs';
+import { AssetPurposeEnqueuer, ReferenceAnalysisEnqueuer } from '@studio/core/asset-jobs';
 import {
   GetAssetVersionQuery,
   GetAudioContentQuery,
@@ -72,7 +72,6 @@ export class CatalogController {
     private readonly views: AssetVersionViewAssembler,
     private readonly searchIndex: SearchIndexScheduler,
     private readonly referenceAnalysis: ReferenceAnalysisEnqueuer,
-    private readonly templatePreview: TemplatePreviewEnqueuer,
     private readonly purposes: AssetPurposeEnqueuer,
     private readonly images: ImageContentStreamer,
     private readonly audio: AudioContentStreamer,
@@ -215,7 +214,6 @@ export class CatalogController {
     const ref = formatAssetRef({ assetId: version.id, version: version.version });
     this.searchIndex.afterResponse(response, [ref]);
     this.enqueueAnalysis(ref, version);
-    this.enqueuePreview(ref, version);
     if (purpose === 'enqueue') this.enqueuePurpose(ref, version);
     return this.views.one(version);
   }
@@ -228,13 +226,6 @@ export class CatalogController {
   private enqueueAnalysis(ref: string, version: AssetVersion): void {
     this.referenceAnalysis.enqueueIfEligible(version).catch((error: unknown) => {
       this.logger.warn({ event: 'asset-job.enqueue-failed', kind: 'reference-analysis', ref, errorCode: error instanceof Error ? error.name : 'unknown' });
-    });
-  }
-
-  /** Template preview (2026-11-25): same contract as the analysis enqueue; the backfill retries a miss. */
-  private enqueuePreview(ref: string, version: AssetVersion): void {
-    this.templatePreview.enqueueIfEligible(version).catch((error: unknown) => {
-      this.logger.warn({ event: 'asset-job.enqueue-failed', kind: 'template-preview', ref, errorCode: error instanceof Error ? error.name : 'unknown' });
     });
   }
 

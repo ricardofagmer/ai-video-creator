@@ -8,7 +8,6 @@ import {
   type AssetJobFile,
   type AssetPurposeJobFile,
   type ReferenceAnalysisJobFile,
-  type TemplatePreviewJobFile,
   type VoiceSampleAudio,
   type VoiceSampleEngine,
   type VoiceSampleJobFile,
@@ -33,12 +32,6 @@ export interface ReferenceAnalysisResult {
   analysis: ReferenceStyleAnalysis;
 }
 
-export interface TemplatePreviewResult {
-  kind: 'template-preview';
-  /** Length of the clip kept in the job folder. */
-  durationS: number;
-}
-
 export interface AssetPurposeResult {
   kind: 'asset-purpose';
   /** The validated 1..280 character purpose (AP-04). */
@@ -51,7 +44,7 @@ export interface AssetPurposeResult {
  * only, never into a log line.
  */
 export type AssetJobEnding =
-  | { status: 'done'; mode: 'live' | 'mock'; usd: number; result: VoiceSampleResult | ReferenceAnalysisResult | TemplatePreviewResult | AssetPurposeResult }
+  | { status: 'done'; mode: 'live' | 'mock'; usd: number; result: VoiceSampleResult | ReferenceAnalysisResult | AssetPurposeResult }
   | { status: 'failed'; code: AssetJobFailedCode; usd: number }
   | { status: 'refused'; code: AssetJobRefusedCode };
 
@@ -94,18 +87,6 @@ function analysisRequestFields(file: ReferenceAnalysisJobFile): ReferenceAnalysi
   };
 }
 
-function previewRequestFields(file: TemplatePreviewJobFile): TemplatePreviewJobFile {
-  return {
-    format: file.format,
-    ref: file.ref,
-    kind: file.kind,
-    status: file.status,
-    requestedAt: file.requestedAt,
-    updatedAt: file.updatedAt,
-    ...(file.claim === undefined ? {} : { claim: file.claim }),
-  };
-}
-
 function purposeRequestFields(file: AssetPurposeJobFile): AssetPurposeJobFile {
   return {
     format: file.format,
@@ -124,8 +105,6 @@ function requestFields(file: AssetJobFile): AssetJobFile {
       return voiceRequestFields(file);
     case 'reference-analysis':
       return analysisRequestFields(file);
-    case 'template-preview':
-      return previewRequestFields(file);
     case 'asset-purpose':
       return purposeRequestFields(file);
   }
@@ -163,9 +142,6 @@ export function endedFileOf(file: AssetJobFile, ending: AssetJobEnding, at: stri
       frames: result.frames,
       analysis: result.analysis,
     };
-  }
-  if (base.kind === 'template-preview' && result.kind === 'template-preview') {
-    return { ...base, status: 'done', mode: ending.mode, usd: ending.usd, clip: 'mp4', durationS: result.durationS };
   }
   if (base.kind === 'asset-purpose' && result.kind === 'asset-purpose') {
     return { ...base, status: 'done', mode: ending.mode, usd: ending.usd, promptVersion: ASSET_PURPOSE_PROMPT_VERSION, purpose: result.purpose };

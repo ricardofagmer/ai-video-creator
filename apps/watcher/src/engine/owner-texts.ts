@@ -92,6 +92,8 @@ export const ownerTexts = {
   // SPEC 0002 R1-08: recovery, limits, never-retried classes, control.json and crash resume (PRD 7.3).
   controlRequest: (request: ControlRequestKind): string => `Pedido de ${controlRequestLabel[request]} lido em control.json.`,
   briefCorrected: 'Brief corrigido pelo dono antes da retomada; os próximos passos usam os novos valores.',
+  bindingCorrected: (slot: string, ref: string): string =>
+    `O dono trocou o recurso do slot ${slot} por ${ref} antes da retomada; a etapa que parou roda de novo com ele.`,
   stopRequested: 'Parada pedida pelo dono; o passo em execução foi interrompido e volta a pendente.',
   pauseRequested: 'Pausa pedida: a execução para ao fim do passo atual.',
   watcherDied: (pid: number | null): string =>

@@ -1,10 +1,10 @@
 import { buildDirectorPacket, scenesNotDefinedText, type DirectorPacketSource } from '@studio/core/agents';
-import { DIRECTOR_ROLE, ScenesOutputSchema, ScriptOutputSchema, type ScenesOutput } from '@studio/shared/agents';
+import { DIRECTOR_ROLE, STUDIO_CAMERA_MOVES, STUDIO_TRANSITIONS, ScenesOutputSchema, ScriptOutputSchema, type ScenesOutput } from '@studio/shared/agents';
 import type { StageExecutionContext, StageExecutionResult, StageFailure, StagePlanningContext } from '@studio/shared/ports';
 import { type CheckId, type DeclaredOutput, type ModelUse, type StageEstimate } from '@studio/shared/run-format';
 import { callAgent } from '../agents/agent-call';
 import { runEvaluatorLoop, type GeneratorAttempt } from '../agents/evaluator-loop';
-import { boundSkillTexts, boundTemplate, brandKitSummary, buildPacket, coordinatesOf, unreadableSkillStop } from '../agents/packet-sources';
+import { boundPromptTexts, boundSkillTexts, promptsField, brandKitSummary, buildPacket, coordinatesOf, unreadableSkillStop } from '../agents/packet-sources';
 import { reviewCaveat, reviewerScoreEvidence } from '../agents/review-evidence';
 import { reviewSubject } from '../agents/reviewer';
 import { BaseStageExecutor } from '../shared/base-stage.executor';
@@ -100,10 +100,8 @@ export class ScenesExecutor extends BaseStageExecutor {
     const script = await readOptionalStageInput(context, 'script', ScriptOutputSchema);
     if (script === null) return ownerStop(stageTexts.missingInput('script'), stageTexts.missingInputWhatToDo);
     const { catalog } = this.dependencies;
-    const template = await boundTemplate(context, catalog);
-    if (template === null) return ownerStop(stageTexts.templateNotBound, stageTexts.templateNotBoundWhatToDo);
+    // A brand kit is optional: without one the director chooses the look from the other inputs.
     const brandKit = await brandKitSummary(context, catalog);
-    if (brandKit === null) return ownerStop(stageTexts.brandKitNotBound, stageTexts.brandKitNotBoundWhatToDo);
     const skills = await boundSkillTexts(context, catalog, DIRECTOR_SKILL_SLOT);
     if (skills.status === 'unreadable') return unreadableSkillStop(context, skills.ref, DIRECTOR_SKILL_SLOT);
     const captures = await readOptionalStageInput(context, 'captures-index', CapturesIndexSchema);
@@ -111,16 +109,16 @@ export class ScenesExecutor extends BaseStageExecutor {
       coordinates: coordinatesOf(context),
       script,
       capturesIndex: (captures?.captures ?? []).map(({ captureId, label, durationMs }) => ({ captureId, label, durationMs })),
-      templateSceneSchema: template.details.sceneSchema ?? {},
       // The recipe's pins, then the pictures and clips the owner put on this run: both may be shown.
       boundAssets: [...(await catalog.boundSummaries(context)), ...(await readReferenceMedia(context, catalog))],
-      brandKit,
-      cameraMoves: template.details.cameraMoves,
-      transitions: template.details.transitions,
+      ...(brandKit === null ? {} : { brandKit }),
+      cameraMoves: [...STUDIO_CAMERA_MOVES],
+      transitions: [...STUDIO_TRANSITIONS],
       // SPEC 0005 section 5.6: the brief's notes, already capped by the `brief` step; never read here.
       learnings: context.stageBrief.learnings ?? [],
       ...(context.brief.instructions === undefined ? {} : { ownerInstructions: context.brief.instructions }),
       ...siteAnalysisField(siteAnalysis),
+      ...promptsField(await boundPromptTexts(context)),
       ...(skills.skills.length === 0 ? {} : { skills: skills.skills }),
     };
   }

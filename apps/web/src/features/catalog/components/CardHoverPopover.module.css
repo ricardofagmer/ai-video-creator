@@ -14,7 +14,7 @@
   animation: popover-in 160ms ease-out;
 }
 
-/* The visual area; `portrait` is the 9:16 template clip, the default a 16:10 screen. */
+/* The visual area: a 16:10 screen. */
 .screen {
   position: relative;
   display: flex;
@@ -26,11 +26,6 @@
   background-color: var(--color-surface-muted);
 }
 
-.portrait {
-  aspect-ratio: 9 / 16;
-}
-
-.clip,
 .cover {
   display: block;
   width: 100%;

@@ -24,8 +24,6 @@ import { siteLinkOf } from '../site-link-draft';
 import { CatalogPreviewHover } from './CatalogPreviewHover';
 import { DiscontinueAssetButton } from './DiscontinueAssetButton';
 import { SiteEmbed } from './SiteEmbed';
-import { TemplatePreviewHover } from './TemplatePreviewHover';
-import { templateCategoryOf } from '../template-categories';
 import { storedImageHref } from '../stored-image';
 
 interface CatalogAssetItemProps {
@@ -100,11 +98,7 @@ export function CatalogAssetItem({ version, linkToVersion, detail, t, locale, he
         </Heading>
         <p className="caption mono">{`${version.id}@${version.version}`}</p>
         {/* The hover preview shows a visual of the item and what it is for (purpose), per kind. */}
-        {version.kind === 'template' ? (
-          <TemplatePreviewHover version={version} category={templateCategoryOf(version)} />
-        ) : (
-          <CatalogPreviewHover version={version} />
-        )}
+        <CatalogPreviewHover version={version} />
         {version.tags.length > 0 && (
           <ul className={styles.posterTags} aria-label={ui.tags}>
             {version.tags.map((tag) => (
