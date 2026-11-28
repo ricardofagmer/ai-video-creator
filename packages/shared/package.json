@@ -33,6 +33,14 @@
       "types": "./src/api/index.ts",
       "default": "./dist/api/index.js"
     },
+    "./briefings": {
+      "types": "./src/briefings/index.ts",
+      "default": "./dist/briefings/index.js"
+    },
+    "./briefings/files": {
+      "types": "./src/briefings/files/index.ts",
+      "node": "./dist/briefings/files/index.js"
+    },
     "./asset-jobs": {
       "types": "./src/asset-jobs/index.ts",
       "default": "./dist/asset-jobs/index.js"
@@ -108,6 +116,12 @@
       ],
       "api": [
         "./src/api/index.ts"
+      ],
+      "briefings": [
+        "./src/briefings/index.ts"
+      ],
+      "briefings/files": [
+        "./src/briefings/files/index.ts"
       ],
       "asset-jobs": [
         "./src/asset-jobs/index.ts"

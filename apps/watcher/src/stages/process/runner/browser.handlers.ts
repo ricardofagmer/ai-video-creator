@@ -64,10 +64,10 @@ export async function liveCapture(request: LiveCaptureRequest): Promise<{ durati
 }
 
 /** Visible text of the brief's page, read under the host guard of `withGuardedPage`. */
-export async function pageText(request: PageTextRequest): Promise<{ title: string; text: string; truncated: boolean }> {
-  return withGuardedPage(request.url, async (page) => {
+export async function pageText(request: PageTextRequest): Promise<{ title: string; text: string; truncated: boolean; httpStatus: number | null }> {
+  return withGuardedPage(request.url, async (page, httpStatus) => {
     const title = (await page.title()).slice(0, 500);
     const text = (await page.innerText('body')).replace(/\s+/g, ' ').trim();
-    return { title, text: text.slice(0, request.maxChars), truncated: text.length > request.maxChars };
+    return { title, text: text.slice(0, request.maxChars), truncated: text.length > request.maxChars, httpStatus };
   });
 }

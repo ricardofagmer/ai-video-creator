@@ -13,6 +13,7 @@ import { authEn } from './auth/en';
 import { cartEn } from './cart/en';
 import { favoritesEn } from './favorites/en';
 import { wizardEn } from './wizard/en';
+import { briefingEn } from './briefing/en';
 
 export const webEn: WebMessages = {
   app: {
@@ -92,4 +93,5 @@ export const webEn: WebMessages = {
   cart: cartEn,
   favorites: favoritesEn,
   wizard: wizardEn,
+  briefing: briefingEn,
 };

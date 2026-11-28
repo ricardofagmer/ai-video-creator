@@ -1,5 +1,5 @@
 import { Module, type DynamicModule, type ModuleMetadata, type Provider } from '@nestjs/common';
-import { AgentsModule, AgentsService, ASSET_PURPOSE_WRITER_PORT, REFERENCE_ANALYST_PORT } from '@studio/core/agents';
+import { AgentsModule, AgentsService, ASSET_PURPOSE_WRITER_PORT, REFERENCE_ANALYST_PORT, URL_BRIEFING_WRITER_PORT } from '@studio/core/agents';
 import { AssetJobsReadModule, ReferenceAnalysisReader } from '@studio/core/asset-jobs';
 import { AssetStoreModule } from '@studio/core/asset-store';
 import { readOnlyAgentToolSet } from '@studio/core/agents/tools';
@@ -10,6 +10,7 @@ import { PathsModule } from '@studio/core/paths';
 import { ProviderModeService, ProvidersModule } from '@studio/core/providers';
 import { catalogAssetResolverProvider } from './adapters/catalog/catalog-asset-resolver.adapter';
 import { ASSET_PURPOSE_WRITER, REFERENCE_ANALYSIS_READER, REFERENCE_ANALYST } from './asset-jobs/asset-jobs.tokens';
+import { URL_BRIEFING_WRITER } from './briefings/briefings.tokens';
 import { SystemClock, type WatcherProcess } from './engine/clock';
 import { AGENTS, CLOCK, COST_LEDGER, LEARNING_NOTES, PROVIDER_MODE, WATCHER_PROCESS, enginePortTokens } from './engine/engine.tokens';
 import { type MockFaultPlan } from './mocks/mock-fault';
@@ -66,6 +67,7 @@ function referenceAnalystBindings(selection: PortSelection): Provider[] {
     ? [
         { provide: REFERENCE_ANALYST, useExisting: REFERENCE_ANALYST_PORT },
         { provide: ASSET_PURPOSE_WRITER, useExisting: ASSET_PURPOSE_WRITER_PORT },
+        { provide: URL_BRIEFING_WRITER, useExisting: URL_BRIEFING_WRITER_PORT },
       ]
     : [];
 }
@@ -78,7 +80,7 @@ function referenceAnalystBindings(selection: PortSelection): Provider[] {
 function assetJobExports(selection: PortSelection): symbol[] {
   if (selection.kind !== 'catalog') return [];
   const catalog = [STAGE_SETTINGS, REFERENCE_ANALYSIS_READER];
-  return usesCoreAgents(selection) ? [...catalog, REFERENCE_ANALYST, ASSET_PURPOSE_WRITER] : catalog;
+  return usesCoreAgents(selection) ? [...catalog, REFERENCE_ANALYST, ASSET_PURPOSE_WRITER, URL_BRIEFING_WRITER] : catalog;
 }
 
 function usesCoreAgents(selection: PortSelection): boolean {

@@ -20,6 +20,7 @@ import { resolveFormat, type WizardFormat } from '../wizard-format';
 import { type WizardSlot } from '../wizard-recipe';
 import { reviewOf } from '../wizard-review';
 import { choicesWithPipelinePins, runReferencesOf } from '../wizard-pipeline';
+import { withAppliedBriefing } from '../wizard-briefing';
 import { startWizardRun, wizardRunHref, type WizardStartCalls } from '../wizard-start';
 import { draftSteps, nextDraftStep, previousDraftStep, type DraftStep } from '../wizard-steps';
 import styles from '../wizard.module.css';
@@ -80,6 +81,9 @@ export function WizardFlow({ recipes, options }: WizardFlowProps): ReactElement 
   const [failure, setFailure] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
   const stepRef = useRef<HTMLElement>(null);
+  // A URL briefing written but not yet approved or discarded keeps the idea step from advancing.
+  const [briefingPending, setBriefingPending] = useState(false);
+  const [briefingBlocked, setBriefingBlocked] = useState(false);
   const shownStep = useRef<DraftStep | null>(null);
 
   // Moving to another step puts the keyboard and screen reader at its start; the first render does not move focus.
@@ -129,6 +133,8 @@ export function WizardFlow({ recipes, options }: WizardFlowProps): ReactElement 
   }
 
   function chooseFormat(format: WizardFormat): void {
+      setBriefingBlocked(briefingPending);
+      if (briefingPending) return false;
     setServerConflicts([]);
     update((current) => ({ ...current, format }));
   }
@@ -223,8 +229,14 @@ export function WizardFlow({ recipes, options }: WizardFlowProps): ReactElement 
             </Button>
           }
         >
+            onApproveBriefing={(applied) => {
+              setIdeaErrors({});
+              update((current) => withAppliedBriefing(current, applied, t.briefing.instructionsHeading));
+            }}
+            onBriefingPendingChange={setBriefingPending}
           {texts.restored}
         </Alert>
+        {draft.step === 'idea' && briefingPending && briefingBlocked && <Alert variant="warning">{t.briefing.pendingApproval}</Alert>}
       )}
       <section ref={stepRef} tabIndex={-1} aria-label={texts.steps[draft.step]} className={layout.stack}>
         {draft.step === 'idea' && (

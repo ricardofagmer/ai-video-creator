@@ -12,6 +12,7 @@ export {
 export * from './curator';
 export * from './reference-analyst';
 export * from './asset-purpose-writer';
+export * from './url-briefing-writer';
 export { LEARNING_NOTES_GUARD_LINE } from './prompts/prompt-common';
 export { curatorPrompt } from './prompts/curator.prompt';
 export { assetPurposePrompt, renderAssetPurposeMessage, type AssetPurposePrompt } from './prompts/asset-purpose.prompt';

@@ -1,3 +1,4 @@
+import { BriefingJobIdSchema } from '@studio/shared/briefings';
 import { AssetIdSchema, ComparisonIdSchema, CurationIdSchema, LearningNoteIdSchema } from '@studio/shared/catalog';
 import { IsoDateSchema, PublicationIdSchema, metricsBounds } from '@studio/shared/metrics';
 import { PlatformSchema, PublishAttemptIdSchema } from '@studio/shared/platforms';
@@ -143,6 +144,9 @@ const rows: readonly RouteRow[] = [
   { id: 'platforms.gate', method: 'PATCH', pattern: 'platforms/:platform/gate', body: 'json' },
   { id: 'platforms.connect', method: 'POST', pattern: 'platforms/:platform/connection' },
   { id: 'platforms.disconnect', method: 'DELETE', pattern: 'platforms/:platform/connection' },
+  // URL briefings of "Criar vídeo": the api writes the job; the watcher reads the page and writes the briefing.
+  { id: 'briefings.request', method: 'POST', pattern: 'briefings', body: 'json' },
+  { id: 'briefings.get', method: 'GET', pattern: 'briefings/:jobId' },
   { id: 'runs.publish', method: 'GET', pattern: 'runs/:runId/publish' },
   { id: 'runs.publish-request', method: 'POST', pattern: 'runs/:runId/publish/:platform', body: 'json' },
   { id: 'runs.publish-cancel', method: 'DELETE', pattern: 'runs/:runId/publish/attempts/:attemptId' },
@@ -170,6 +174,7 @@ const parameterCheckers: Readonly<Record<string, (value: string) => boolean>> = 
   curationId: (value) => CurationIdSchema.safeParse(value).success,
   publicationId: (value) => PublicationIdSchema.safeParse(value).success,
   asOfDate: (value) => IsoDateSchema.safeParse(value).success,
+  jobId: (value) => BriefingJobIdSchema.safeParse(value).success,
   scheduleId: (value) => ScheduleIdSchema.safeParse(value).success,
   platform: (value) => PlatformSchema.safeParse(value).success,
   attemptId: (value) => PublishAttemptIdSchema.safeParse(value).success,

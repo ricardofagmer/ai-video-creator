@@ -1,6 +1,7 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { type RunId } from '@studio/shared/run-format';
 import { AssetJobStep } from '../asset-jobs/asset-job-step';
+import { BriefingStep } from '../briefings/briefing-step';
 import { CurationStep } from '../curation/curation-step';
 import { EngineError } from '../engine/engine.errors';
 import { errorName } from '../platform/error-name';
@@ -77,6 +78,8 @@ export class DaemonLoop {
     @Inject(PublishStep) private readonly publish: PublishIdleStep,
     @Inject(MetricsPollStep) private readonly metricsPoll: MetricsPollIdleStep,
     @Inject(AssetJobStep) private readonly assetJobs: Pick<AssetJobStep, 'sweepStale' | 'claimNext'>,
+    // Optional: hosts without the URL briefing module (tests, the dev fixture) run without it.
+    @Optional() @Inject(BriefingStep) private readonly briefings: Pick<BriefingStep, 'sweepStale' | 'claimNext'> | null = null,
   ) {}
 
   async run(): Promise<void> {
@@ -88,6 +91,7 @@ export class DaemonLoop {
       // Section 5.5 crash safety: an upload whose claimant died is closed before anything new is claimed.
       await this.publish.sweep();
       await this.assetJobs.sweepStale();
+      await this.briefings?.sweepStale();
       while (!this.shutdown.aborted) {
         const next = await this.nextRun();
         if (next.kind === 'candidate') {
@@ -118,6 +122,9 @@ export class DaemonLoop {
     if (await this.busy.track(() => this.publish.claimNext(), (claimed) => claimed)) return true;
     if (await this.schedules.evaluate()) return true;
     if (await this.busy.track(() => this.metricsPoll.run(), (called) => called)) return true;
+    // A briefing is awaited by the owner in "Criar vídeo", so it goes before the background work.
+    const briefings = this.briefings;
+    if (briefings !== null && (await this.busy.track(() => briefings.claimNext(), (ran) => ran))) return true;
     if (await this.busy.track(() => this.curations.claimNext(), (ran) => ran)) return true;
     return this.busy.track(() => this.assetJobs.claimNext(), (ran) => ran);
   }

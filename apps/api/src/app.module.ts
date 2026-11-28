@@ -19,6 +19,7 @@ import { RunsModule } from '@studio/core/runs';
 import { SchedulesModule } from '@studio/core/schedules';
 import { apiRouteSegments } from '@studio/shared/api';
 import { AuthModule } from './auth/auth.module';
+import { BriefingsApiModule } from './briefings/briefings-api.module';
 import { CatalogApiModule } from './catalog/catalog-api.module';
 import { ComparisonsApiModule } from './comparisons/comparisons-api.module';
 import { ConnectionsApiModule } from './connections/connections-api.module';
@@ -86,6 +87,7 @@ import { WatcherApiModule } from './watcher/watcher-api.module';
     AuthModule,
     HealthModule,
     CatalogApiModule,
+    BriefingsApiModule,
     RecipesApiModule,
     RunsApiModule,
     WatcherApiModule,

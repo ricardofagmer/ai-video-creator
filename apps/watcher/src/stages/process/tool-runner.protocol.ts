@@ -287,7 +287,12 @@ export type MediaReviewResult = z.infer<typeof MediaReviewResultSchema>;
 
 export const MediaWriteResultSchema = z.object({ durationS: z.number().nonnegative() });
 export const RenderResultSchema = z.object({ durationS: z.number().nonnegative(), renderSeconds: z.number().nonnegative() });
-export const PageTextResultSchema = z.object({ title: z.string().max(500), text: z.string(), truncated: z.boolean() });
+export const PageTextResultSchema = z.object({
+  title: z.string().max(500),
+  text: z.string(),
+  truncated: z.boolean(),
+  httpStatus: z.number().int().min(100).max(599).nullable(),
+});
 export const PageScreenshotResultSchema = z.object({
   bytes: z.number().int().positive().max(PAGE_SCREENSHOT_MAX_BYTES),
   width: z.number().int().positive().max(PAGE_SCREENSHOT_MAX_WIDTH_PX),

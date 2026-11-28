@@ -16,6 +16,9 @@ import { ASSET_PURPOSE_WRITER_PORT } from './asset-purpose-writer/asset-purpose-
 import { AssetPurposeWriterClaudeCodeClient } from './asset-purpose-writer/asset-purpose-writer-claude-code.client';
 import { AssetPurposeWriterModelClient } from './asset-purpose-writer/asset-purpose-writer-model.client';
 import { AssetPurposeWriterService } from './asset-purpose-writer/asset-purpose-writer.service';
+import { UrlBriefingWriterClaudeCodeClient, UrlBriefingWriterModelClient } from './url-briefing-writer/url-briefing-writer.clients';
+import { URL_BRIEFING_WRITER_PORT } from './url-briefing-writer/url-briefing-writer.prompt';
+import { UrlBriefingWriterService } from './url-briefing-writer/url-briefing-writer.service';
 import { REFERENCE_ANALYST_PORT } from './reference-analyst/reference-analyst.definition';
 import { ReferenceAnalystClaudeCodeClient } from './reference-analyst/reference-analyst-claude-code.client';
 import { ReferenceAnalystModelClient } from './reference-analyst/reference-analyst-model.client';
@@ -71,8 +74,12 @@ export class AgentsModule {
         AssetPurposeWriterClaudeCodeClient,
         AssetPurposeWriterService,
         { provide: ASSET_PURPOSE_WRITER_PORT, useExisting: AssetPurposeWriterService },
+        UrlBriefingWriterModelClient,
+        UrlBriefingWriterClaudeCodeClient,
+        UrlBriefingWriterService,
+        { provide: URL_BRIEFING_WRITER_PORT, useExisting: UrlBriefingWriterService },
       ],
-      exports: [AgentsService, ReferenceAnalystService, REFERENCE_ANALYST_PORT, AssetPurposeWriterService, ASSET_PURPOSE_WRITER_PORT],
+      exports: [AgentsService, ReferenceAnalystService, REFERENCE_ANALYST_PORT, AssetPurposeWriterService, ASSET_PURPOSE_WRITER_PORT, UrlBriefingWriterService, URL_BRIEFING_WRITER_PORT],
     };
   }
 }

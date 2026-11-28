@@ -13,6 +13,7 @@ import { authPtBR } from './auth/pt-BR';
 import { cartPtBR } from './cart/pt-BR';
 import { favoritesPtBR } from './favorites/pt-BR';
 import { wizardPtBR } from './wizard/pt-BR';
+import { briefingPtBR } from './briefing/pt-BR';
 
 /** Texts of the web app, one section per feature folder. pt-BR is the source of truth for `WebMessages`. */
 export const webPtBR = {
@@ -93,6 +94,7 @@ export const webPtBR = {
   cart: cartPtBR,
   favorites: favoritesPtBR,
   wizard: wizardPtBR,
+  briefing: briefingPtBR,
 } as const;
 
 export type WebMessages = Messages<typeof webPtBR>;

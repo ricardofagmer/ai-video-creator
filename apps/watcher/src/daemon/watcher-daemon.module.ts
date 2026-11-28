@@ -3,6 +3,7 @@ import { CqrsModule } from '@nestjs/cqrs';
 import { PathsModule } from '@studio/core/paths';
 import { RedactionModule } from '@studio/core/redaction';
 import { WatcherAssetJobsModule } from '../asset-jobs/watcher-asset-jobs.module';
+import { WatcherBriefingsModule } from '../briefings/watcher-briefings.module';
 import { WatcherCurationModule } from '../curation/watcher-curation.module';
 import { noMockFault } from '../mocks/mock-fault';
 import { WatcherPlatformsModule } from '../platforms/watcher-platforms.module';
@@ -64,6 +65,7 @@ export class WatcherDaemonModule {
         WatcherScheduleModule.register({ clock: watcher }),
         WatcherPlatformsModule.register({ clock: watcher }),
         WatcherAssetJobsModule.register({ stop: options.shutdown, ports: watcher }),
+        WatcherBriefingsModule.register({ stop: options.shutdown, ports: watcher }),
       ],
       providers: [
         { provide: DAEMON_SHUTDOWN, useValue: options.shutdown },

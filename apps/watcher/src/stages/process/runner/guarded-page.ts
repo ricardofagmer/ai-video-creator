@@ -20,9 +20,14 @@ export interface GuardedViewport {
  * must stay on the page's own https host (toolbox `isHostAllowed` also refuses local-network
  * addresses); redirects are checked before the browser follows them; WebSockets are closed
  * unopened. A fresh context: no profile, cookies, service workers or downloads. The context and
- * the browser are closed whatever `read` does.
+ * the browser are closed whatever `read` does. `read` also gets the landed document's HTTP status
+ * (null when the browser reported no response).
  */
-export async function withGuardedPage<T>(pageUrl: string, read: (page: Page) => Promise<T>, viewport?: GuardedViewport): Promise<T> {
+export async function withGuardedPage<T>(
+  pageUrl: string,
+  read: (page: Page, httpStatus: number | null) => Promise<T>,
+  viewport?: GuardedViewport,
+): Promise<T> {
   const url = new URL(pageUrl);
   const allowedHosts = [url.hostname.toLowerCase()];
   const browser = await chromium.launch({ headless: true });
@@ -40,25 +45,33 @@ export async function withGuardedPage<T>(pageUrl: string, read: (page: Page) => 
           await route.abort('blockedbyclient');
           return;
         }
-        const response = await route.fetch({ maxRedirects: 0 });
-        const location = response.headers()['location'];
-        if (response.status() >= 300 && response.status() < 400 && location !== undefined) {
-          const redirect = new URL(location, target);
-          if (!isHostAllowed(redirect, allowedHosts)) {
-            await route.abort('blockedbyclient');
-            return;
+        try {
+          const response = await route.fetch({ maxRedirects: 0 });
+          const location = response.headers()['location'];
+          if (response.status() >= 300 && response.status() < 400 && location !== undefined) {
+            const redirect = new URL(location, target);
+            if (!isHostAllowed(redirect, allowedHosts)) {
+              await route.abort('blockedbyclient');
+              return;
+            }
           }
+          await route.fulfill({ response });
+        } catch {
+          // A subresource still in flight when `read` ends meets a closed context; that rejection
+          // must not crash the runner. The landed document's own failure surfaces through `goto`.
+          await route.abort('failed').catch(() => undefined);
         }
-        await route.fulfill({ response });
       });
       // `context.route` never sees WebSockets; close each before it connects (RFC 6455 1008, policy violation).
       await context.routeWebSocket(/.*/, (webSocket) => webSocket.close({ code: 1008, reason: 'blocked by page-text policy' }));
       const page = await context.newPage();
-      await page.goto(url.href, { waitUntil: 'load', timeout: NAVIGATION_TIMEOUT_MS });
+      const response = await page.goto(url.href, { waitUntil: 'load', timeout: NAVIGATION_TIMEOUT_MS });
       const landed = new URL(page.url());
       if (!isHostAllowed(landed, allowedHosts)) throw new NavigationRefusedError(landed.hostname);
-      return await read(page);
+      // The landed document's status: a 404 or a login wall is a page, but not the owner's content.
+      return await read(page, response?.status() ?? null);
     } finally {
+      await context.unrouteAll({ behavior: 'ignoreErrors' });
       await context.close();
     }
   } finally {
