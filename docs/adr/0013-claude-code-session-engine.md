@@ -125,3 +125,12 @@ What the first slice built, and where it differs from the decisions above:
   Code preset when one exists.
 - **Doctor.** `studio doctor` prints a `claude code` line: the CLI's version, or a warning when it
   is missing. Sign-in cannot be checked without a paid call, so the line asks the owner to check it.
+
+## Implementation notes (2026-11-29, third slice)
+
+- **Preview at review.** For a session preset, the wizard's review step shows what the session
+  will receive: how many items enter the prompt (all required), what is left out and why, and the
+  exact `PROMPT.md` and `CLAUDE.md`. The browser builds them with the same shared functions the
+  watcher uses (`previewSession`, `packagePathOf`, `packageItemOf`), so the paths and the wording
+  match the package. Files are copied, and the texts of site and text references read, only when
+  the run starts.

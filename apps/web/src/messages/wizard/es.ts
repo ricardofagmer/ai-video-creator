@@ -77,6 +77,17 @@ export const wizardEs: Messages<typeof wizardPtBR> = {
     noOptions: 'Ninguna versión activa en el catálogo.',
     willSaveVersion: (recipeName: string) => `Al iniciar, se guarda una nueva versión borrador de "${recipeName}" con estas elecciones.`,
   },
+  sessionPreview: {
+    card: 'Lo que recibirá Claude Code',
+    loading: 'Armando la vista previa del pedido…',
+    runIdPlaceholder: '(ejecución nueva)',
+    summary: (count: number): string => (count === 1 ? '1 elemento del pedido entra en el prompt, y es obligatorio.' : `${count} elementos del pedido entran en el prompt, y todos son obligatorios.`),
+    excluded: (refs: string): string => `Quedan fuera (versión descontinuada o material biométrico): ${refs}.`,
+    failed: (refs: string): string => `No se pudo leer: ${refs}. No aparecen en la vista previa.`,
+    conflicts: (refs: string): string => `Elementos que no caben juntos en un vídeo: ${refs}. Deja uno de cada.`,
+    showPrompt: 'Ver el PROMPT.md',
+    showRules: 'Ver las reglas (CLAUDE.md)',
+  },
   review: {
     ideaCard: 'Idea',
     referencesCard: 'Referencias',

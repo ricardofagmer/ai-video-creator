@@ -4,18 +4,19 @@ import { dirname, join, resolve, sep } from 'node:path';
 import { type ReferenceAnalysisEntry, type SiteAnalysis } from '@studio/shared/agents';
 import { FolderManifestSchema, RelativePathSchema, contentStorePath, type AssetVersion } from '@studio/shared/catalog';
 import {
-  assetFactLines,
   includedItems,
+  isInlineItem,
+  isInlineTextMime,
   orderRoleOf,
+  packageItemOf,
+  referenceAnalysisPathOf,
   renderSessionPrompt,
   renderSessionRules,
   resolveOrder,
   sessionManifestOf,
   sessionPackagePaths,
-  useInstruction,
   type OrderConflict,
   type OrderExclusion,
-  type OrderRole,
   type SessionManifest,
   type SessionPackageFacts,
   type SessionPackageItem,
@@ -53,56 +54,11 @@ export interface SessionPackage {
 
 export type PackageOutcome = { status: 'built'; package: SessionPackage } | { status: 'conflicts'; conflicts: OrderConflict[] };
 
-const roleFolders: Readonly<Record<OrderRole, string>> = {
-  template: 'templates',
-  voice: 'voice',
-  'brand-kit': 'brand',
-  music: 'music',
-  sound: 'sounds',
-  skill: 'skills',
-  prompt: 'prompts',
-  visual: 'images',
-  'style-reference': 'references',
-  site: 'site',
-  'reference-text': 'texts',
-  model: 'models',
-};
-
-const extensions: Readonly<Record<string, string>> = {
-  'image/png': 'png',
-  'image/jpeg': 'jpg',
-  'image/webp': 'webp',
-  'image/gif': 'gif',
-  'image/svg+xml': 'svg',
-  'video/mp4': 'mp4',
-  'video/quicktime': 'mov',
-  'video/webm': 'webm',
-  'audio/mpeg': 'mp3',
-  'audio/wav': 'wav',
-  'audio/x-wav': 'wav',
-  'audio/mp4': 'm4a',
-  'audio/aac': 'aac',
-  'audio/ogg': 'ogg',
-  'application/json': 'json',
-  'text/plain': 'txt',
-  'text/markdown': 'md',
-  'application/pdf': 'pdf',
-};
-
 /** `<data home>/handoffs/<runId>/<NN>-session-a<attempt>`: beside `runs/`, outside the run folder. */
 export function packageDirectoryOf(context: Pick<StageExecutionContext, 'runDir' | 'runId' | 'stage' | 'attempt'>): string {
   const dataHome = resolve(context.runDir, '..', '..');
   const stage = String(context.stage.stageNumber).padStart(2, '0');
   return join(dataHome, 'handoffs', context.runId, `${stage}-session-a${context.attempt}`);
-}
-
-function fileNameOf(version: AssetVersion, mimeType: string): string {
-  const extension = extensions[mimeType.split(';')[0]?.trim() ?? ''] ?? 'bin';
-  return `${version.id}-v${version.version}.${extension}`;
-}
-
-function isTextMime(mimeType: string): boolean {
-  return mimeType.startsWith('text/') || mimeType === 'application/json';
 }
 
 async function placeFile(source: string, target: string, sizeBytes: number): Promise<void> {
@@ -132,26 +88,20 @@ async function copyReferencedFolder(asset: ResolvedAsset, target: string): Promi
   });
 }
 
-async function copyAsset(asset: ResolvedAsset, version: AssetVersion, directory: string, folder: string): Promise<string[]> {
+/** Copies one item to its package path: a folder whole, a file (linked above the size limit). */
+async function copyAssetTo(asset: ResolvedAsset, target: string): Promise<void> {
   if (asset.layout === 'folder') {
-    const relative = `${folder}/${version.id}-v${version.version}`;
-    if (asset.storage === 'store') await copyStoredFolder(asset, join(directory, relative));
-    else await copyReferencedFolder(asset, join(directory, relative));
-    return [relative];
+    if (asset.storage === 'store') await copyStoredFolder(asset, target);
+    else await copyReferencedFolder(asset, target);
+    return;
   }
-  const relative = `${folder}/${fileNameOf(version, asset.mimeType)}`;
-  await placeFile(asset.absolutePath, join(directory, relative), asset.sizeBytes);
-  return [relative];
+  await placeFile(asset.absolutePath, target, asset.sizeBytes);
 }
 
 async function inlineText(asset: ResolvedAsset): Promise<string | null> {
-  if (asset.layout !== 'file' || !isTextMime(asset.mimeType)) return null;
+  if (asset.layout !== 'file' || !isInlineTextMime(asset.mimeType)) return null;
   const text = await readFile(asset.absolutePath, 'utf8');
   return text.length > INLINE_TEXT_MAX_CHARS ? `${text.slice(0, INLINE_TEXT_MAX_CHARS)}\n\n[cut at ${INLINE_TEXT_MAX_CHARS} characters]` : text;
-}
-
-function referenceAnalysisPath(ref: string): string {
-  return `${sessionPackagePaths.analyses}/${ref.replace('@', '-v')}.json`;
 }
 
 export interface PackageInput {
@@ -182,7 +132,7 @@ export async function buildSessionPackage(input: PackageInput): Promise<PackageO
   const analysisFiles: string[] = [];
   const analysisByRef = new Map<string, string>();
   for (const entry of input.referenceAnalyses) {
-    const path = referenceAnalysisPath(entry.ref);
+    const path = referenceAnalysisPathOf(entry.ref);
     await mkdir(dirname(join(directory, path)), { recursive: true });
     await writeFile(join(directory, path), `${JSON.stringify(entry, null, 2)}\n`);
     analysisFiles.push(path);
@@ -201,25 +151,13 @@ export async function buildSessionPackage(input: PackageInput): Promise<PackageO
   for (const candidate of includedItems(order)) {
     const { source, role } = candidate;
     const { asset, version } = source;
-    let files: string[] = [];
-    let text: string | null = null;
-    if (role === 'voice') {
-      voice ??= { ref: source.ref, slot: source.slot };
-    } else if (role === 'skill') {
-      const relative = `${sessionPackagePaths.skills}/${version.id}`;
-      if (asset.storage === 'store') await copyStoredFolder(asset, join(directory, relative));
-      else await copyReferencedFolder(asset, join(directory, relative));
-      files = [relative];
-    } else if (role === 'prompt' || role === 'reference-text' || role === 'site') {
-      text = await inlineText(asset);
-      if (text === null) files = await copyAsset(asset, version, directory, `${sessionPackagePaths.assets}/${roleFolders[role]}`);
-    } else {
-      files = await copyAsset(asset, version, directory, `${sessionPackagePaths.assets}/${roleFolders[role]}`);
-    }
-    const analysis = analysisByRef.get(source.ref) ?? null;
-    // A voice's facts would name the provider's model only; a biometric version shows nothing.
-    const details = asset.sensitivity === 'biometric' ? [] : assetFactLines(version);
-    items.push({ ref: source.ref, kind: version.kind, role, name: version.name, files, instruction: useInstruction(role, files, analysis), details, text, analysis });
+    if (role === 'voice') voice ??= { ref: source.ref, slot: source.slot };
+    const text = isInlineItem({ role, layout: asset.layout, mimeType: asset.mimeType }) ? await inlineText(asset) : null;
+    // The same rule the wizard's preview uses decides where each item lands (shared `packagePathOf`).
+    const item = packageItemOf({ ref: source.ref, slot: source.slot, version, text, hasAnalysis: analysisByRef.has(source.ref) }, role);
+    const target = item.files[0];
+    if (target !== undefined) await copyAssetTo(asset, join(directory, target));
+    items.push(item);
   }
 
   const facts: SessionPackageFacts = { runId: context.runId, brief: context.brief, format: context.recipe.format, items, siteAnalysis };

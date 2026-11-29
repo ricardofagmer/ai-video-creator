@@ -1,6 +1,6 @@
 'use client';
 
-import { type CompositionConflict, type Recipe } from '@studio/shared/recipes';
+import { usesSessionStage, type CompositionConflict, type Recipe } from '@studio/shared/recipes';
 import { Alert, Button, Card, DescriptionList, useI18n, type DescriptionItem } from '@studio/ui';
 import { type ReactElement } from 'react';
 import { CompositionConflictList } from '@/features/common/components/CompositionConflictList';
@@ -14,7 +14,9 @@ import { type WizardDraft } from '../wizard-draft';
 import { basePinOf, musicChoiceOfRecipe, wizardSlotsOf, type WizardSlot } from '../wizard-recipe';
 import { type WizardReview } from '../wizard-review';
 import { stepsToFix, type DraftStep } from '../wizard-steps';
+import { runReferencesOf } from '../wizard-pipeline';
 import styles from '../wizard.module.css';
+import { WizardSessionPreview } from './WizardSessionPreview';
 
 const CONFLICTS_ID = 'criar-conflitos';
 const BRIEF_PROBLEMS_ID = 'criar-problemas-ideia';
@@ -108,6 +110,16 @@ export function WizardReviewStep(props: WizardReviewStepProps): ReactElement {
         </div>
       </Card>
 
+      {usesSessionStage(composed.recipe) && brief.kind === 'valid' && (
+        <WizardSessionPreview
+          recipe={composed.recipe}
+          brief={draft.instructions.trim() === '' ? brief.brief : { ...brief.brief, instructions: draft.instructions.trim() }}
+          refs={[
+            ...composed.recipe.bindings.map((binding) => ({ ref: binding.ref, slot: binding.slot })),
+            ...runReferencesOf(draft.references, draft.pipelineItems).map((ref) => ({ ref, slot: null })),
+          ]}
+        />
+      )}
       {briefErrors.length > 0 && (
         <div id={BRIEF_PROBLEMS_ID}>
           <Alert variant="warning" title={texts.briefProblems} actions={<EditButton label={texts.fixStep(t.wizard.steps.idea)} onClick={() => onEdit('idea')} />}>

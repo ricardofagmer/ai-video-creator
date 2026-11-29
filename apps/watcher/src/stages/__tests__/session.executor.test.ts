@@ -165,7 +165,8 @@ async function storeBlob(world: Pick<World, 'storeRoot'>, content: string): Prom
 
 async function addFile(world: World, input: { ref: string; slot?: string; version: AssetVersion; content: string; mimeType: string; sensitivity?: ResolvedAsset['sensitivity'] }): Promise<void> {
   const blob = await storeBlob(world, input.content);
-  world.versions.set(input.ref, input.version);
+  // The catalog row and the resolved asset agree on the content type, as they do in the studio.
+  world.versions.set(input.ref, { ...input.version, mimeType: input.mimeType });
   world.assets.push({
     ref: input.ref,
     kind: input.version.kind,

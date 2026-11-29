@@ -8,11 +8,19 @@ import { type AssetVersion } from '../catalog/asset-version';
 
 type Line = readonly [label: string, value: string];
 
+/**
+ * The fields the facts read, per kind: any C1 version or api view of one fits, so the watcher and
+ * the wizard's preview print the same lines.
+ */
+type FactField = 'kind' | 'details' | 'summary' | 'license' | 'notes';
+type FactsOf<Version> = Version extends AssetVersion ? Pick<Version, FactField> : never;
+export type AssetFactSource = FactsOf<AssetVersion>;
+
 function seconds(ms: number): string {
   return `${Math.round(ms / 100) / 10} s`;
 }
 
-function kindLines(version: AssetVersion): Line[] {
+function kindLines(version: AssetFactSource): Line[] {
   switch (version.kind) {
     case 'template': {
       const { engine, compositionId, canvas, aspect, fps, duration, cameraMoves, transitions } = version.details;
@@ -64,7 +72,7 @@ function kindLines(version: AssetVersion): Line[] {
 }
 
 /** `Label: value` lines with a value, kind facts first, then the summary, the license and the notes. */
-export function assetFactLines(version: AssetVersion): string[] {
+export function assetFactLines(version: AssetFactSource): string[] {
   const lines: Line[] = [
     ...kindLines(version),
     ['Summary', version.summary],

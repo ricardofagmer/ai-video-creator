@@ -77,6 +77,17 @@ export const wizardEn: Messages<typeof wizardPtBR> = {
     noOptions: 'No active version in the catalog.',
     willSaveVersion: (recipeName: string) => `When you start, a new draft version of "${recipeName}" is saved with these choices.`,
   },
+  sessionPreview: {
+    card: 'What Claude Code will receive',
+    loading: 'Building the order preview…',
+    runIdPlaceholder: '(new run)',
+    summary: (count: number): string => (count === 1 ? '1 order item goes into the prompt, and it is required.' : `${count} order items go into the prompt, and every one is required.`),
+    excluded: (refs: string): string => `Left out (deprecated version or biometric material): ${refs}.`,
+    failed: (refs: string): string => `Could not read: ${refs}. They are not in the preview.`,
+    conflicts: (refs: string): string => `Items that cannot make one video together: ${refs}. Keep one of each.`,
+    showPrompt: 'See PROMPT.md',
+    showRules: 'See the rules (CLAUDE.md)',
+  },
   review: {
     ideaCard: 'Idea',
     referencesCard: 'References',

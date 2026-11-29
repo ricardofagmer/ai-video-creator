@@ -12,6 +12,8 @@ import {
   type SessionPackageFacts,
   type SessionPackageItem,
 } from './session-prompt';
+import { packagePathOf } from './package-paths';
+import { previewSession } from './session-preview';
 import { includedItems, orderRoleOf, resolveOrder, type OrderCandidate } from './video-order';
 
 /* ADR 0013: video order, resolver, session package text and the use check. */
@@ -239,5 +241,48 @@ describe('recipe with a session stage', () => {
   it('allows a replaced stage that is switched off', () => {
     const stages = [stage('plan'), stage('session'), stage('script', false), stage('qa'), stage('package')];
     assert.ok(RecipeSchema.safeParse({ ...base, graph: { stages } }).success);
+  });
+});
+
+describe('package placement and preview', () => {
+  const versionOf = <Kind extends 'image' | 'prompt'>(id: string, kind: Kind, extra: { mimeType?: string } = {}) => ({
+    id,
+    version: 2,
+    name: `Name ${id}`,
+    status: 'active' as const,
+    sensitivity: 'normal' as const,
+    layout: 'file' as const,
+    mimeType: 'image/png',
+    summary: '',
+    license: null,
+    notes: '',
+    ...extra,
+    kind,
+  });
+
+  it('places files by role, skills under .claude/skills, and inline texts nowhere', () => {
+    assert.equal(packagePathOf({ id: 'logo', version: 2, kind: 'image', layout: 'file', mimeType: 'image/png', role: 'visual' }), 'assets/images/logo-v2.png');
+    assert.equal(packagePathOf({ id: 'hook', version: 1, kind: 'skill', layout: 'folder', mimeType: 'application/vnd.studio.folder+json', role: 'skill' }), '.claude/skills/hook');
+    assert.equal(packagePathOf({ id: 'writer', version: 1, kind: 'prompt', layout: 'file', mimeType: 'text/markdown', role: 'prompt' }), null);
+    assert.equal(packagePathOf({ id: 'voice', version: 1, kind: 'ai-model', layout: 'file', mimeType: 'application/json', role: 'voice' }), null);
+    assert.equal(packagePathOf({ id: 'tpl', version: 3, kind: 'template', layout: 'folder', mimeType: 'application/vnd.studio.folder+json', role: 'template' }), 'assets/templates/tpl-v3');
+  });
+
+  it('previews the prompt with every item, its path and the prompt text', () => {
+    const preview = previewSession({
+      runId: 'preview',
+      brief: facts.brief,
+      format: facts.format,
+      siteAnalysis: false,
+      sources: [
+        { ref: 'logo@2', slot: null, version: { ...versionOf('logo', 'image'), details: { width: 10, height: 10, purpose: 'logo' } }, text: null, hasAnalysis: false },
+        { ref: 'writer@2', slot: 'prompt:writer', version: { ...versionOf('writer', 'prompt', { mimeType: 'text/markdown' }), details: { variables: [] } }, text: 'Open with the result.', hasAnalysis: false },
+      ],
+    });
+    assert.equal(preview.status, 'ready');
+    if (preview.status !== 'ready') return;
+    assert.ok(preview.prompt.includes('assets/images/logo-v2.png'));
+    assert.ok(preview.prompt.includes('Open with the result.'));
+    assert.equal(preview.facts.items.length, 2);
   });
 });
