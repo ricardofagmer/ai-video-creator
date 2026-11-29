@@ -68,7 +68,7 @@ function catalogOf(home: CoverageHome): CatalogUnderTest {
   return {
     create: new CreateAssetHandler(home.prisma, versions, content, hyperframes),
     save: new SaveAssetVersionHandler(home.prisma, versions, content, hyperframes, new SkillEntryFileService(store, new FolderReader(store, references))),
-    setStatus: new SetAssetStatusHandler(home.prisma, versions),
+    setStatus: new SetAssetStatusHandler(home.prisma, versions, home.dataHome),
     get: new GetAssetVersionHandler(versions),
     list: new ListAssetVersionsHandler(versions),
     search: new SearchAssetsHandler(versions),

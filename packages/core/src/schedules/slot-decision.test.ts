@@ -64,7 +64,7 @@ function facts(overrides: Partial<SlotGuardFacts> = {}): SlotGuardFacts {
     runsAtReview: 0,
     brief,
     monthToDateUsd: 10,
-    recipe: { state: 'found', version: version(), refsResolvable: true },
+    recipe: { state: 'found', version: version(), refsResolvable: true, compositionAllowed: true },
     ...overrides,
   };
 }
@@ -84,9 +84,9 @@ describe('decideSlot: month spend (R3-AC-17)', () => {
     const lastRuns: readonly LastFiredRun[] = [{ state: 'none' }, { state: 'read', status: 'review' }, { state: 'read', status: 'approved' }];
     const recipes: readonly SlotGuardFacts['recipe'][] = [
       { state: 'missing' },
-      { state: 'found', version: version(), refsResolvable: true },
-      { state: 'found', version: version({ limits: { costPerMonthUsd: 1_000 } }), refsResolvable: false },
-      { state: 'found', version: version({ status: 'deprecated' }), refsResolvable: true },
+      { state: 'found', version: version(), refsResolvable: true, compositionAllowed: true },
+      { state: 'found', version: version({ limits: { costPerMonthUsd: 1_000 } }), refsResolvable: false, compositionAllowed: true },
+      { state: 'found', version: version({ status: 'deprecated' }), refsResolvable: true, compositionAllowed: true },
     ];
     for (const lastFiredRun of lastRuns) {
       for (const runsAtReview of [0, 2]) {
@@ -107,13 +107,13 @@ describe('decideSlot: month spend (R3-AC-17)', () => {
   });
 
   it("uses the pinned recipe's own costPerMonthUsd", () => {
-    const tight: SlotGuardFacts['recipe'] = { state: 'found', version: version({ limits: { costPerMonthUsd: 20 } }), refsResolvable: true };
+    const tight: SlotGuardFacts['recipe'] = { state: 'found', version: version({ limits: { costPerMonthUsd: 20 } }), refsResolvable: true, compositionAllowed: true };
     assert.deepEqual(decideSlot(facts({ monthToDateUsd: 20, recipe: tight })), { decision: 'skip', reasonId: 'over-month-ceiling' });
     assert.equal(decideSlot(facts({ monthToDateUsd: 19.99, recipe: tight })).decision, 'fire');
   });
 
   it('skips at a zero ceiling even with zero spend', () => {
-    const zero: SlotGuardFacts['recipe'] = { state: 'found', version: version({ limits: { costPerMonthUsd: 0 } }), refsResolvable: true };
+    const zero: SlotGuardFacts['recipe'] = { state: 'found', version: version({ limits: { costPerMonthUsd: 0 } }), refsResolvable: true, compositionAllowed: true };
     assert.deepEqual(decideSlot(facts({ monthToDateUsd: 0, recipe: zero })), { decision: 'skip', reasonId: 'over-month-ceiling' });
   });
 
@@ -152,23 +152,23 @@ describe('decideSlot: the other guards, in order', () => {
 
   it('compares the month figure before the recipe status; a missing recipe has no ceiling to compare', () => {
     assert.deepEqual(decideSlot(facts({ monthToDateUsd: 100, recipe: { state: 'missing' } })), { decision: 'skip', reasonId: 'recipe-not-runnable' });
-    const deprecatedOver: SlotGuardFacts['recipe'] = { state: 'found', version: version({ status: 'deprecated' }), refsResolvable: true };
+    const deprecatedOver: SlotGuardFacts['recipe'] = { state: 'found', version: version({ status: 'deprecated' }), refsResolvable: true, compositionAllowed: true };
     assert.deepEqual(decideSlot(facts({ monthToDateUsd: 100, recipe: deprecatedOver })), { decision: 'skip', reasonId: 'over-month-ceiling' });
   });
 
   it('skips recipe-not-runnable for a missing or deprecated recipe', () => {
     assert.deepEqual(decideSlot(facts({ recipe: { state: 'missing' } })), { decision: 'skip', reasonId: 'recipe-not-runnable' });
-    const deprecated: SlotGuardFacts['recipe'] = { state: 'found', version: version({ status: 'deprecated' }), refsResolvable: true };
+    const deprecated: SlotGuardFacts['recipe'] = { state: 'found', version: version({ status: 'deprecated' }), refsResolvable: true, compositionAllowed: true };
     assert.deepEqual(decideSlot(facts({ recipe: deprecated })), { decision: 'skip', reasonId: 'recipe-not-runnable' });
   });
 
   it('skips bindings-unresolvable when a binding or reference no longer resolves', () => {
-    const broken: SlotGuardFacts['recipe'] = { state: 'found', version: version(), refsResolvable: false };
+    const broken: SlotGuardFacts['recipe'] = { state: 'found', version: version(), refsResolvable: false, compositionAllowed: true };
     assert.deepEqual(decideSlot(facts({ recipe: broken })), { decision: 'skip', reasonId: 'bindings-unresolvable' });
   });
 
   it('fires a draft recipe, which is runnable', () => {
-    const draft: SlotGuardFacts['recipe'] = { state: 'found', version: version({ status: 'draft' }), refsResolvable: true };
+    const draft: SlotGuardFacts['recipe'] = { state: 'found', version: version({ status: 'draft' }), refsResolvable: true, compositionAllowed: true };
     assert.equal(decideSlot(facts({ recipe: draft })).decision, 'fire');
   });
 });

@@ -15,6 +15,7 @@ import {
   CreateRecipeCommand,
   GetRecipeVersionQuery,
   RecipeBindingVerifier,
+  RecipeCompositionCheck,
   SetRecipeStatusCommand,
   type RecipeVersionView,
 } from '../../recipes';
@@ -82,15 +83,16 @@ async function runsOf(home: CoverageHome): Promise<RunsUnderTest> {
   );
   const queryBus = app.get(QueryBus);
   const bindings = new RecipeBindingVerifier(queryBus);
+  const composition = new RecipeCompositionCheck(queryBus);
   const entries = new RunIndexRepository(home.prisma);
   const index = new RunIndexService(home.dataHome, entries);
   return {
     app,
-    drafts: new RunDraftService(queryBus, bindings, home.dataHome, index),
+    drafts: new RunDraftService(queryBus, bindings, composition, home.dataHome, index),
     index,
     list: new ListRunsHandler(entries),
     sync: new SyncRunIndexHandler(home.dataHome, index),
-    createRecipe: new CreateRecipeHandler(home.prisma, recipeVersions, bindings),
+    createRecipe: new CreateRecipeHandler(home.prisma, recipeVersions, bindings, composition),
     setRecipeStatus: new SetRecipeStatusHandler(home.prisma, recipeVersions),
   };
 }
