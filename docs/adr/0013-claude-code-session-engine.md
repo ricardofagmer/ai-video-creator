@@ -83,3 +83,29 @@ Supersedes ADR 0002 once phase 6 of the plan lands. Amends ADR 0011 and PRD 0001
 - Rollback until phase 6: the five-agent engine keeps running behind the existing settings.
 </content>
 </invoke>
+
+## Implementation notes (2026-11-29, first slice)
+
+What the first slice built, and where it differs from the decisions above:
+
+- **Where it runs.** A new stage, `session`, replaces `script` to `agent-review` in a recipe
+  (`claude-code-session-9x16`). `plan`, `qa`, `package` and the review stay as they are, so the
+  planner agent still runs until phase 6.
+- **Voice (D3).** No `studio voice speak` command yet. The session works in turns instead: turn 1
+  writes `output/script.json` and stops; the watcher voices it with the same code as the
+  `narration` stage (ElevenLabs or the clone) and puts only the generated audio in `voice/`; turn 2
+  resumes the session by id and builds the video. The key, the recording and its path never enter
+  the package, which is what D3 asks.
+- **Render (D5).** No `studio render` command yet. The session renders with `ffmpeg`, which the
+  closed list allows, and names the engine in `report.json`.
+- **Use check (D7).** After the build turn the watcher compares `report.json` with `manifest.json`;
+  a missing item gets one more turn naming it, then the run waits for the owner.
+- **Order.** The order is built from the run (recipe bindings plus run references) by
+  `resolveOrder`; the server-side order the cart and the wizard share (phase 1) is not built yet.
+  The wizard now pins the cart's template, voice, brand kit and music and reads the checkout's
+  instructions and site.
+- **Flags (D2).** `-p --output-format json --setting-sources project --strict-mcp-config
+  --permission-mode acceptEdits --allowedTools Read,Write,Edit,MultiEdit,Glob,Grep,TodoWrite,
+  Bash(ffmpeg:*),Bash(ffprobe:*) --disallowedTools WebFetch,WebSearch,Task,NotebookEdit
+  --max-turns 200`, plus `--resume <id>` after the first turn. Not yet observed on the installed
+  CLI: confirm with `claude --help` and one real run before relying on them.

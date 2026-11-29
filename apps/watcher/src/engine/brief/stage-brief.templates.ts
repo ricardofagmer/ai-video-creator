@@ -26,6 +26,10 @@ export const stageBriefTemplates: Readonly<Record<StageId, StageBriefTemplate>> 
     title: 'Verificação das afirmações',
     goal: 'Transformar cada mensagem-chave em uma afirmação com evidência no texto capturado.',
   },
+  session: {
+    title: 'Sessão Claude Code',
+    goal: 'Montar o pacote com todos os itens do pedido e deixar o Claude Code logado escrever, narrar (pelo estúdio) e renderizar o vídeo, usando cada item.',
+  },
   script: {
     title: 'Roteiro',
     goal: 'Escrever o roteiro e a narração de cada cena, citando apenas afirmações verificadas, com revisão automática.',

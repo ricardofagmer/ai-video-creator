@@ -15,6 +15,7 @@ export const runsEn: Messages<typeof runsPtBR> = {
     plan: 'Plan',
     research: 'Research and site analysis',
     verify: 'Fact check',
+    session: 'Claude Code session',
     script: 'Script',
     capture: 'Capture',
     scenes: 'Scenes',

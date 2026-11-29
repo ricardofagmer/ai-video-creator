@@ -18,6 +18,7 @@ export const runsPtBR = {
     plan: 'Plano',
     research: 'Pesquisa e análise do site',
     verify: 'Verificação de fatos',
+    session: 'Sessão Claude Code',
     script: 'Roteiro',
     capture: 'Captura',
     scenes: 'Cenas',

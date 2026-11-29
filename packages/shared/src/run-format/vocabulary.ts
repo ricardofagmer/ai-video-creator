@@ -17,6 +17,8 @@ export const StageIdSchema = z.enum([
   'plan',
   'research',
   'verify',
+  // ADR 0013: one Claude Code session makes the whole video; it replaces script..agent-review.
+  'session',
   'script',
   'capture',
   'scenes',
@@ -36,6 +38,7 @@ export const stagePhase: Readonly<Record<StageId, PhaseId>> = {
   plan: 'pre-production',
   research: 'pre-production',
   verify: 'pre-production',
+  session: 'production',
   script: 'pre-production',
   capture: 'production',
   scenes: 'production',

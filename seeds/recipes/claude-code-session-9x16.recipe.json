@@ -1,0 +1,260 @@
+{
+  "recipeId": "claude-code-session-9x16",
+  "definition": {
+    "name": "Claude Code 9:16",
+    "description": "Vídeo vertical feito por uma sessão do Claude Code logado no Mac: o pacote leva todos os itens do pedido (prompts, skills, imagens, referências com análise, site, voz, música, template, kit de marca) e cada um precisa aparecer no vídeo.",
+    "owner": "Ricardo Fagmer",
+    "provenance": {
+      "source": {
+        "type": "seed",
+        "origin": "ai-creator-engine"
+      },
+      "author": "Ricardo Fagmer",
+      "capturedAt": null
+    },
+    "notes": "ADR 0013. plan, then one session stage that replaces script, capture, scenes, narration, composition, captions, fades, music and agent-review, then qa and package. research and verify run only when the brief has a source URL (recipeForBrief). The session stage needs the claude provider live on the claude-code engine; in mock mode it builds the package and renders a slate. Every bound item and every run reference is required (D7).",
+    "graph": {
+      "stages": [
+        {
+          "stageId": "plan",
+          "enabled": true,
+          "checks": [
+            "output-schema"
+          ],
+          "timeoutMs": null,
+          "params": {}
+        },
+        {
+          "stageId": "research",
+          "enabled": false,
+          "checks": [
+            "outputs-present"
+          ],
+          "timeoutMs": null,
+          "params": {}
+        },
+        {
+          "stageId": "verify",
+          "enabled": false,
+          "checks": [
+            "outputs-present",
+            "claims-evidence"
+          ],
+          "timeoutMs": null,
+          "params": {}
+        },
+        {
+          "stageId": "session",
+          "enabled": true,
+          "checks": [
+            "outputs-present"
+          ],
+          "timeoutMs": 3600000,
+          "params": {}
+        },
+        {
+          "stageId": "qa",
+          "enabled": true,
+          "checks": [
+            "container",
+            "codec",
+            "resolution",
+            "fps",
+            "duration",
+            "loudness",
+            "true-peak",
+            "audio-present",
+            "black-frames",
+            "output-schema"
+          ],
+          "timeoutMs": null,
+          "params": {}
+        },
+        {
+          "stageId": "package",
+          "enabled": true,
+          "checks": [
+            "outputs-present",
+            "output-schema"
+          ],
+          "timeoutMs": null,
+          "params": {}
+        }
+      ]
+    },
+    "bindings": [
+      {
+        "slot": "brand-kit",
+        "ref": "fagmer-brand@1"
+      },
+      {
+        "slot": "voice",
+        "ref": "elevenlabs-voice@1"
+      }
+    ],
+    "format": {
+      "canvas": {
+        "width": 1080,
+        "height": 1920
+      },
+      "aspect": "9:16",
+      "fps": 30,
+      "duration": {
+        "minSec": 15,
+        "maxSec": 90
+      },
+      "language": "pt-BR",
+      "loudness": {
+        "integratedLufs": -16,
+        "truePeakDbtp": -1,
+        "toleranceLu": 1
+      },
+      "captions": {
+        "yPercent": 72,
+        "maxLines": 2
+      },
+      "narration": {
+        "maxWordsPerSecond": 2.6
+      },
+      "sceneCount": {
+        "min": 3,
+        "max": 12
+      }
+    },
+    "gates": [],
+    "inputs": {
+      "required": [],
+      "keyMessages": {
+        "min": 0,
+        "max": 10
+      }
+    },
+    "checks": [
+      {
+        "id": "output-schema"
+      },
+      {
+        "id": "claims-evidence"
+      },
+      {
+        "id": "container",
+        "formats": [
+          "mp4"
+        ]
+      },
+      {
+        "id": "codec",
+        "video": "h264",
+        "audio": "aac"
+      },
+      {
+        "id": "resolution"
+      },
+      {
+        "id": "fps"
+      },
+      {
+        "id": "duration"
+      },
+      {
+        "id": "loudness"
+      },
+      {
+        "id": "true-peak"
+      },
+      {
+        "id": "audio-present"
+      },
+      {
+        "id": "black-frames",
+        "maxRunMs": 500
+      },
+      {
+        "id": "outputs-present"
+      }
+    ],
+    "limits": {},
+    "rubric": [
+      {
+        "criterionId": "usa-tudo",
+        "description": "Cada item do pedido aparece no vídeo do jeito que o relatório da sessão diz.",
+        "weight": 40,
+        "threshold": 4,
+        "subjects": [
+          "render"
+        ]
+      },
+      {
+        "criterionId": "gancho",
+        "description": "Os primeiros 3 segundos dizem o resultado que a pessoa vai ter, sem exagero.",
+        "weight": 30,
+        "threshold": 3,
+        "subjects": [
+          "render"
+        ]
+      },
+      {
+        "criterionId": "ritmo",
+        "description": "Cortes e narração no mesmo tempo, sem trechos parados.",
+        "weight": 30,
+        "threshold": 3,
+        "subjects": [
+          "render"
+        ]
+      }
+    ],
+    "checklist": [
+      {
+        "id": "claimsVerified",
+        "label": "Afirmações conferidas com as fontes ou com um teste reproduzível",
+        "required": true
+      },
+      {
+        "id": "toolFactsCurrent",
+        "label": "Nome, telas, preços e disponibilidade da ferramenta atuais na data da revisão",
+        "required": true
+      },
+      {
+        "id": "mediaLicensesDocumented",
+        "label": "Licenças de mídia e direitos de voz documentados",
+        "required": true
+      },
+      {
+        "id": "noPersonalOrConfidentialData",
+        "label": "Nenhum dado pessoal, chave, conta de cliente ou tela confidencial",
+        "required": true
+      },
+      {
+        "id": "technicalSpecOk",
+        "label": "70-90 s, vertical 1080x1920, narração inteligível, legendas na área segura",
+        "required": true
+      },
+      {
+        "id": "metadataAndDisclosuresAccurate",
+        "label": "Miniatura, título, hashtags, afiliação e avisos de IA corretos",
+        "required": true
+      },
+      {
+        "id": "previewWatchedFully",
+        "label": "Assisti ao vídeo do início ao fim",
+        "required": true
+      },
+      {
+        "id": "accountAndPermissionConfirmed",
+        "label": "Conta certa, visibilidade definida e permissão explícita registrada",
+        "required": true
+      }
+    ],
+    "allowedKinds": [
+      "template",
+      "ai-model",
+      "reference",
+      "prompt",
+      "skill",
+      "image",
+      "music",
+      "sfx",
+      "brand-kit"
+    ]
+  }
+}

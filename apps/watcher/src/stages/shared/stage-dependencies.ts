@@ -18,6 +18,8 @@ export interface LiveProviderModes extends ProviderModePort {
   credentialFor(provider: ProviderName): Secret;
   /** ADR 0011: live `claude` on the Claude Code engine. Absent on a source that has no engines. */
   usesClaudeCode?(): boolean;
+  /** ADR 0011 C1: the configured Claude Code CLI path, or null to resolve `claude` on PATH. */
+  claudeCodeBinary?(): string | null;
 }
 
 /** Everything a stage executor uses besides its C6 execution context. */

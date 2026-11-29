@@ -6,12 +6,14 @@ import { packageBehaviour } from './package.behaviour';
 import { captionsBehaviour, compositionBehaviour, fadesBehaviour, musicBehaviour } from './post.behaviours';
 import { planBehaviour, researchBehaviour, scriptBehaviour, verifyBehaviour } from './pre-production.behaviours';
 import { captureBehaviour, narrationBehaviour, scenesBehaviour } from './production.behaviours';
+import { sessionBehaviour } from './session.behaviour';
 
 /** One behaviour per stage of SPEC 0002 A5, in canonical order. */
 const mockBehaviours: readonly MockStageBehaviour[] = [
   planBehaviour,
   researchBehaviour,
   verifyBehaviour,
+  sessionBehaviour,
   scriptBehaviour,
   captureBehaviour,
   scenesBehaviour,
@@ -25,7 +27,7 @@ const mockBehaviours: readonly MockStageBehaviour[] = [
   packageBehaviour,
 ];
 
-/** The fourteen mock stage executors bound to `STAGE_EXECUTORS` in mock mode. */
+/** The mock stage executors (fourteen plus `session`) bound to `STAGE_EXECUTORS` in mock mode. */
 export function createMockStageExecutors(dependencies: MockExecutorDependencies): StageExecutorPort[] {
   return mockBehaviours.map((behaviour) => new MockStageExecutor(behaviour, dependencies));
 }

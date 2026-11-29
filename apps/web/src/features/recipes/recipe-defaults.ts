@@ -12,6 +12,7 @@ export const defaultStageChecks: Readonly<Record<StageId, readonly CheckId[]>> =
   plan: ['output-schema'],
   research: ['outputs-present'],
   verify: ['outputs-present', 'claims-evidence'],
+  session: ['outputs-present'],
   script: ['output-schema', 'claims-evidence', 'reviewer-score'],
   capture: ['outputs-present'],
   scenes: ['output-schema', 'refs-resolve', 'reviewer-score'],

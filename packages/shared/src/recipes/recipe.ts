@@ -4,7 +4,7 @@ import { canonicalJson } from '../common/json';
 import { AssetKindSchema, AssetStatusSchema } from '../catalog/asset-kind';
 import { ProvenanceSchema } from '../catalog/provenance';
 import { LimitsOverrideSchema } from '../run-format/limits';
-import { mandatoryStages, stageOrder } from '../run-format/vocabulary';
+import { mandatoryStages, stageOrder, type StageId } from '../run-format/vocabulary';
 import { type Brief, type BriefField } from './brief';
 import {
   BindingSchema,
@@ -62,6 +62,17 @@ export const RecipeBaseSchema = z
   })
   .strict();
 
+/**
+ * Stages the `session` stage replaces (ADR 0013): one Claude Code session writes, voices (through
+ * the watcher), directs and renders the video, so none of them may run beside it.
+ */
+export const sessionReplacedStages: readonly StageId[] = ['script', 'capture', 'scenes', 'narration', 'composition', 'captions', 'fades', 'music', 'agent-review'];
+
+/** True when the recipe makes its video with one Claude Code session (ADR 0013). */
+export function usesSessionStage(recipe: Pick<Recipe, 'graph'>): boolean {
+  return recipe.graph.stages.some((stage) => stage.stageId === 'session' && stage.enabled);
+}
+
 export const RecipeSchema = RecipeBaseSchema.superRefine((recipe, context) => {
   const issue = (path: (string | number)[], message: string): void =>
     context.addIssue({ code: z.ZodIssueCode.custom, path, message });
@@ -75,6 +86,11 @@ export const RecipeSchema = RecipeBaseSchema.superRefine((recipe, context) => {
   const enabledStages = recipe.graph.stages.filter((stage) => stage.enabled).map((stage) => stage.stageId);
   for (const stageId of mandatoryStages) {
     if (!enabledStages.includes(stageId)) issue(['graph', 'stages'], `stage ${stageId} must be present and enabled`);
+  }
+  if (enabledStages.includes('session')) {
+    for (const stageId of sessionReplacedStages) {
+      if (enabledStages.includes(stageId)) issue(['graph', 'stages'], `stage ${stageId} cannot run beside session (ADR 0013)`);
+    }
   }
 
   const checkIds = recipe.checks.map((check) => check.id);
