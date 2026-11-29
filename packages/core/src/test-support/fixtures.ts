@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { type Recipe } from '@studio/shared/recipes';
+import { stageRequiredSlots, type Recipe } from '@studio/shared/recipes';
 import { RunFileSchema, type ApprovalFile, type GateDecision, type RunFile } from '@studio/shared/run-format';
 import { type CreateAssetInput } from '../catalog';
 import { type SaveLearningFromRunInput } from '../learnings';
@@ -177,10 +177,25 @@ function learningNote(text: string): LearningNoteFixture {
   return { runId: fixtureRun().runId, ref: 'writer-prompt@1', text, createdBy: FIXTURE_OWNER };
 }
 
+/**
+ * The fixture recipe's definition with `bindings`, and with every stage switched off that cannot
+ * run without a binding it no longer has (`stageRequiredSlots`). Suites about versions, hashes,
+ * runs or seeding change the bindings; the composition rules (guided-creation section 3) then
+ * still check the recipe for real instead of refusing a definition no owner could save.
+ */
+function recipeDefinitionWith(bindings: RecipeFixture['definition']['bindings']): RecipeFixture['definition'] {
+  const base = draftOf(fixtureRun().recipe.definition);
+  const bound = new Set((bindings ?? []).map((binding) => binding.slot));
+  const unrunnable = new Set<string>(stageRequiredSlots.filter((rule) => !bound.has(rule.slot)).map((rule) => rule.stageId));
+  const stages = base.graph.stages.map((stage) => (unrunnable.has(stage.stageId) ? { ...stage, enabled: false } : stage));
+  return { ...base, bindings, graph: { ...base.graph, stages } };
+}
+
 export const fixtures: {
   asset(overrides?: Partial<AssetFixture>): AssetFixture;
   recipe(overrides?: Partial<RecipeFixture>): RecipeFixture;
+  recipeDefinitionWith(bindings: RecipeFixture['definition']['bindings']): RecipeFixture['definition'];
   run(overrides?: Partial<RunFixture>): RunFixture;
   reviewedRun(rating: 1 | 2 | 3 | 4 | 5, overrides?: Partial<RunFixture>): RunFixture;
   learningNote(text: string): LearningNoteFixture;
-} = { asset, recipe, run, reviewedRun, learningNote };
+} = { asset, recipe, recipeDefinitionWith, run, reviewedRun, learningNote };

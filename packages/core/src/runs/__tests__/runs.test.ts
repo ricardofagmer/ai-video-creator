@@ -99,8 +99,7 @@ async function runsOf(home: CoverageHome): Promise<RunsUnderTest> {
 
 /** The fixture recipe without bindings, saved as a draft (a runnable status). */
 async function runnableRecipe(runs: RunsUnderTest): Promise<RecipeVersionView> {
-  const base = fixtures.recipe();
-  return runs.createRecipe.execute(new CreateRecipeCommand({ ...base, definition: { ...base.definition, bindings: [] } }));
+  return runs.createRecipe.execute(new CreateRecipeCommand({ ...fixtures.recipe(), definition: fixtures.recipeDefinitionWith([]) }));
 }
 
 function fixtureBrief(): Brief {
