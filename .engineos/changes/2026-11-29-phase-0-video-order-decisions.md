@@ -62,4 +62,3 @@ See the PR diff: 2 files added, 4 files modified.
 
 ## Notes
 The plan is also kept as a Claude doc ("AI Video Creator — Diagnóstico e plano de refatoração").
-</content>

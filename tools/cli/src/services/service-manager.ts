@@ -106,9 +106,11 @@ function waitForSpawn(child: ChildProcess): Promise<number> {
 
 /**
  * Detached (own process group, so `stop` can signal the whole service and the CLI may exit),
- * stdout/stderr appended to the process log, fixed argv, no shell, explicit environment.
+ * stdout/stderr appended to the process log, fixed argv, no shell, explicit environment. Exported
+ * so the real-process tests start their children the way `studio start` does, with no
+ * child-process module of their own (SPEC 2026-11-21 section 8.3).
  */
-async function launch(spec: ServiceSpec): Promise<{ child: ChildProcess; pid: number }> {
+export async function launch(spec: ServiceSpec): Promise<{ child: ChildProcess; pid: number }> {
   await mkdir(dirname(spec.processLog), { recursive: true, mode: 0o700 });
   const log = await open(spec.processLog, 'a', PROCESS_LOG_MODE);
   try {

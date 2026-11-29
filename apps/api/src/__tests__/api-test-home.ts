@@ -15,6 +15,7 @@ import { type NestExpressApplication } from '@nestjs/platform-express';
 import { hash } from '@node-rs/argon2';
 import { DataHome, ensureDataHomeDirectories } from '@studio/core/paths';
 import { PrismaService } from '@studio/core/prisma';
+import { AssetPurposeEnqueuer, ReferenceAnalysisEnqueuer, TemplatePreviewEnqueuer } from '@studio/core/asset-jobs';
 import { PASSPHRASE_HASH_SETTING_KEY, SESSION_COOKIE_NAME } from '@studio/shared/api';
 import { readRunFile, runDirectory, writeRunFile } from '@studio/shared/run-files';
 import { type RunId, type RunState } from '@studio/shared/run-format';
@@ -26,9 +27,11 @@ import { PassphraseHashRepository, PassphraseVerifier } from '../auth/passphrase
 import { SessionGuard } from '../auth/session.guard';
 import { SessionStore } from '../auth/session-store';
 import { AssetVersionViewAssembler } from '../catalog/asset-version-view.assembler';
+import { AudioContentStreamer } from '../catalog/audio-content.streamer';
 import { CatalogController } from '../catalog/catalog.controller';
 import { CatalogReferenceService } from '../catalog/catalog-reference.service';
 import { CatalogUploadService } from '../catalog/catalog-upload.service';
+import { ImageContentStreamer } from '../catalog/image-content.streamer';
 import { ConnectionCallbackController } from '../connections/connection-callback.controller';
 import { HealthController, HealthService } from '../health/health.controller';
 import { ApiConfig, DEFAULT_API_PORT, DEFAULT_WEB_ORIGIN, JSON_BODY_LIMIT } from '../platform/api-config';
@@ -248,7 +251,22 @@ const emittedControllerTokens: ReadonlyMap<Type<unknown>, readonly unknown[]> = 
   [RunDecisionsController, [CommandBus, RequestContext, RunIndexSync, SearchIndexScheduler]],
   // Interface- and Pick-typed parameters emit `Object`; their `@Inject()` tokens take precedence.
   [RunsController, [Object, Object, RequestContext, Object, Object, Object, RunCursorReader, Object, FiredRunIndexSync, RunScheduleLinkReader, Object]],
-  [CatalogController, [CommandBus, QueryBus, CatalogUploadService, CatalogReferenceService, AssetVersionViewAssembler, SearchIndexScheduler]],
+  [
+    CatalogController,
+    [
+      CommandBus,
+      QueryBus,
+      CatalogUploadService,
+      CatalogReferenceService,
+      AssetVersionViewAssembler,
+      SearchIndexScheduler,
+      ReferenceAnalysisEnqueuer,
+      TemplatePreviewEnqueuer,
+      AssetPurposeEnqueuer,
+      ImageContentStreamer,
+      AudioContentStreamer,
+    ],
+  ],
   [ConnectionCallbackController, [CommandBus, ApiConfig, RequestContext]],
 ]);
 

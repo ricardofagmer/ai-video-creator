@@ -1,7 +1,7 @@
 # 0013. The watcher runs one Claude Code session per video, over a package built from one video order
 
 Date: 2026-11-29
-Status: accepted (owner, 2026-11-29). Implementation pending (see the plan in
+Status: accepted (owner, 2026-11-29). Partly implemented (phases 0 to 4 in part; see the status table in
 `docs/specs/2026-11-29-video-order-and-claude-code-session-design.md`).
 
 Decider: Ricardo Fagmer. Sources: the owner's request of 2026-11-29 ("a pipeline where I add
@@ -81,8 +81,6 @@ Supersedes ADR 0002 once phase 6 of the plan lands. Amends ADR 0011 and PRD 0001
   audio in the mix, skill loaded in the stream) and shows the rest in the review with the quoted
   passage.
 - Rollback until phase 6: the five-agent engine keeps running behind the existing settings.
-</content>
-</invoke>
 
 ## Implementation notes (2026-11-29, first slice)
 
