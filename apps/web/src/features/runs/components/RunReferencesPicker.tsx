@@ -184,7 +184,6 @@ export function RunReferencesPicker({ selected, onChange, disabled }: RunReferen
     document.addEventListener('paste', handlePaste);
     return () => document.removeEventListener('paste', handlePaste);
     // Runs once: the handlers read the latest props through `latest`.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>): void {

@@ -25,6 +25,7 @@ import {
   RecipeAlreadyExistsError,
   RecipeBindingInvalidError,
   RecipeBindingVerifier,
+  RecipeCompositionCheck,
   RecipeNotFoundError,
   RecipeVersionNotFoundError,
   SaveRecipeVersionCommand,
@@ -81,12 +82,13 @@ async function recipesOf(home: CoverageHome): Promise<RecipesUnderTest> {
     { logger: false, abortOnError: false },
   );
   const bindings = new RecipeBindingVerifier(app.get(QueryBus));
+  const composition = new RecipeCompositionCheck(app.get(QueryBus));
   const recipeVersions = new RecipeVersionRepository(home.prisma);
   return {
     app,
     createAsset: new CreateAssetHandler(home.prisma, assetVersions, content, new HyperframesTemplateCheck(store)),
-    create: new CreateRecipeHandler(home.prisma, recipeVersions, bindings),
-    save: new SaveRecipeVersionHandler(home.prisma, recipeVersions, bindings),
+    create: new CreateRecipeHandler(home.prisma, recipeVersions, bindings, composition),
+    save: new SaveRecipeVersionHandler(home.prisma, recipeVersions, bindings, composition),
     setStatus: new SetRecipeStatusHandler(home.prisma, recipeVersions),
     get: new GetRecipeVersionHandler(recipeVersions),
     list: new ListRecipeVersionsHandler(recipeVersions),
