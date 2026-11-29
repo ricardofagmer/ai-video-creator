@@ -1,7 +1,9 @@
 # 0011. Add the installed Claude Code CLI as a third engine for the studio's agents
 
 Date: 2026-11-23
-Status: proposed (owner approval pending).
+Status: accepted (implemented 2026-11-23; recorded 2026-11-29). To be superseded by ADR 0013 when
+phase 6 of `docs/specs/2026-11-29-video-order-and-claude-code-session-design.md` retires the agent
+roster.
 
 Decider: Ricardo Fagmer. Sources: the owner's request and answers of 2026-11-23 (recorded in
 `.engineos/changes/2026-11-23-claude-code-engine.md` under Human decisions); ADR 0002; the code

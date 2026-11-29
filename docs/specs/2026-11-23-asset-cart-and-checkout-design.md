@@ -2,6 +2,12 @@
 
 Date: 2026-11-23 · Owner: Ricardo Fagmer · Status: accepted (built without preview, by the owner's choice)
 
+> **Amended 2026-11-29.** Two facts changed after this spec. (1) Bound skills now reach the planner
+> and the reviewer as well as the writer (`skillTextsField` in `planner.packet.ts` and
+> `review-recovery.packets.ts`). (2) ADR 0013 replaces the cart, its checkout destinations and the
+> exported video prompt with one video order; see
+> `docs/specs/2026-11-29-video-order-and-claude-code-session-design.md`.
+
 ## Problem
 
 The owner walks the catalog picking the assets for a video. Before the cart, every pick had
