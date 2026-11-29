@@ -1,6 +1,7 @@
 import { buildPlannerPacket, plannerFallbackText, recipeDefaultPlan, type PlannerPacketSource } from '@studio/core/agents';
 import { PRICE_TABLE, toPriceTableSummary } from '@studio/core/costs';
 import { PLANNER_ROLE, PlanOutputSchema, type PlanOutput } from '@studio/shared/agents';
+import { usesSessionStage } from '@studio/shared/recipes';
 import type { StageExecutionContext, StageExecutionResult, StageFailure, StagePlanningContext } from '@studio/shared/ports';
 import { type DeclaredOutput, type ModelUse, type StageEstimate, type StageId } from '@studio/shared/run-format';
 import { clip } from '../../engine/text';
@@ -27,6 +28,8 @@ export type StageEstimator = (context: StagePlanningContext) => Promise<Readonly
  * as `authentication`), the deterministic recipe default plan stands in (core `recipeDefaultPlan`,
  * topology section 9) and the fallback is written to the `plan-source` sidecar and as the first
  * plan risk, so plan.md shows it: the engine's PlanRecorder records every plan as `planner`.
+ * A recipe with the `session` stage (ADR 0013) never calls the Planner: its plan is the recipe
+ * default, with no warning.
  */
 export class PlanExecutor extends BaseStageExecutor {
   readonly stageId = 'plan';
@@ -40,8 +43,8 @@ export class PlanExecutor extends BaseStageExecutor {
     super(dependencies);
   }
 
-  async estimate(): Promise<StageEstimate> {
-    return agentCallsEstimate([PLANNER_ROLE], this.agentCallsBilled());
+  async estimate(context: StagePlanningContext): Promise<StageEstimate> {
+    return agentCallsEstimate(usesSessionStage(context.recipe) ? [] : [PLANNER_ROLE], this.agentCallsBilled());
   }
 
   declaredOutputs(context: StagePlanningContext): readonly DeclaredOutput[] {
@@ -57,6 +60,13 @@ export class PlanExecutor extends BaseStageExecutor {
     if ('class' in source) return stageFailed(source);
     const built = buildPacket(context, PLANNER_ROLE, () => buildPlannerPacket(source));
     if (built.status === 'invalid') return stageFailed(built.failure);
+    if (usesSessionStage(context.recipe)) {
+      // ADR 0013: a session recipe calls no studio agent. The deterministic recipe plan still
+      // goes through the plan gate, so the owner approves before the session starts.
+      await outputs.writeJson('plan', PlanOutputSchema, recipeDefaultPlan(built.packet, await this.estimateStages(context)));
+      await outputs.writeJson('plan-source', PlanSourceSchema, { format: 1, source: 'recipe-default', warning: null });
+      return reportedSuccess('Plano da receita: a sessão Claude Code faz o vídeo (ADR 0013).');
+    }
     const models: ModelUse[] = [];
     const call = await callAgent(this.dependencies.agents, { context, role: PLANNER_ROLE, packet: built.packet, models });
     if (call.status === 'failed' && call.failure.class === 'authentication') return stageFailed(call.failure, models);

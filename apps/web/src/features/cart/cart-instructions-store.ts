@@ -89,7 +89,22 @@ export const cartInstructionsActions = {
   sourceUrlSnapshot(): string | null {
     return sourceUrlText.read();
   },
+  /** Both checkout texts as the api holds them (ADR 0013 phase 1). */
+  replace(instructions: string, sourceUrl: string | null): void {
+    instructionsText.write(instructions === '' ? null : instructions);
+    sourceUrlText.write(sourceUrl);
+  },
 };
+
+/** Calls `listener` after every change of either checkout text. Returns the unsubscribe. */
+export function subscribeCartTexts(listener: () => void): () => void {
+  const stopInstructions = instructionsText.subscribe(listener);
+  const stopSourceUrl = sourceUrlText.subscribe(listener);
+  return () => {
+    stopInstructions();
+    stopSourceUrl();
+  };
+}
 
 function readInstructions(): string {
   return instructionsText.read() ?? '';

@@ -36,6 +36,7 @@ import { RecipesApiModule } from './recipes/recipes-api.module';
 import { RunsApiModule } from './runs/runs-api.module';
 import { SchedulesApiModule } from './schedules/schedules-api.module';
 import { SearchApiModule } from './search/search-api.module';
+import { OrdersApiModule } from './orders/orders-api.module';
 import { WatcherApiModule } from './watcher/watcher-api.module';
 
 /**
@@ -89,6 +90,7 @@ import { WatcherApiModule } from './watcher/watcher-api.module';
     RecipesApiModule,
     RunsApiModule,
     WatcherApiModule,
+    OrdersApiModule,
     SearchApiModule,
     ComparisonsApiModule,
     CurationsApiModule,

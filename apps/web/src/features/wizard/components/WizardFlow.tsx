@@ -1,7 +1,7 @@
 'use client';
 
 import { type RecipeVersionView } from '@studio/shared/api';
-import { type CompositionConflict, type MusicChoice } from '@studio/shared/recipes';
+import { usesSessionStage, type CompositionConflict, type MusicChoice } from '@studio/shared/recipes';
 import { Alert, Button } from '@studio/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactElement } from 'react';
@@ -59,9 +59,15 @@ function withRecipe(draft: WizardDraft, view: RecipeVersionView): WizardDraft {
   };
 }
 
-/** The preset a draft starts with: the first active version, else the first runnable one. */
+/**
+ * The preset a draft starts with: a Claude Code session preset (ADR 0013), active first, else the
+ * first active version, else the first runnable one.
+ */
 function defaultRecipeOf(recipes: readonly RecipeVersionView[]): RecipeVersionView | undefined {
-  return recipes.find((view) => view.recipe.status === 'active') ?? recipes[0];
+  const sessions = recipes.filter((view) => usesSessionStage(view.recipe));
+  return (
+    sessions.find((view) => view.recipe.status === 'active') ?? sessions[0] ?? recipes.find((view) => view.recipe.status === 'active') ?? recipes[0]
+  );
 }
 
 /**

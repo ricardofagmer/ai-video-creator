@@ -26,6 +26,7 @@ import { type ToolRunnerRequest } from '../process/tool-runner.protocol';
 import { sessionArguments } from '../session/claude-session';
 import { packageDirectoryOf } from '../session/session-package';
 import { CatalogLookup } from '../shared/catalog-lookup';
+import { createStageExecutors } from '../stage-executors.factory';
 import { type LiveProviderModes } from '../shared/stage-dependencies';
 import { type StageSettings } from '../shared/stage-settings';
 
@@ -44,6 +45,10 @@ function sha256(content: string | Uint8Array): string {
 
 class FakeRunner extends ToolRunner {
   readonly commands: string[] = [];
+
+  constructor(readonly settingsForTests: StageSettings) {
+    super(settingsForTests);
+  }
 
   override async run<T>(request: ToolRunnerRequest, resultSchema: z.ZodType<T, unknown>): Promise<ToolRunOutcome<T>> {
     this.commands.push(request.command);
@@ -133,6 +138,7 @@ function base(id: string, contentHash: string, extra: Partial<Base> = {}): Base 
 }
 
 interface World {
+  catalog: CatalogLookup;
   root: string;
   runDir: string;
   run: RunFile;
@@ -301,6 +307,7 @@ async function createWorld(): Promise<World> {
   const modes = new Modes();
   const ledger = new RecordingLedger();
   const analyses: ReferenceAnalysisEntry[] = [];
+  const catalog = new CatalogLookup(app.get(QueryBus));
   const executor = new SessionExecutor({
     agents: { run: async () => Promise.reject(new Error('the session stage calls no agent')) },
     ledger,
@@ -308,13 +315,14 @@ async function createWorld(): Promise<World> {
     clock: { now: () => FIXED_NOW },
     settings,
     runner,
-    catalog: new CatalogLookup(app.get(QueryBus)),
+    catalog,
     assetResolver: new MockAssetResolver(),
     manifestBuilder: new RunManifestBuilder(),
     hyperframes: new RecordingHyperframesPorts(join(home.root, 'data-home')),
     referenceAnalyses: { readDone: async () => analyses },
   });
   return {
+    catalog,
     root: home.root,
     runDir,
     run,
@@ -562,6 +570,44 @@ describe('session stage (ADR 0013)', () => {
     world.modes.live.add('claude');
     await fakeClaude(world, { leaveOutAlways: true });
     assert.match(needsPersonMessage(await world.executor.execute(contextFor(world))), /Name of logo/);
+  });
+
+  it('plans a session recipe with the recipe default plan and no agent call', async () => {
+    let agentCalls = 0;
+    const [plan] = createStageExecutors({
+      agents: {
+        run: async () => {
+          agentCalls += 1;
+          return Promise.reject(new Error('no agent in a session recipe'));
+        },
+      },
+      ledger: world.ledger,
+      providerModes: world.modes,
+      clock: { now: () => FIXED_NOW },
+      settings: world.runner.settingsForTests,
+      runner: world.runner,
+      catalog: world.catalog,
+      assetResolver: new MockAssetResolver(),
+      manifestBuilder: new RunManifestBuilder(),
+      hyperframes: new RecordingHyperframesPorts(join(world.root, 'data-home')),
+      referenceAnalyses: { readDone: async () => [] },
+    });
+    assert.ok(plan !== undefined && plan.stageId === 'plan');
+    const stages = [
+      { stageId: 'plan' as const, enabled: true, checks: [], timeoutMs: null, params: {} },
+      { stageId: 'session' as const, enabled: true, checks: [], timeoutMs: null, params: {} },
+      { stageId: 'qa' as const, enabled: true, checks: [], timeoutMs: null, params: {} },
+      { stageId: 'package' as const, enabled: true, checks: [], timeoutMs: null, params: {} },
+    ];
+    const session = contextFor(world);
+    const recipe = { ...session.recipe, graph: { stages } };
+    const planning = { ...session, recipe, stage: { stageNumber: 1, stageId: 'plan' as const } };
+    const declaredOutputs = [...plan.declaredOutputs(planning)];
+    const context: StageExecutionContext = { ...planning, stepKey: 'plan:execute:1', stageBrief: { ...session.stageBrief, stageNumber: 1, stageId: 'plan', phaseId: 'pre-production', declaredOutputs } };
+    const result = await plan.execute(context);
+    assert.equal(result.status, 'reported-success', JSON.stringify(result));
+    assert.equal(agentCalls, 0);
+    assert.deepEqual(JSON.parse(await readOutput(world, context, 'plan-source')), { format: 1, source: 'recipe-default', warning: null });
   });
 
   it('passes the resume id only after the first turn', () => {

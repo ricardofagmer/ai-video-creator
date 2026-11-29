@@ -109,3 +109,19 @@ What the first slice built, and where it differs from the decisions above:
   Bash(ffmpeg:*),Bash(ffprobe:*) --disallowedTools WebFetch,WebSearch,Task,NotebookEdit
   --max-turns 200`, plus `--resume <id>` after the first turn. Not yet observed on the installed
   CLI: confirm with `claude --help` and one real run before relying on them.
+
+## Implementation notes (2026-11-29, second slice)
+
+- **Order on the server (phase 1).** `GET` and `PUT /orders/active` keep the cart items, the
+  checkout instructions and the site in `<data home>/orders/active.json`, written by the api only.
+  The browser copy stays as a cache: an order the api saved replaces it at page load, a non-empty
+  browser cart with no saved order is sent up once, every change is sent, and a newer order is read
+  back on window focus. The wizard reads the cart as before, so it sees the same order in every tab
+  and browser.
+- **No agent in a session recipe.** The `plan` stage of a recipe with `session` writes the recipe
+  default plan without calling the Planner; the plan gate still asks the owner.
+- **Checkout.** The exported Markdown prompt is gone. Checkout explains what happens to the order
+  and its primary action is "Criar vídeo", which opens the wizard; the wizard starts on a Claude
+  Code preset when one exists.
+- **Doctor.** `studio doctor` prints a `claude code` line: the CLI's version, or a warning when it
+  is missing. Sign-in cannot be checked without a paid call, so the line asks the owner to check it.

@@ -2,7 +2,7 @@ import { resolve } from 'node:path';
 import { z } from 'zod';
 import { DATA_HOME_ENV_VAR, resolveDataHome, type DataHome } from '@studio/core/paths';
 import { platformMockFaultVariable, platformModeVariable } from '@studio/core/platforms';
-import { mockFaultVariable, modeVariable } from '@studio/core/providers';
+import { CLAUDE_BINARY_VARIABLE, mockFaultVariable, modeVariable } from '@studio/core/providers';
 import {
   RUNTIME_DIR_ENV_VAR,
   nodeRuntimeFileSystem,
@@ -76,6 +76,11 @@ export interface CliSettings {
    * `~/.hyperframes` as the folder the sandbox denies (SPEC 0008 section 4.6); nothing reads it.
    */
   homeDirectory: string;
+  /**
+   * ADR 0013: the Claude Code CLI the watcher's session stage starts, for `studio doctor`. The
+   * absolute `ENGINEOS_VIDEO_CREATOR_CLAUDE_BIN` when set, else `claude` on the PATH.
+   */
+  claudeCodeBinary?: string;
 }
 
 export interface CliSettingsSource {
@@ -145,5 +150,12 @@ export function readCliSettings(source: CliSettingsSource, keyVariableNames: rea
     apiEnvironment: apiEnvironmentOf(environment),
     keyVariablesSet: keyVariableNames.filter((name) => (environment[name] ?? '').trim() !== ''),
     homeDirectory: source.homeDirectory,
+    claudeCodeBinary: claudeCodeBinaryOf(environment),
   };
+}
+
+/** A relative or empty value reads as unset: the watcher refuses it the same way (ADR 0011 C1). */
+function claudeCodeBinaryOf(environment: CliSettingsSource['environment']): string {
+  const configured = environment[CLAUDE_BINARY_VARIABLE]?.trim() ?? '';
+  return configured.startsWith('/') ? configured : 'claude';
 }
