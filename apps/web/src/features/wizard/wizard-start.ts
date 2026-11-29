@@ -1,4 +1,5 @@
 import { type RecipeVersionView } from '@studio/shared/api';
+import { type OrderRoleChoices } from '@studio/shared/orders';
 import { BRIEF_INSTRUCTIONS_MAX, type Brief } from '@studio/shared/recipes';
 import { type RunsApi } from '@/features/runs/runs-api';
 import { type StudioClient } from '@/lib/api';
@@ -18,6 +19,8 @@ export interface WizardStartInput {
   brief: Brief;
   instructions: string;
   references: readonly string[];
+  /** The owner's role for some references (ADR 0013 phase 4); choices for other refs are dropped. */
+  roles?: OrderRoleChoices;
   /** A version an earlier attempt saved; reused when it matches these pins. */
   saved: SavedComposition | null;
 }
@@ -61,6 +64,7 @@ export async function startWizardRun(calls: WizardStartCalls, input: WizardStart
       recipeRef,
       brief: instructions === '' ? input.brief : { ...input.brief, instructions },
       references: input.references.length === 0 ? undefined : [...input.references],
+      ...rolesFor(input.references, input.roles ?? {}),
     });
     runId = draft.run.runId;
   } catch (error) {
@@ -80,4 +84,10 @@ export function wizardRunHref(runId: string, startFailed: boolean): string {
   const query = new URLSearchParams({ execucao: runId });
   if (startFailed) query.set('aviso', 'inicio-falhou');
   return `/criar?${query.toString()}`;
+}
+
+/** The role choices of the run's own references, or nothing when there are none. */
+function rolesFor(references: readonly string[], roles: OrderRoleChoices): { roles?: OrderRoleChoices } {
+  const kept = Object.entries(roles).filter(([ref]) => references.includes(ref));
+  return kept.length === 0 ? {} : { roles: Object.fromEntries(kept) };
 }

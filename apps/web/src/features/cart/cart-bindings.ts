@@ -1,8 +1,42 @@
 import { WRITER_SKILLS_MAX } from '@studio/shared/agents';
-import { cartConflicts, promptSlotOf, type CompositionConflict } from '@studio/shared/recipes';
+import { orderCompositionConflicts, routeOrder, type OrderExclusion, type OrderRole } from '@studio/shared/orders';
+import { promptSlotOf, type CompositionConflict } from '@studio/shared/recipes';
 import { type BindingOption } from '@/features/recipes/recipe-form-model';
-import { editorKinds, slotSpecs, type SlotSpec } from '@/features/recipes/recipe-slots';
+import { editorKinds, type SlotSpec } from '@/features/recipes/recipe-slots';
 import { type CartItem } from './cart-store';
+
+/*
+ * The cart as an order (ADR 0013 phase 2). Which items are in, their role, what is left out and
+ * which items conflict all come from `routeOrder`; this file only maps that answer onto the
+ * screens that show it and onto a recipe's slots.
+ */
+
+/** Choices that cannot make one video together, for the conflict list of the cart and the recipe editor. */
+export function cartConflictsOf(cart: readonly CartItem[]): CompositionConflict[] {
+  return orderCompositionConflicts(routeOrder(cart).conflicts);
+}
+
+/** Where checkout shows one item: a pin of the video, another required item, or left out with the reason. */
+export type CartPlacement = { group: 'pin'; role: OrderRole } | { group: 'item'; role: OrderRole } | { group: 'excluded'; reason: OrderExclusion };
+export type CartGroup = CartPlacement['group'];
+
+/** The order checkout lists the groups in. */
+export const cartGroupOrder: readonly CartGroup[] = ['pin', 'item', 'excluded'];
+
+/** Checkout's view of every item, by the order's one rule. */
+export function cartPlacements(cart: readonly CartItem[]): Map<string, CartPlacement> {
+  const routing = routeOrder(cart);
+  const pinned = new Set(Object.values(routing.pins));
+  const placements = new Map<string, CartPlacement>();
+  for (const item of routing.included) placements.set(item.ref, { group: pinned.has(item.ref) ? 'pin' : 'item', role: item.role });
+  for (const item of routing.excluded) placements.set(item.ref, { group: 'excluded', reason: item.reason });
+  return placements;
+}
+
+/** Cart items a run can take as references: every included item the recipe does not pin, never a biometric one. */
+export function cartRunReferences(cart: readonly CartItem[], pinnedRefs: ReadonlySet<string>): string[] {
+  return routeOrder(cart).referenceable.filter((ref) => !pinnedRefs.has(ref));
+}
 
 export interface CartFill {
   bindings: Record<string, string>;
@@ -12,16 +46,15 @@ export interface CartFill {
   used: string[];
   /** Cart items of a recipe kind that found no slot: not an active version, stage off, or slots full. */
   skipped: CartItem[];
-  /** Kinds with one slot the cart holds twice (guided-creation spec section 3): left as they were, for the owner to pick. */
+  /** Single-use roles the cart holds twice: left as they were, for the owner to pick. */
   conflicts: CompositionConflict[];
 }
 
 /**
- * Puts cart items into the recipe's slots. A kind with one slot (template, voice, brand kit, music)
- * takes the cart item over what is there, unless the cart holds two active items of that kind: then
- * none of them is pinned and the conflict is returned, instead of the last one silently winning.
- * Prompts fill the empty prompt slots in stage order. Only refs the editor offers (active versions)
- * are pinned, so the saved recipe stays valid.
+ * Puts cart items into the recipe's slots. The order decides which items are in and which
+ * conflict; a kind with one slot (template, voice, brand kit, music) takes the cart item over what
+ * is there, unless it conflicts. Prompts fill the empty prompt slots in stage order. Only refs the
+ * editor offers (active versions) are pinned, so the saved recipe stays valid.
  */
 export function fillSlotsFromCart(
   slots: readonly SlotSpec[],
@@ -32,10 +65,13 @@ export function fillSlotsFromCart(
   scriptEnabled: boolean,
 ): CartFill {
   const bindings: Record<string, string> = { ...current };
-  const conflicts = cartConflicts(cart);
-  const conflictRefs = new Set(conflicts.flatMap((conflict) => (conflict.rule === 'duplicate-kind' ? conflict.refs : [])));
+  const routing = routeOrder(cart);
+  const conflicts = orderCompositionConflicts(routing.conflicts);
+  const conflictRefs = new Set(routing.conflicts.flatMap((conflict) => conflict.refs));
+  const includedRefs = new Set(routing.included.map((item) => item.ref));
   const bindable = cart.filter(
-    (item) => !conflictRefs.has(item.ref) && options.some((option) => option.ref === item.ref && option.kind === item.kind),
+    (item) =>
+      includedRefs.has(item.ref) && !conflictRefs.has(item.ref) && options.some((option) => option.ref === item.ref && option.kind === item.kind),
   );
   const used: string[] = [];
   // A prompt written for one agent goes to that agent's slot first, so stage order never hands the
@@ -60,7 +96,7 @@ export function fillSlotsFromCart(
   const writerSkills = [...currentSkills];
   if (scriptEnabled) {
     for (const item of bindable) {
-      if (item.kind !== 'skill' || item.sensitivity === 'biometric' || writerSkills.length >= WRITER_SKILLS_MAX) continue;
+      if (item.kind !== 'skill' || writerSkills.length >= WRITER_SKILLS_MAX) continue;
       if (!writerSkills.includes(item.ref)) writerSkills.push(item.ref);
       used.push(item.ref);
     }
@@ -68,37 +104,4 @@ export function fillSlotsFromCart(
   // Conflicting items are reported as conflicts, not as "found no slot".
   const skipped = cart.filter((item) => !used.includes(item.ref) && !conflictRefs.has(item.ref) && editorKinds.includes(item.kind));
   return { bindings, writerSkills, used, skipped, conflicts };
-}
-
-/** Where checkout says a cart item goes; the recipe editor applies the same rules against the live catalog. */
-export type CartDestination = 'slot' | 'writer-skill' | 'reference' | 'unused';
-
-/** The order checkout lists the destinations in. */
-export const cartDestinationOrder: readonly CartDestination[] = ['slot', 'writer-skill', 'reference', 'unused'];
-
-const slotKinds = new Set(slotSpecs.map((spec) => spec.kind));
-
-/**
- * Checkout preview of each item's destination, in cart order. Active slot kinds pin a slot; active
- * or draft non-biometric skills become writer skills (the first `WRITER_SKILLS_MAX`); everything else rides
- * along as a run reference, except biometric rows, which are never sent as references.
- */
-export function cartDestinations(cart: readonly CartItem[]): Map<string, CartDestination> {
-  const destinations = new Map<string, CartDestination>();
-  let skills = 0;
-  for (const item of cart) {
-    const active = item.status === 'active';
-    const biometric = item.sensitivity === 'biometric';
-    if (active && slotKinds.has(item.kind)) destinations.set(item.ref, 'slot');
-    else if ((active || item.status === 'draft') && item.kind === 'skill' && !biometric && skills < WRITER_SKILLS_MAX) {
-      skills += 1;
-      destinations.set(item.ref, 'writer-skill');
-    } else destinations.set(item.ref, biometric ? 'unused' : 'reference');
-  }
-  return destinations;
-}
-
-/** Cart items a run can take as references: everything not pinned in the recipe, never biometric. */
-export function runReferencesFromCart(cart: readonly CartItem[], pinnedRefs: ReadonlySet<string>): string[] {
-  return cart.filter((item) => item.sensitivity !== 'biometric' && !pinnedRefs.has(item.ref)).map((item) => item.ref);
 }

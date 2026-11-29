@@ -103,6 +103,14 @@ export const SessionReportSchema = z
           .strict(),
       )
       .max(100),
+    /**
+     * Items the session could not use, each with why (ADR 0013 phase 6). Never a way out: an item
+     * here still stops the delivery, and the owner reads the reason before deciding.
+     */
+    unused: z
+      .array(z.object({ ref: AssetRefSchema, why: z.string().trim().min(3).max(600) }).strict())
+      .max(100)
+      .default([]),
     notes: z.string().max(4000),
   })
   .strict();
@@ -115,6 +123,11 @@ export type SessionReport = z.infer<typeof SessionReportSchema>;
 export function unusedItems(manifest: Pick<SessionManifest, 'items'>, report: Pick<SessionReport, 'used'>): SessionManifestItem[] {
   const used = new Set(report.used.map((entry) => entry.ref));
   return manifest.items.filter((item) => !used.has(item.ref));
+}
+
+/** Why the session says it could not use an item, or null when it gave no reason. */
+export function unusedReasonOf(report: Pick<SessionReport, 'unused'> | null, ref: string): string | null {
+  return report?.unused.find((entry) => entry.ref === ref)?.why ?? null;
 }
 
 /** Narration lines of a script, scene by scene, with silent scenes left out. */

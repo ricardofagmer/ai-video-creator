@@ -82,8 +82,17 @@ export const PromptVariableSchema = z.discriminatedUnion('type', [
 ]);
 export type PromptVariable = z.infer<typeof PromptVariableSchema>;
 
+/**
+ * Who a prompt is written for (ADR 0013): `internal-agent` texts name the fields of an agent packet
+ * (`WriterPacket.inputs...`); `claude-code` texts speak to a session with the files in front of it.
+ * Absent on prompts saved before the field existed: treated as `claude-code`.
+ */
+export const PromptAudienceSchema = z.enum(['internal-agent', 'claude-code']);
+export type PromptAudience = z.infer<typeof PromptAudienceSchema>;
+
 export const PromptDetailsSchema = z
   .object({
+    audience: PromptAudienceSchema.optional(),
     variables: z
       .array(PromptVariableSchema)
       .max(32)

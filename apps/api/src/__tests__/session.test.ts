@@ -2,11 +2,13 @@ import 'reflect-metadata';
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import { RequestMethod, type Type } from '@nestjs/common';
-import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
+import { GUARDS_METADATA, METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 import { SESSION_COOKIE_NAME } from '@studio/shared/api';
 import { AppModule } from '../app.module';
 import { IS_PUBLIC_ROUTE } from '../auth/auth.decorators';
 import { MAX_FAILED_LOGINS } from '../auth/login-throttle';
+import { InstallController } from '../install/install.controller';
+import { InstallTokenGuard } from '../install/install-token.guard';
 import {
   SENTINEL_PASSPHRASE,
   assertLeaksNothing,
@@ -151,8 +153,21 @@ describe('api session: every guarded route needs a session (ticket 09 AC1, CR11)
     assert.ok(appControllers.length >= 20, `found ${appControllers.length} controllers`);
   });
 
-  it('marks exactly GET /health and POST /auth/login public (criterion 27)', () => {
-    assert.deepEqual(appRoutes.filter((row) => row.isPublic).map((row) => row.route).sort(), ['GET /health', 'POST /auth/login']);
+  it('marks exactly GET /health, POST /auth/login and the three install routes of ADR 0010 public (criterion 27)', () => {
+    // ADR 0010 amends criterion 27 for the installer: presence is public, pair needs the one-time
+    // code, status needs a portal token. Any other public route is a new hole and fails here.
+    assert.deepEqual(appRoutes.filter((row) => row.isPublic).map((row) => row.route).sort(), [
+      'GET /health',
+      'GET /install/presence',
+      'GET /install/status',
+      'POST /auth/login',
+      'POST /install/pair',
+    ]);
+  });
+
+  it('keeps GET /install/status behind the portal token guard although it skips the session', () => {
+    const guards: unknown = Reflect.getMetadata(GUARDS_METADATA, InstallController.prototype.status);
+    assert.ok(Array.isArray(guards) && guards.includes(InstallTokenGuard), 'InstallTokenGuard on GET /install/status');
   });
 
   it('answers 401 auth/unauthenticated on every guarded route without a cookie, before any handler runs', async () => {

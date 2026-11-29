@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { IsoDateTimeSchema, RelativePathSchema, RunIdSchema } from '../common/ids';
 import { AssetIdSchema, AssetRefSchema } from '../catalog/asset-kind';
 import { BriefSchema } from '../recipes/brief';
+import { OrderRoleChoicesSchema } from '../orders/video-order';
 import { RecipePinSchema, RecipeRefSchema } from '../recipes/recipe';
 import { ApprovalFileSchema, GateDecisionSchema } from '../run-format/approval';
 import { RunEventSchema } from '../run-format/events';
@@ -20,9 +21,15 @@ export const CreateRunRequestSchema = z
     recipeRef: RecipeRefSchema,
     brief: BriefSchema,
     references: z.array(AssetRefSchema).max(50).optional(),
+    /** The owner's role for some references (ADR 0013 phase 4); each key must be one of `references`. */
+    roles: OrderRoleChoicesSchema.optional(),
     title: z.string().trim().min(1).max(200).optional(),
   })
-  .strict();
+  .strict()
+  .refine((request) => Object.keys(request.roles ?? {}).every((ref) => (request.references ?? []).includes(ref)), {
+    message: 'a role is given only to a reference of the run',
+    path: ['roles'],
+  });
 export type CreateRunRequest = z.infer<typeof CreateRunRequestSchema>;
 
 /** `POST /runs` (201) and `POST /runs/:runId/start` (200, `draft` -> `pending`). */

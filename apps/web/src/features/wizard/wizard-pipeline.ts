@@ -1,8 +1,9 @@
 import { type AssetVersionView } from '@studio/shared/api';
 import { type AssetKind } from '@studio/shared/catalog';
+import { routeOrder, type OrderRoleChoices } from '@studio/shared/orders';
 import { isSiteReference } from '@/features/catalog/site-link-draft';
 import { type PipelineItem } from './wizard-draft';
-import { type WizardChoices, type WizardSlot } from './wizard-recipe';
+import { type WizardChoices } from './wizard-recipe';
 
 /** C10 `CreateRunRequest.references` holds at most 50 refs; references and pipeline items share them. */
 export const MAX_RUN_ITEMS = 50;
@@ -31,24 +32,15 @@ export function versionInPipelineTab(tab: PipelineTab, version: AssetVersionView
   return tab !== 'sites' || isSiteReference(version);
 }
 
-/** Kinds that also fill a preset pin when the owner left that pin as the preset has it. */
-const pinOfKind: Partial<Record<AssetKind, WizardSlot>> = {
-  template: 'template',
-  'brand-kit': 'brand-kit',
-  music: 'music',
-};
-
 /**
- * The step 3 choices with the pins the pipeline items imply: the first template, brand kit and
- * music added become the preset's pins unless the owner chose that slot in "Voice and style".
+ * The step 3 choices with the pins the pipeline items imply, by the order's one rule
+ * (`routeOrder`): a template, brand kit, voice or music added once becomes the preset's pin unless
+ * the owner chose that slot in "Voice and style". Two of one kind pin neither; the review shows the
+ * conflict instead of a silent winner.
  */
-export function choicesWithPipelinePins(choices: WizardChoices, items: readonly PipelineItem[]): WizardChoices {
-  const implied: Partial<Record<WizardSlot, string>> = {};
-  for (const item of items) {
-    const slot = pinOfKind[item.kind];
-    if (slot !== undefined && implied[slot] === undefined) implied[slot] = item.ref;
-  }
-  return { ...implied, ...choices };
+export function choicesWithPipelinePins(choices: WizardChoices, items: readonly PipelineItem[], roles: OrderRoleChoices = {}): WizardChoices {
+  const rows = items.map((item) => ({ ...item, status: item.status ?? 'active', sensitivity: item.sensitivity ?? 'normal' }));
+  return { ...routeOrder(rows, roles).pins, ...choices };
 }
 
 /** Every ref the run takes: the references, then the pipeline items, once each and at most 50. */

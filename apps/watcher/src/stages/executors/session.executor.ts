@@ -10,6 +10,7 @@ import {
   renderMissingItemsPrompt,
   sessionPackagePaths,
   unusedItems,
+  unusedReasonOf,
   type OrderConflict,
   type SessionReport,
   type SessionScript,
@@ -46,7 +47,9 @@ const texts = {
   notInstalledWhatToDo: 'Instale o Claude Code e entre na sua conta, ou defina ENGINEOS_VIDEO_CREATOR_CLAUDE_BIN com o caminho dele, e retome a execução.',
   noScript: 'A sessão terminou sem um output/script.json válido, mesmo depois de uma segunda chance.',
   noVideo: 'A sessão terminou sem output/final.mp4 ou sem um output/report.json válido.',
-  unused: (names: readonly string[]): string => `O vídeo não usa todos os itens do pedido, mesmo depois de uma segunda chance: ${names.join(', ')}.`,
+  unused: (items: readonly { name: string; why: string | null }[]): string =>
+    `O vídeo não usa todos os itens do pedido, mesmo depois de uma segunda chance: ${items.map((item) => (item.why === null ? `${item.name} (a sessão não disse por quê)` : `${item.name} (motivo da sessão: ${item.why})`)).join('; ')}.`,
+  denied: (tool: string, attempt: string): string => `Claude Code: comando negado pela lista fechada (${tool})${attempt === '' ? '' : `: ${attempt}`}.`,
   unusedWhatToDo: 'Abra o pacote da sessão, veja o relatório e decida: retome para tentar de novo ou tire esses itens do pedido.',
   invalidOutput: 'Corrija o que a sessão deixou no pacote ou retome a execução para tentar de novo.',
 };
@@ -129,6 +132,8 @@ export class SessionExecutor extends BaseStageExecutor {
       if (outcome.status === 'failed') return stageFailed(outcome.failure, models);
       sessionId = outcome.sessionId;
       await this.recordTokens(context, outcome.usage, startedAt);
+      // D2: a call outside the closed list was refused by the CLI; the owner sees each one on the timeline.
+      for (const denial of outcome.denials) context.report({ kind: 'tool', text: texts.denied(denial.tool, denial.attempt) });
       return null;
     };
 
@@ -161,7 +166,12 @@ export class SessionExecutor extends BaseStageExecutor {
       missing = delivery.status === 'ok' ? unusedItems(pkg.manifest, delivery.report) : [];
     }
     if (delivery.status === 'missing') return stageFailed({ class: 'retryable', kind: 'invalid-output', message: texts.noVideo }, models);
-    if (missing.length > 0) return ownerStop(texts.unused(missing.map((item) => item.name)), texts.unusedWhatToDo);
+    if (missing.length > 0) {
+      // The report still goes in the run, so the review shows what the session said about each item.
+      await outputs.writeJson('session-report', SessionReportSchema, delivery.report);
+      const { report } = delivery;
+      return ownerStop(texts.unused(missing.map((item) => ({ name: item.name, why: unusedReasonOf(report, item.ref) }))), texts.unusedWhatToDo);
+    }
 
     await outputs.adoptFile('session-video', delivery.videoPath);
     await outputs.writeJson('session-report', SessionReportSchema, delivery.report);
@@ -264,7 +274,7 @@ export class SessionExecutor extends BaseStageExecutor {
       return result;
     });
     if (rendered.status === 'failed') return stageFailed(toolFailure(rendered, context));
-    const report: SessionReport = { format: 1, renderEngine: 'mock-slate', used: refs.map((ref) => ({ ref, how: 'Simulado: o modo mock não chama o Claude Code.' })), notes: 'Simulado.' };
+    const report: SessionReport = { format: 1, renderEngine: 'mock-slate', used: refs.map((ref) => ({ ref, how: 'Simulado: o modo mock não chama o Claude Code.' })), unused: [], notes: 'Simulado.' };
     await writeFile(join(pkg.directory, sessionPackagePaths.report), `${JSON.stringify(report, null, 2)}\n`);
     await outputs.adoptFile('session-video', video);
     await outputs.writeJson('session-report', SessionReportSchema, report);
@@ -277,13 +287,13 @@ export class SessionExecutor extends BaseStageExecutor {
   private async sources(context: StageExecutionContext): Promise<PackageSource[]> {
     const sources: PackageSource[] = [];
     for (const bound of boundAssets(context)) {
-      sources.push({ ref: bound.asset.ref, slot: bound.slot, asset: bound.asset, version: await this.dependencies.catalog.version(bound.asset.ref) });
+      sources.push({ ref: bound.asset.ref, slot: bound.slot, asset: bound.asset, version: await this.dependencies.catalog.version(bound.asset.ref), chosenRole: null });
     }
     const run = await readRunFile(context.runDir);
     for (const ref of run.references) {
       const asset = context.assets.find((candidate) => candidate.ref === ref);
       if (asset === undefined || sources.some((source) => source.ref === ref)) continue;
-      sources.push({ ref, slot: null, asset, version: await this.dependencies.catalog.version(ref) });
+      sources.push({ ref, slot: null, asset, version: await this.dependencies.catalog.version(ref), chosenRole: run.roles?.[ref] ?? null });
     }
     return sources;
   }

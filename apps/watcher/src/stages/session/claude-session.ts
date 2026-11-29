@@ -36,8 +36,17 @@ export interface SessionUsage {
   cacheWriteTokens: number | null;
 }
 
+/** A tool call the CLI refused under the closed list (D2): which tool, and what it tried, cut short. */
+export interface SessionDenial {
+  tool: string;
+  attempt: string;
+}
+
+/** The most of one denied call kept for the timeline; enough to see what was tried, never a whole file. */
+const DENIAL_TEXT_MAX = 160;
+
 export type SessionTurnOutcome =
-  | { status: 'done'; sessionId: string; usage: SessionUsage; turns: number | null }
+  | { status: 'done'; sessionId: string; usage: SessionUsage; turns: number | null; denials: SessionDenial[] }
   /** The CLI could not be started: not installed, not on PATH, or not executable. */
   | { status: 'not-installed' }
   | { status: 'failed'; failure: StageFailure };
@@ -78,6 +87,11 @@ const EnvelopeSchema = z
         cache_creation_input_tokens: count.nullable().optional(),
       })
       .passthrough()
+      .optional(),
+    // Tool calls refused by the permission rules. The field may be missing on older CLIs.
+    permission_denials: z
+      .array(z.object({ tool_name: z.string().max(200), tool_input: z.unknown().optional() }).passthrough())
+      .max(500)
       .optional(),
   })
   .passthrough();
@@ -128,5 +142,15 @@ export async function runSessionTurn(request: SessionTurnRequest): Promise<Sessi
       cacheReadTokens: usage?.cache_read_input_tokens ?? null,
       cacheWriteTokens: usage?.cache_creation_input_tokens ?? null,
     },
+    denials: (envelope.permission_denials ?? []).map((denial) => ({ tool: denial.tool_name.slice(0, 60), attempt: attemptOf(denial.tool_input) })),
   };
+}
+
+/** A denied call's command or path, cut to `DENIAL_TEXT_MAX`; other inputs are named, not shown. */
+function attemptOf(input: unknown): string {
+  const field = (key: string): unknown => (typeof input === 'object' && input !== null ? Reflect.get(input, key) : undefined);
+  const text = [field('command'), field('file_path'), field('url'), field('pattern')].find((value): value is string => typeof value === 'string');
+  if (text === undefined) return '';
+  const line = text.replace(/\s+/g, ' ').trim();
+  return line.length > DENIAL_TEXT_MAX ? `${line.slice(0, DENIAL_TEXT_MAX)}…` : line;
 }

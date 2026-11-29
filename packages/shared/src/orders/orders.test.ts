@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { RecipeBaseSchema, RecipeSchema, sessionReplacedStages } from '../recipes/recipe';
 import { SessionReportSchema, SessionScriptSchema, narrationLines, unusedItems, type SessionManifest } from './session-files';
@@ -122,6 +124,21 @@ const facts: SessionPackageFacts = {
   ],
   siteAnalysis: null,
 };
+
+/**
+ * Golden files of the package text (ADR 0013 phase 3): a change to what the session receives shows
+ * up as a failing diff here; update `__golden__/` in the same change, so the review sees the new text.
+ */
+const GOLDEN = join(__dirname, '__golden__');
+const goldenAnalyses = facts.items.flatMap((entry) => (entry.analysis === null ? [] : [entry.analysis]));
+
+describe('session package golden files', () => {
+  it('renders PROMPT.md, CLAUDE.md and manifest.json exactly as the golden files', () => {
+    assert.equal(renderSessionPrompt(facts), readFileSync(join(GOLDEN, 'PROMPT.md'), 'utf8'));
+    assert.equal(renderSessionRules(facts), readFileSync(join(GOLDEN, 'CLAUDE.md'), 'utf8'));
+    assert.equal(`${JSON.stringify(sessionManifestOf(facts, goldenAnalyses), null, 2)}\n`, readFileSync(join(GOLDEN, 'manifest.json'), 'utf8'));
+  });
+});
 
 describe('session package text', () => {
   it('lists every item with its required use instruction', () => {
@@ -285,4 +302,28 @@ describe('package placement and preview', () => {
     assert.ok(preview.prompt.includes('Open with the result.'));
     assert.equal(preview.facts.items.length, 2);
   });
+
+  it("follows the owner's role for a run item and tells the session when a prompt was written for an agent", () => {
+    const preview = previewSession({
+      runId: 'preview',
+      brief: facts.brief,
+      format: facts.format,
+      siteAnalysis: false,
+      sources: [
+        { ref: 'logo@2', slot: null, version: { ...versionOf('logo', 'image'), details: { width: 10, height: 10, purpose: 'logo' } }, text: null, hasAnalysis: false, chosenRole: 'style-reference' },
+        {
+          ref: 'writer@2',
+          slot: null,
+          version: { ...versionOf('writer', 'prompt', { mimeType: 'text/markdown' }), details: { audience: 'internal-agent', variables: [] } },
+          text: 'Cite each claimId.',
+          hasAnalysis: false,
+        },
+      ],
+    });
+    assert.equal(preview.status, 'ready');
+    if (preview.status !== 'ready') return;
+    assert.equal(preview.facts.items.find((entry) => entry.ref === 'logo@2')?.files[0], 'assets/references/logo-v2.png');
+    assert.match(preview.facts.items.find((entry) => entry.ref === 'writer@2')?.instruction ?? '', /written for an internal agent/);
+  });
 });
+

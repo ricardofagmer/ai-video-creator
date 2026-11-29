@@ -5,6 +5,7 @@
   "tags": ["prompt", "director", "scenes"],
   "textFile": "director-prompt.md",
   "mimeType": "text/markdown",
+  "audience": "internal-agent",
   "variables": [
     { "name": "scriptSceneIds", "type": "string-list", "description": "sceneId of each DirectorPacket.inputs.script.scenes entry; one visual per scene, same order.", "required": true, "default": null },
     { "name": "captureIds", "type": "string-list", "description": "captureId of each DirectorPacket.inputs.capturesIndex entry; empty when nothing was captured.", "required": true, "default": null },

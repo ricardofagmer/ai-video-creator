@@ -8,7 +8,7 @@ import { CompositionConflictList } from '@/features/common/components/Compositio
 import { RunInstructionsField } from '@/features/runs/components/RunInstructionsField';
 import { VoiceSampleButton } from '@/features/voices/components/VoiceSampleButton';
 import { useWebMessages } from '@/lib/i18n/client';
-import { cartDestinationOrder, cartDestinations, type CartDestination } from '../cart-bindings';
+import { cartGroupOrder, cartPlacements, type CartGroup, type CartPlacement } from '../cart-bindings';
 import { cartInstructionsActions, useCartInstructions } from '../cart-instructions-store';
 import { type CartItem } from '../cart-store';
 import styles from './CartButton.module.css';
@@ -16,11 +16,10 @@ import { CartSourceUrlField } from './CartSourceUrlField';
 
 type SectionTone = 'slot' | 'skill' | 'reference' | 'unused' | 'site' | 'instructions' | 'prompt';
 
-const destinationLook: Record<CartDestination, { icon: IconName; tone: SectionTone }> = {
-  slot: { icon: 'columns', tone: 'slot' },
-  'writer-skill': { icon: 'sparkles', tone: 'skill' },
-  reference: { icon: 'folder', tone: 'reference' },
-  unused: { icon: 'help-circle', tone: 'unused' },
+const groupLook: Record<CartGroup, { icon: IconName; tone: SectionTone }> = {
+  pin: { icon: 'columns', tone: 'slot' },
+  item: { icon: 'folder', tone: 'reference' },
+  excluded: { icon: 'help-circle', tone: 'unused' },
 };
 
 interface CartCheckoutGroupsProps {
@@ -31,12 +30,14 @@ interface CartCheckoutGroupsProps {
   conflictListId: string;
 }
 
-/** Checkout body of the cart dialog: conflicts first, then where each item goes, the site, the instructions and what happens to the order (ADR 0013). */
+/** Checkout body of the cart dialog: conflicts first, then each item's place in the order, the site, the instructions and what happens to the order (ADR 0013). */
 export function CartCheckoutGroups({ cart, conflicts, conflictListId }: CartCheckoutGroupsProps): ReactElement {
   const t = useWebMessages();
   const texts = t.cart;
   const instructions = useCartInstructions();
-  const destinations = cartDestinations(cart);
+  const placementText = (placement: CartPlacement | undefined): string =>
+    placement === undefined ? '' : placement.group === 'excluded' ? texts.exclusions[placement.reason] : texts.roles[placement.role];
+  const placements = cartPlacements(cart);
   return (
     <div className={styles.groups}>
       <header className={styles.checkoutHeader}>
@@ -47,19 +48,19 @@ export function CartCheckoutGroups({ cart, conflicts, conflictListId }: CartChec
         <span className={styles.sectionCount}>{texts.itemCount(cart.length)}</span>
       </header>
       <CompositionConflictList conflicts={conflicts} id={conflictListId} />
-      {cartDestinationOrder.map((destination) => {
-        const items = cart.filter((item) => destinations.get(item.ref) === destination);
+      {cartGroupOrder.map((group) => {
+        const items = cart.filter((item) => placements.get(item.ref)?.group === group);
         if (items.length === 0) return null;
-        const look = destinationLook[destination];
+        const look = groupLook[group];
         return (
-          <CheckoutSection key={destination} icon={look.icon} tone={look.tone} title={texts.destinations[destination]} count={items.length} defaultOpen>
-            <p className="caption">{texts.destinationHints[destination]}</p>
+          <CheckoutSection key={group} icon={look.icon} tone={look.tone} title={texts.groups[group]} count={items.length} defaultOpen>
+            <p className="caption">{texts.groupHints[group]}</p>
             <ul className={styles.compactList}>
               {items.map((item) => (
                 <li key={item.ref} className={styles.compactItem}>
                   <span>{item.name}</span>
                   <span className={styles.compactAside}>
-                    <span className="caption">{t.catalog.kinds[item.kind]}</span>
+                    <span className="caption">{placementText(placements.get(item.ref))}</span>
                     {item.voice === true && <CartVoiceSample item={item} />}
                   </span>
                 </li>

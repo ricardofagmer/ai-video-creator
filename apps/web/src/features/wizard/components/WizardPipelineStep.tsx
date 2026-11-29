@@ -3,6 +3,7 @@
 import { type AssetVersionView } from '@studio/shared/api';
 import { formatAssetRef } from '@studio/shared/catalog';
 import { Alert, Button, Card, EmptyState, Spinner, useI18n } from '@studio/ui';
+import { orderRoleOf } from '@studio/shared/orders';
 import { useEffect, useState, type ReactElement } from 'react';
 import { listedAssetStatuses } from '@/features/catalog/discontinue-asset';
 import { describeApiError } from '@/features/common/api-error-text';
@@ -64,7 +65,7 @@ export function WizardPipelineStep({ items, referenceCount, onChange }: WizardPi
     const ref = formatAssetRef({ assetId: version.id, version: version.version });
     if (full || addedRefs.includes(ref)) return;
     setNames((previous) => ({ ...previous, [ref]: version.name }));
-    onChange([...items, { ref, kind: version.kind }]);
+    onChange([...items, { ref, kind: version.kind, status: version.status, sensitivity: version.sensitivity, role: orderRoleOf(version) }]);
   }
 
   function remove(ref: string): void {

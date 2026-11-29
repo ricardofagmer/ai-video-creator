@@ -1,15 +1,12 @@
-import { AssetKindSchema, AssetRefSchema, MusicCategoryListSchema, type AssetKind } from '@studio/shared/catalog';
-import { BRIEF_INSTRUCTIONS_MAX, RecipeRefSchema, type MusicChoice } from '@studio/shared/recipes';
-import { z } from 'zod';
+import { type AssetKind, type AssetStatus, type Sensitivity } from '@studio/shared/catalog';
+import { OrderDraftSchema, type OrderDraft, type OrderRole, type OrderRoleChoices } from '@studio/shared/orders';
+import { type MusicChoice } from '@studio/shared/recipes';
 import { type NewRunFormValues } from '@/features/runs/new-run-model';
-import { draftSteps, type DraftStep } from './wizard-steps';
+import { type DraftStep } from './wizard-steps';
 import { type WizardChoices } from './wizard-recipe';
 
 /** sessionStorage key of the answers of steps 0 to 4 (guided-creation spec section 5). */
 export const WIZARD_STORAGE_KEY = 'studio.wizard.v1';
-
-/** C10 `CreateRunRequest.references` holds at most 50 refs (the picker's own bound). */
-const MAX_DRAFT_REFERENCES = 50;
 
 /** A recipe version "Iniciar" already saved for these pins, reused when the run creation is retried. */
 export interface SavedComposition {
@@ -21,6 +18,11 @@ export interface SavedComposition {
 export interface PipelineItem {
   ref: string;
   kind: AssetKind;
+  /** Absent on rows added before the order routed them: read as an active, normal version. */
+  status?: AssetStatus;
+  sensitivity?: Sensitivity;
+  /** The version's default role (ADR 0013 phase 2). */
+  role?: OrderRole;
 }
 
 /** What the owner answered so far; nothing here is a secret, and the api validates all of it again. */
@@ -34,47 +36,13 @@ export interface WizardDraft {
   choices: WizardChoices;
   /** "Choose the song" or "AI decides" with its categories; null keeps the base preset's choice. */
   musicChoice: MusicChoice | null;
+  /** The owner's role for some items, by ref (ADR 0013 phase 4); absent refs keep their default role. */
+  roles: OrderRoleChoices;
   saved: SavedComposition | null;
 }
 
-const refOrEmpty = z.union([z.literal(''), AssetRefSchema]);
-
-const MusicChoiceDraftSchema = z.discriminatedUnion('mode', [
-  z.object({ mode: z.literal('track') }).strict(),
-  z.object({ mode: z.literal('auto'), categories: MusicCategoryListSchema }).strict(),
-]);
-
-// Loose upper bounds: they only keep a tampered or stale entry from growing the page; the
-// brief's own rules are checked by `buildBrief` and by the api.
-const WizardDraftSchema = z
-  .object({
-    step: z.enum(draftSteps),
-    values: z
-      .object({
-        recipeRef: z.union([z.literal(''), RecipeRefSchema]),
-        topic: z.string().max(1000),
-        sourceUrl: z.string().max(4096),
-        // Drafts saved before the question existed have no key: the owner answers it on the way.
-        siteCapture: z.enum(['', 'use', 'skip']).default(''),
-        keyMessages: z.string().max(8000),
-        targetDurationSec: z.string().max(10),
-      })
-      .strict(),
-    instructions: z.string().max(BRIEF_INSTRUCTIONS_MAX),
-    references: z.array(AssetRefSchema).max(MAX_DRAFT_REFERENCES),
-    // Drafts saved before the pipeline step existed have no key: they start with none.
-    pipelineItems: z
-      .array(z.object({ ref: AssetRefSchema, kind: AssetKindSchema }).strict())
-      .max(MAX_DRAFT_REFERENCES)
-      .default([]),
-    choices: z
-      .object({ voice: refOrEmpty.optional(), template: refOrEmpty.optional(), 'brand-kit': refOrEmpty.optional(), music: refOrEmpty.optional() })
-      .strict(),
-    // Drafts saved before the music choice existed have no key: they keep the preset's choice.
-    musicChoice: MusicChoiceDraftSchema.nullable().default(null),
-    saved: z.object({ key: z.string().max(2000), ref: RecipeRefSchema }).strict().nullable(),
-  })
-  .strict();
+/** The api keeps the same shape with the order (ADR 0013 phase 1), so one schema checks both copies. */
+const WizardDraftSchema = OrderDraftSchema;
 
 export function emptyDraft(recipeRef: string): WizardDraft {
   return {
@@ -85,8 +53,19 @@ export function emptyDraft(recipeRef: string): WizardDraft {
     pipelineItems: [],
     choices: {},
     musicChoice: null,
+    roles: {},
     saved: null,
   };
+}
+
+/**
+ * The draft as the api keeps it: null when nothing was answered yet, or when a field holds a value
+ * the api would refuse (it then stays in the browser copy only).
+ */
+export function orderDraftOf(draft: WizardDraft): OrderDraft | null {
+  if (JSON.stringify(draft) === JSON.stringify(emptyDraft(''))) return null;
+  const parsed = WizardDraftSchema.safeParse(draft);
+  return parsed.success ? parsed.data : null;
 }
 
 /** The stored text as a draft, or null when it is absent, not JSON or not a draft of this version. */

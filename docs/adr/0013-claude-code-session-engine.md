@@ -1,7 +1,7 @@
 # 0013. The watcher runs one Claude Code session per video, over a package built from one video order
 
 Date: 2026-11-29
-Status: accepted (owner, 2026-11-29). Implementation pending (see the plan in
+Status: accepted (owner, 2026-11-29). Partly implemented (phases 0 to 4 done, 5 built, 6 in part; see the status table in
 `docs/specs/2026-11-29-video-order-and-claude-code-session-design.md`).
 
 Decider: Ricardo Fagmer. Sources: the owner's request of 2026-11-29 ("a pipeline where I add
@@ -81,8 +81,6 @@ Supersedes ADR 0002 once phase 6 of the plan lands. Amends ADR 0011 and PRD 0001
   audio in the mix, skill loaded in the stream) and shows the rest in the review with the quoted
   passage.
 - Rollback until phase 6: the five-agent engine keeps running behind the existing settings.
-</content>
-</invoke>
 
 ## Implementation notes (2026-11-29, first slice)
 
@@ -134,3 +132,22 @@ What the first slice built, and where it differs from the decisions above:
   watcher uses (`previewSession`, `packagePathOf`, `packageItemOf`), so the paths and the wording
   match the package. Files are copied, and the texts of site and text references read, only when
   the run starts.
+
+## Implementation notes (2026-11-29, fourth slice)
+
+- **One routing rule on every screen (phase 2).** `routeOrder` wraps `resolveOrder` with the
+  owner's role choices and answers pins, references, exclusions and conflicts. Checkout groups
+  items as "fixed in the video", "used in the video" and "left out" with the reason. A test in
+  `apps/web` fails when a cart, wizard or run screen tests an item's status or sensitivity itself.
+- **Draft on the server (phase 1).** The wizard's answers live with the active order
+  (`PUT /orders/active/draft`); the cart PUT and the draft PUT each keep the other's part.
+- **Roles (phase 4).** A run item may take a second role where it fits (still or style, bed or
+  effect, instructions or source text). The choice travels in `run.json` `roles`; a recipe slot's
+  role never changes.
+- **Package place (phase 3).** The package is built by the watcher, per stage attempt, under
+  `handoffs/<runId>/<NN>-session-a<attempt>/`, not under an order id: a run is the unit the
+  watcher retries and the review shows. Golden files pin `PROMPT.md`, `CLAUDE.md` and `manifest.json`.
+- **Denials and reasons (phases 5 and 6).** Tool calls the closed list refused, as the CLI's
+  `permission_denials` reports them, are put on the run timeline (tool and a 160-character cut of
+  the command or path). `report.json` may list `unused` items with a reason; that still stops
+  the delivery, and the owner's stop quotes it. The five agents stay until a real run succeeds.

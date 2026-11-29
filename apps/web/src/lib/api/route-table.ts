@@ -45,6 +45,7 @@ const rows: readonly RouteRow[] = [
   // ADR 0013 phase 1: the active video order (cart items, checkout instructions and site).
   { id: 'orders.active', method: 'GET', pattern: 'orders/active' },
   { id: 'orders.save-active', method: 'PUT', pattern: 'orders/active', body: 'json' },
+  { id: 'orders.save-draft', method: 'PUT', pattern: 'orders/active/draft', body: 'json' },
   { id: 'catalog.search', method: 'GET', pattern: 'catalog/assets', query: true },
   { id: 'catalog.create', method: 'POST', pattern: 'catalog/assets', body: 'multipart' },
   // Rev 4 (SPEC 0002 section 13.2): JSON only; the api validates the path and never returns it for biometric rows.

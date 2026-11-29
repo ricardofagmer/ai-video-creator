@@ -2,7 +2,7 @@
 export const cartPtBR = {
   button: 'Carrinho',
   buttonWithCount: (count: number): string => (count === 1 ? 'Carrinho, 1 item' : `Carrinho, ${count} itens`),
-  add: 'Adicionar ao carrinho',
+  add: 'Adicionar ao pedido',
   added: 'No carrinho',
   addHidden: (name: string): string => `Adicionar ${name} ao carrinho`,
   removeHidden: (name: string): string => `Tirar ${name} do carrinho`,
@@ -19,27 +19,41 @@ export const cartPtBR = {
   closeHidden: 'Fechar o carrinho',
   newRecipe: 'Criar preset com o carrinho',
   existingRecipe: 'Usar num preset existente',
-  notActive: 'versão não ativa: vai como referência do vídeo',
-  biometric: 'biométrico: não entra como referência',
   checkout: 'Finalizar',
   checkoutTitle: 'Finalizar o carrinho',
   checkoutDescription: 'Veja para onde vai cada item e crie o preset com tudo.',
   back: 'Voltar aos itens',
-  destinations: {
-    slot: 'Vínculos do preset',
-    'writer-skill': 'Skills do roteirista',
-    reference: 'Referências do vídeo',
-    unused: 'Fica de fora',
+  /** Checkout groups, from the order's one rule (ADR 0013 phase 2). */
+  groups: {
+    pin: 'Fixos no vídeo',
+    item: 'Usados no vídeo',
+    excluded: 'Ficam de fora',
   },
-  destinationHints: {
-    slot: 'Template, voz, kit de marca, música e prompts vão para os vínculos.',
-    'writer-skill': 'Cada skill vai para o roteirista como um bloco próprio.',
-    reference: 'Imagens, efeitos, vídeos de referência e versões não ativas entram no pedido; na receita Claude Code todos são usados.',
-    unused: 'Itens biométricos não entram como referência.',
+  groupHints: {
+    pin: 'Template, voz, kit de marca e música entram uma vez cada: são os vínculos do vídeo.',
+    item: 'Cada item entra no pedido e é obrigatório: o vídeo precisa usar todos.',
+    excluded: 'Estes itens não entram no vídeo.',
   },
-  skill: 'vai para o roteirista',
-  /** One or two words on a cart tile; the full sentence is its tooltip. */
-  tags: { recipe: 'preset', writer: 'roteirista', reference: 'referência', notActive: 'não ativa', unused: 'de fora' },
+  /** How the session is told to use an item; the owner can change some at the wizard's review. */
+  roles: {
+    template: 'template',
+    voice: 'voz',
+    'brand-kit': 'kit de marca',
+    music: 'trilha',
+    sound: 'efeito sonoro',
+    skill: 'skill',
+    prompt: 'instruções',
+    visual: 'imagem na tela',
+    'style-reference': 'referência de estilo',
+    site: 'site',
+    'reference-text': 'texto de apoio',
+    model: 'modelo',
+  },
+  exclusions: {
+    inactive: 'versão descontinuada',
+    biometric: 'biométrico: só entra como a voz do vídeo',
+  },
+  tags: { pin: 'fixo', item: 'usado', excluded: 'de fora' },
   recipe: {
     apply: 'Aplicar o carrinho',
     applied: (count: number): string => (count === 1 ? '1 item do carrinho foi vinculado. Ajuste os vínculos se quiser.' : `${count} itens do carrinho foram vinculados. Ajuste os vínculos se quiser.`),

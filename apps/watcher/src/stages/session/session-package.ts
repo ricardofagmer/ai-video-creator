@@ -7,7 +7,8 @@ import {
   includedItems,
   isInlineItem,
   isInlineTextMime,
-  orderRoleOf,
+  itemRoleOf,
+  type OrderRole,
   packageItemOf,
   referenceAnalysisPathOf,
   renderSessionPrompt,
@@ -40,6 +41,8 @@ export interface PackageSource {
   slot: string | null;
   asset: ResolvedAsset;
   version: AssetVersion;
+  /** The owner's role for a run reference (run.json `roles`); null: the default. */
+  chosenRole: OrderRole | null;
 }
 
 export interface SessionPackage {
@@ -117,7 +120,7 @@ export async function buildSessionPackage(input: PackageInput): Promise<PackageO
   const candidates = input.sources.map((source) => ({
     ref: source.ref,
     kind: source.version.kind,
-    role: orderRoleOf(source.version, source.slot),
+    role: itemRoleOf(source.version, source.slot, source.chosenRole),
     status: source.version.status,
     sensitivity: source.asset.sensitivity,
     source,

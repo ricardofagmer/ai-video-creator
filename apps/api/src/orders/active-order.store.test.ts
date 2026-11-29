@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import { DataHome } from '@studio/core/paths';
-import { SaveActiveOrderRequestSchema, emptyActiveOrder } from '@studio/shared/orders';
+import { OrderDraftSchema, SaveActiveOrderRequestSchema, emptyActiveOrder } from '@studio/shared/orders';
 import { ACTIVE_ORDER_FILE, ActiveOrderStore } from './active-order.store';
 
 /* ADR 0013 phase 1: the active order lives in one api-written file of the data home. */
@@ -36,6 +36,27 @@ describe('ActiveOrderStore', () => {
     assert.equal(saved.updatedAt, '2026-11-29T12:00:00.000Z');
     assert.deepEqual(await store.read(), saved);
     assert.ok((await readFile(join(root, ACTIVE_ORDER_FILE), 'utf8')).includes('"logo@1"'));
+  });
+
+  it('keeps the wizard draft when the cart is saved, and the cart when the draft is saved (phase 1)', async () => {
+    const draft = OrderDraftSchema.parse({
+      step: 'review',
+      values: { recipeRef: '', topic: 'Launch day', sourceUrl: '', siteCapture: '', keyMessages: '', targetDurationSec: '30' },
+      instructions: '',
+      references: ['logo@1'],
+      choices: {},
+      musicChoice: { mode: 'track' },
+      roles: { 'logo@1': 'style-reference' },
+      saved: null,
+    });
+    await store.saveDraft(draft, new Date('2026-11-29T12:00:00.000Z'));
+    const cart = SaveActiveOrderRequestSchema.parse({ items: [{ ref: 'logo@1', name: 'Logo', kind: 'image', status: 'active', sensitivity: 'normal', role: 'visual' }], instructions: '', siteUrl: null });
+    await store.save(cart, new Date('2026-11-29T12:01:00.000Z'));
+    assert.deepEqual((await store.read()).draft, draft);
+    await store.saveDraft(null, new Date('2026-11-29T12:02:00.000Z'));
+    const after = await store.read();
+    assert.equal(after.draft, null);
+    assert.deepEqual(after.items, cart.items);
   });
 
   it('reads a file that no longer validates as the empty order', async () => {

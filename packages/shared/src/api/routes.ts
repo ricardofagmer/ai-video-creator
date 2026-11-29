@@ -209,6 +209,7 @@ export const apiRouteSegments = {
 export const apiPaths = {
   health: (): string => '/health',
   activeOrder: (): string => '/orders/active',
+  activeOrderDraft: (): string => '/orders/active/draft',
   login: (): string => '/auth/login',
   logout: (): string => '/auth/logout',
   session: (): string => '/auth/session',

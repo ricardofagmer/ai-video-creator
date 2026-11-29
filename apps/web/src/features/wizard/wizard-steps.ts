@@ -1,3 +1,4 @@
+import { ORDER_DRAFT_STEPS } from '@studio/shared/orders';
 import { type CompositionConflict } from '@studio/shared/recipes';
 import { type RunState } from '@studio/shared/run-format';
 import { hasReview } from '@/features/runs/run-labels';
@@ -7,7 +8,7 @@ export const wizardSteps = ['idea', 'references', 'pipeline', 'recipe', 'style',
 export type WizardStep = (typeof wizardSteps)[number];
 
 /** Steps answered in the browser before the run exists; the draft remembers only these. */
-export const draftSteps = ['idea', 'references', 'pipeline', 'recipe', 'style', 'review'] as const satisfies readonly WizardStep[];
+export const draftSteps = ORDER_DRAFT_STEPS satisfies readonly WizardStep[];
 export type DraftStep = (typeof draftSteps)[number];
 
 export function stepNumber(step: WizardStep): number {

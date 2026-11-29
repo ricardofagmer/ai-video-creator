@@ -102,7 +102,7 @@ export function WizardFlow({ recipes, options }: WizardFlowProps): ReactElement 
 
   const base = recipes.find((view) => view.ref === draft.values.recipeRef);
   // Templates, brand kits and music added in "Add to pipeline" fill the preset pins the owner left alone.
-  const pinnedDraft = { ...draft, choices: choicesWithPipelinePins(draft.choices, draft.pipelineItems) };
+  const pinnedDraft = { ...draft, choices: choicesWithPipelinePins(draft.choices, draft.pipelineItems, draft.roles) };
   const review = reviewOf(pinnedDraft, recipes, options, t.runs.brief.errors);
 
   function goTo(step: DraftStep): void {
@@ -184,6 +184,7 @@ export function WizardFlow({ recipes, options }: WizardFlowProps): ReactElement 
       brief: review.brief.brief,
       instructions: draft.instructions,
       references: runReferencesOf(draft.references, draft.pipelineItems),
+      roles: draft.roles,
       saved: draft.saved,
     });
     if (outcome.kind === 'started' || outcome.kind === 'start-failed') {
@@ -270,6 +271,7 @@ export function WizardFlow({ recipes, options }: WizardFlowProps): ReactElement 
         {draft.step === 'style' && base === undefined && <Alert variant="warning">{texts.recipe.required}</Alert>}
         {draft.step === 'review' && review.kind === 'ready' && (
           <WizardReviewStep
+            onRoleChange={(ref, role) => update((current) => ({ ...current, roles: { ...current.roles, [ref]: role } }))}
             review={review}
             draft={pinnedDraft}
             options={options}

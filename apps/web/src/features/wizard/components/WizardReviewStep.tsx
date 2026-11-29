@@ -1,5 +1,6 @@
 'use client';
 
+import { type OrderRole } from '@studio/shared/orders';
 import { usesSessionStage, type CompositionConflict, type Recipe } from '@studio/shared/recipes';
 import { Alert, Button, Card, DescriptionList, useI18n, type DescriptionItem } from '@studio/ui';
 import { type ReactElement } from 'react';
@@ -32,6 +33,8 @@ interface WizardReviewStepProps {
   failure: string | null;
   onEdit: (step: DraftStep) => void;
   onStart: () => void;
+  /** The owner gave a run item another role (ADR 0013 phase 4). */
+  onRoleChange: (ref: string, role: OrderRole) => void;
 }
 
 type ReviewTexts = WebMessages['wizard']['review'];
@@ -62,7 +65,7 @@ function autoMusicLabel(recipe: Pick<Recipe, 'graph'>, texts: WebMessages['catal
  * with a way back to the step that fixes each, and "Iniciar", disabled while any is left.
  */
 export function WizardReviewStep(props: WizardReviewStepProps): ReactElement {
-  const { review, draft, options, serverConflicts, starting, failure, onEdit, onStart } = props;
+  const { review, draft, options, serverConflicts, starting, failure, onEdit, onStart, onRoleChange } = props;
   const t = useWebMessages();
   const { ui } = useI18n();
   const texts = t.wizard.review;
@@ -118,6 +121,8 @@ export function WizardReviewStep(props: WizardReviewStepProps): ReactElement {
             ...composed.recipe.bindings.map((binding) => ({ ref: binding.ref, slot: binding.slot })),
             ...runReferencesOf(draft.references, draft.pipelineItems).map((ref) => ({ ref, slot: null })),
           ]}
+          roles={draft.roles}
+          onRoleChange={onRoleChange}
         />
       )}
       {briefErrors.length > 0 && (

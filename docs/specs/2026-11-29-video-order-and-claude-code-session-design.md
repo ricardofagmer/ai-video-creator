@@ -87,6 +87,21 @@ Every phase ends with its tests run.
    and shows in the review with the reason, nothing imports the five agents, and CI runs the web
    tests.
 
+## Status (2026-11-29, after the fourth slice)
+
+| Phase | State | What is in `main` | What is missing |
+|---|---|---|---|
+| 0 | Done | ADR 0013, glossary, ADR 0011 accepted, cart spec corrected | — |
+| 1 | Done | `GET`/`PUT /orders/active` and `PUT /orders/active/draft` keep the cart items (with their default role), the checkout texts and the wizard's draft (brief, references, pins, music choice, roles) in `<data home>/orders/active.json`; each PUT keeps the other's part; the browser copies are caches | A JSON file stands in for a Prisma table (one order per studio) |
+| 2 | Done | `routeOrder` (`packages/shared/src/orders/order-items.ts`, over `resolveOrder`) decides pins, references, exclusions and conflicts for checkout, cart tiles, the wizard (cart seed and pipeline pins), the new-run form and the recipe editor's fill; `cartConflicts` and the destination rules are gone; a boundary test in `apps/web` fails on a screen that routes by status or sensitivity | — |
+| 3 | Done | Package built by the watcher with every item in `PROMPT.md` (role and use instruction); golden files in `packages/shared/src/orders/__golden__/` | Lives in `apps/watcher/src/stages/session/`, folder `handoffs/<runId>/<NN>-session-a<attempt>/` (see ADR 0013, fourth slice) |
+| 4 | Done | Wizard review lists every item with its role and lets the owner change the role where an item can be used two ways; the choice travels in `CreateRunRequest.roles` and `run.json` `roles` to the package; "Adicionar ao pedido"; one "Gerar vídeo" button | — |
+| 5 | Built, not proven | Session stage end to end; refused tool calls (`permission_denials`) go on the run timeline | A real run on the Mac; `studio voice speak` and `studio render` (turns and `ffmpeg` stand in) |
+| 6 | Partly | The report may list `unused` items with a reason, and the owner's stop quotes it; catalog prompts carry `audience`, and the seed prompts are marked `internal-agent` so the session is told to read their intent | Retiring the five agents and their caps waits for a real run (rollback path of ADR 0013) |
+
+Blocking `main` outside this plan: `apps/api/src/install/credentials/pair-throttle.ts` was never
+committed (a `credentials*` ignore rule hid it); the api does not build until it is.
+
 ## Non-goals
 
 - Windows, the portal and the installer.
@@ -100,5 +115,3 @@ Every phase ends with its tests run.
 - Organization account (ADR 0011): owner to confirm.
 - Shared usage limit with the owner's interactive work: one session at a time, pause on limit.
 - "Used" is declared by the session: check what can be proven, quote the rest in the review.
-</content>
-</invoke>

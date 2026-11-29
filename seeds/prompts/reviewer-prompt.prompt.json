@@ -5,6 +5,7 @@
   "tags": ["prompt", "evaluator", "review"],
   "textFile": "reviewer-prompt.md",
   "mimeType": "text/markdown",
+  "audience": "internal-agent",
   "variables": [
     { "name": "subject", "type": "string", "description": "ReviewPacket.inputs.subject: script, scenes or render.", "required": true, "default": null },
     { "name": "rubricCriterionIds", "type": "string-list", "description": "criterionId of each ReviewPacket.inputs.rubric entry, from the recipe rubric filtered by subject.", "required": true, "default": null },

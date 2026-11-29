@@ -5,6 +5,7 @@
   "tags": ["prompt", "writer", "script"],
   "textFile": "writer-prompt.md",
   "mimeType": "text/markdown",
+  "audience": "internal-agent",
   "variables": [
     { "name": "topic", "type": "string", "description": "WriterPacket.inputs.brief.topic: what the video is about.", "required": true, "default": null },
     { "name": "sourceUrl", "type": "string", "description": "WriterPacket.inputs.brief.sourceUrl: the page the research stage captured; absent when the brief has none.", "required": false, "default": null },

@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { CorrelationIdSchema, IsoDateTimeSchema, RunIdSchema, Sha256Schema } from '../common/ids';
 import { AssetRefSchema } from '../catalog/asset-kind';
 import { BriefSchema } from '../recipes/brief';
+import { OrderRoleChoicesSchema } from '../orders/video-order';
 import { RecipeRefSchema, RecipeSchema } from '../recipes/recipe';
 import { RunComparisonLinkSchema } from './comparison';
 import { LimitsSchema } from './limits';
@@ -124,6 +125,8 @@ export const RunFileSchema = z
     brief: BriefSchema,
     /** Run-specific references attached to the brief (PRD 6 step 2). */
     references: z.array(AssetRefSchema).max(50),
+    /** The owner's role for some references (ADR 0013 phase 4); absent on older runs and when none was changed. */
+    roles: OrderRoleChoicesSchema.optional(),
     limits: LimitsSchema,
     plan: RunPlanSchema.nullable(),
     stages: z.array(StageRecordSchema).min(1).max(99),
