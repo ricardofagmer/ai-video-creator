@@ -1,7 +1,8 @@
 # 0002. Run the studio's agents with Mastra and the Claude API inside NestJS providers
 
 Date: 2026-11-18
-Status: accepted (owner, 2026-11-18)
+Status: accepted (owner, 2026-11-18). To be superseded by ADR 0013 (2026-11-29) when phase 6 of its
+plan retires the five-agent roster.
 
 ## Context
 
