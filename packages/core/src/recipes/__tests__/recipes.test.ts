@@ -101,14 +101,12 @@ function refOf(version: AssetVersion): string {
 
 /** The fixture recipe with one binding, `prompt:writer`, pinned to `asset` with `contentHash`. */
 function recipeBoundTo(asset: AssetVersion, contentHash: string = asset.contentHash): RecipeFixture {
-  const base = fixtures.recipe();
-  return { ...base, definition: { ...base.definition, bindings: [{ slot: 'prompt:writer', ref: refOf(asset), contentHash }] } };
+  return { ...fixtures.recipe(), definition: fixtures.recipeDefinitionWith([{ slot: 'prompt:writer', ref: refOf(asset), contentHash }]) };
 }
 
 /** The fixture recipe with no bindings, for cases about the recipe alone. */
 function unboundRecipe(): RecipeFixture {
-  const base = fixtures.recipe();
-  return { ...base, definition: { ...base.definition, bindings: [] } };
+  return { ...fixtures.recipe(), definition: fixtures.recipeDefinitionWith([]) };
 }
 
 describe('recipes (ticket 07)', () => {
