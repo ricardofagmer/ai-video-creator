@@ -60,6 +60,7 @@ manifest entry lists them. The 16:9 template they need is the `product-tour-temp
 |---|---|---|
 | `recipes/product-tour-16x9.recipe.json` | recipe `product-tour-16x9@1` | `product-tour-template@1`, `fagmer-brand@1`, the four prompts, `elevenlabs-voice@1`, `spesia-music-683@1` |
 | `recipes/tool-demo-9x16.recipe.json` | recipe `tool-demo-9x16@1` | `tool-demo-template@1`, `fagmer-brand@1`, the four prompts, `elevenlabs-voice@1`, `spesia-music-680@1` |
+| `recipes/claude-code-session-9x16.recipe.json` | recipe `claude-code-session-9x16@1` (ADR 0013) | `fagmer-brand@1`, `elevenlabs-voice@1`; the session stage takes every other item from the run's references |
 | `prompts/writer-prompt.prompt.json` | prompt `writer-prompt@1` | slot `prompt:writer`; reaches the Scriptwriter as `WriterPacket.inputs.promptText` |
 | `prompts/director-prompt.prompt.json` | prompt `director-prompt@1` | slot `prompt:director`; metering only in R1 (no packet field) |
 | `prompts/reviewer-prompt.prompt.json` | prompt `reviewer-prompt@1` | slot `prompt:evaluator`; metering only in R1 |

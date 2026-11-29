@@ -13,6 +13,10 @@
       "types": "./src/recipes/index.ts",
       "default": "./dist/recipes/index.js"
     },
+    "./orders": {
+      "types": "./src/orders/index.ts",
+      "default": "./dist/orders/index.js"
+    },
     "./run-format": {
       "types": "./src/run-format/index.ts",
       "default": "./dist/run-format/index.js"
@@ -93,6 +97,9 @@
       ],
       "recipes": [
         "./src/recipes/index.ts"
+      ],
+      "orders": [
+        "./src/orders/index.ts"
       ],
       "run-format": [
         "./src/run-format/index.ts"

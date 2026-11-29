@@ -130,6 +130,7 @@ The SPEC 0007 amendments keep `format: 1` too: `publications.jsonl` is an additi
 | 1 | `plan` | pre-production | Planner (fallback: recipe default plan), then the plan gate |
 | 2 | `research` | pre-production | toolbox, deterministic: capture `sourceUrl`, extract page text |
 | 3 | `verify` | pre-production | toolbox, deterministic: each key message becomes a claim with evidence |
+| 3a | `session` | production | ADR 0013: one Claude Code session over a package of every order item; the watcher voices the script between turns |
 | 4 | `script` | pre-production | Scriptwriter + Reviewer loop |
 | 5 | `capture` | production | Playwright or mock |
 | 6 | `scenes` | production | Scene director + Reviewer loop |
@@ -146,6 +147,14 @@ The SPEC 0007 amendments keep `format: 1` too: `publications.jsonl` is an additi
 `verify` and the step `verify` are separate enums. `package` runs before the run enters `review`;
 approval only records the decision (K5). A recipe may switch stages off, except `plan`, `qa` and
 `package`.
+
+Amended 2026-11-29 (ADR 0013): `session` sits after `verify` in the canonical order. A recipe with
+`session` enabled may not enable `script`, `capture`, `scenes`, `narration`, `composition`,
+`captions`, `fades`, `music` or `agent-review`. Its outputs are `final.mp4` (`session-video`),
+`report.json` (`session-report`), `script.json` (`session-script`), `manifest.json`
+(`session-manifest`) and the optional `narration.wav` (`session-narration`) in its work folder.
+The package itself lives outside the run, in `<data home>/handoffs/<runId>/<NN>-session-a<attempt>/`;
+a biometric voice's recording or path never enters it.
 
 **Steps**, the same seven in every stage, in this order (PRD 7.2):
 

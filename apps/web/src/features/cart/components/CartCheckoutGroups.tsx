@@ -13,7 +13,6 @@ import { cartInstructionsActions, useCartInstructions } from '../cart-instructio
 import { type CartItem } from '../cart-store';
 import styles from './CartButton.module.css';
 import { CartSourceUrlField } from './CartSourceUrlField';
-import { CartVideoPrompt } from './CartVideoPrompt';
 
 type SectionTone = 'slot' | 'skill' | 'reference' | 'unused' | 'site' | 'instructions' | 'prompt';
 
@@ -32,7 +31,7 @@ interface CartCheckoutGroupsProps {
   conflictListId: string;
 }
 
-/** Checkout body of the cart dialog: conflicts first, then where each item goes, the site, the instructions and the video prompt. */
+/** Checkout body of the cart dialog: conflicts first, then where each item goes, the site, the instructions and what happens to the order (ADR 0013). */
 export function CartCheckoutGroups({ cart, conflicts, conflictListId }: CartCheckoutGroupsProps): ReactElement {
   const t = useWebMessages();
   const texts = t.cart;
@@ -75,8 +74,8 @@ export function CartCheckoutGroups({ cart, conflicts, conflictListId }: CartChec
       <CheckoutSection icon="clipboard" tone="instructions" title={t.runs.instructions.card}>
         <RunInstructionsField id="carrinho-instrucoes" value={instructions} onChange={(text) => cartInstructionsActions.set(text)} />
       </CheckoutSection>
-      <CheckoutSection icon="sparkles" tone="prompt" title={texts.prompt.card} defaultOpen>
-        <CartVideoPrompt cart={cart} />
+      <CheckoutSection icon="sparkles" tone="prompt" title={texts.order.card} defaultOpen>
+        <p className="caption">{texts.order.help}</p>
       </CheckoutSection>
     </div>
   );

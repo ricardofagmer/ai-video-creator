@@ -83,3 +83,54 @@ Supersedes ADR 0002 once phase 6 of the plan lands. Amends ADR 0011 and PRD 0001
 - Rollback until phase 6: the five-agent engine keeps running behind the existing settings.
 </content>
 </invoke>
+
+## Implementation notes (2026-11-29, first slice)
+
+What the first slice built, and where it differs from the decisions above:
+
+- **Where it runs.** A new stage, `session`, replaces `script` to `agent-review` in a recipe
+  (`claude-code-session-9x16`). `plan`, `qa`, `package` and the review stay as they are, so the
+  planner agent still runs until phase 6.
+- **Voice (D3).** No `studio voice speak` command yet. The session works in turns instead: turn 1
+  writes `output/script.json` and stops; the watcher voices it with the same code as the
+  `narration` stage (ElevenLabs or the clone) and puts only the generated audio in `voice/`; turn 2
+  resumes the session by id and builds the video. The key, the recording and its path never enter
+  the package, which is what D3 asks.
+- **Render (D5).** No `studio render` command yet. The session renders with `ffmpeg`, which the
+  closed list allows, and names the engine in `report.json`.
+- **Use check (D7).** After the build turn the watcher compares `report.json` with `manifest.json`;
+  a missing item gets one more turn naming it, then the run waits for the owner.
+- **Order.** The order is built from the run (recipe bindings plus run references) by
+  `resolveOrder`; the server-side order the cart and the wizard share (phase 1) is not built yet.
+  The wizard now pins the cart's template, voice, brand kit and music and reads the checkout's
+  instructions and site.
+- **Flags (D2).** `-p --output-format json --setting-sources project --strict-mcp-config
+  --permission-mode acceptEdits --allowedTools Read,Write,Edit,MultiEdit,Glob,Grep,TodoWrite,
+  Bash(ffmpeg:*),Bash(ffprobe:*) --disallowedTools WebFetch,WebSearch,Task,NotebookEdit
+  --max-turns 200`, plus `--resume <id>` after the first turn. Not yet observed on the installed
+  CLI: confirm with `claude --help` and one real run before relying on them.
+
+## Implementation notes (2026-11-29, second slice)
+
+- **Order on the server (phase 1).** `GET` and `PUT /orders/active` keep the cart items, the
+  checkout instructions and the site in `<data home>/orders/active.json`, written by the api only.
+  The browser copy stays as a cache: an order the api saved replaces it at page load, a non-empty
+  browser cart with no saved order is sent up once, every change is sent, and a newer order is read
+  back on window focus. The wizard reads the cart as before, so it sees the same order in every tab
+  and browser.
+- **No agent in a session recipe.** The `plan` stage of a recipe with `session` writes the recipe
+  default plan without calling the Planner; the plan gate still asks the owner.
+- **Checkout.** The exported Markdown prompt is gone. Checkout explains what happens to the order
+  and its primary action is "Criar vídeo", which opens the wizard; the wizard starts on a Claude
+  Code preset when one exists.
+- **Doctor.** `studio doctor` prints a `claude code` line: the CLI's version, or a warning when it
+  is missing. Sign-in cannot be checked without a paid call, so the line asks the owner to check it.
+
+## Implementation notes (2026-11-29, third slice)
+
+- **Preview at review.** For a session preset, the wizard's review step shows what the session
+  will receive: how many items enter the prompt (all required), what is left out and why, and the
+  exact `PROMPT.md` and `CLAUDE.md`. The browser builds them with the same shared functions the
+  watcher uses (`previewSession`, `packagePathOf`, `packageItemOf`), so the paths and the wording
+  match the package. Files are copied, and the texts of site and text references read, only when
+  the run starts.

@@ -99,7 +99,16 @@ export const cartActions = {
   snapshot(): readonly CartItem[] {
     return read();
   },
+  /** The whole cart as the api holds it (ADR 0013 phase 1); invalid rows are dropped. */
+  replace(items: readonly CartItem[]): void {
+    write(items.filter(isCartItem).slice(0, MAX_CART_ITEMS));
+  },
 };
+
+/** Calls `listener` after every change of the cart, in this tab or another. Returns the unsubscribe. */
+export function subscribeCart(listener: () => void): () => void {
+  return subscribe(listener);
+}
 
 /** The cart of this browser; empty during server rendering and the first hydration pass. */
 export function useCart(): readonly CartItem[] {

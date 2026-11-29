@@ -8,7 +8,7 @@ import { checkCostIndex, checkDatabase, checkReferences, checkStoreSize, rebuild
 import { checkLine, hasFailure, type DoctorCheck } from '../doctor/doctor-check.js';
 import { checkSearch, indexCheckLabel, modelCheckLabel } from '../doctor/search-checks.js';
 import { cliText } from '../i18n/messages.js';
-import { checkApi, checkNode, checkTool, checkWatcher, checkWeb } from '../doctor/service-checks.js';
+import { checkApi, checkClaudeCode, checkNode, checkTool, checkWatcher, checkWeb } from '../doctor/service-checks.js';
 import { platformChecks, publishAttemptCheck } from '../doctor/platform-checks.js';
 import { withSearchContext, type CliContext, type CliSearchContext } from '../nest/cli-context.js';
 import { readPlatforms, syncAllAttempts } from '../platforms/nest-platform-gateway.js';
@@ -135,6 +135,7 @@ export async function doctorCommand(options: DoctorOptions, dependencies: Comman
   sections.push(await guarded('ffmpeg', async () => only(await checkTool('ffmpeg', settings)), signal));
   sections.push(await guarded('ffprobe', async () => only(await checkTool('ffprobe', settings)), signal));
   sections.push(await guarded('node', async () => only(await checkNode(settings)), signal));
+  sections.push(await guarded('claude code', async () => only(await checkClaudeCode(settings)), signal));
   sections.push(await guarded(text.labels.curations, () => checkCurations(settings.dataHome.curations, { now: new Date(), signal }), signal));
   // The watcher line is `ok` exactly when the launchd agent has a running process.
   const watcherRunning = watcher.check.status === 'ok';

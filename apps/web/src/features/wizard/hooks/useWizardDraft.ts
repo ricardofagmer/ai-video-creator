@@ -1,8 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { runReferencesFromCart } from '@/features/cart/cart-bindings';
+import { cartInstructionsActions } from '@/features/cart/cart-instructions-store';
+import { checkoutSourceUrlFrom, checkoutSourceUrlText } from '@/features/cart/cart-source-url';
 import { cartActions } from '@/features/cart/cart-store';
+import { choicesWithCartPins, wizardSeedFromCart } from '../wizard-cart';
 import { draftForRecipes, emptyDraft, type WizardDraft } from '../wizard-draft';
 import { clearDraft, readDraft, sessionDraftStorage, writeDraft } from '../wizard-storage';
 
@@ -33,19 +35,30 @@ export function useWizardDraft(runnableRefs: readonly string[]): WizardDraftStat
 
   useEffect(() => {
     const stored = readDraft(sessionDraftStorage());
-    // Biometric items never become references; recipe pins are chosen later, in step 3.
-    const fromCart = runReferencesFromCart(cartActions.snapshot(), new Set());
+    const cart = cartActions.snapshot();
+    // A template, voice, brand kit or music the cart holds once becomes that pin, as checkout said;
+    // everything else is a reference (biometric rows never are). ADR 0013, findings 2 and 3.
+    const seed = wizardSeedFromCart(cart);
+    const fromCart = seed.references;
+    const checkoutInstructions = cartInstructionsActions.snapshot().trim();
+    const checkoutSite = checkoutSourceUrlFrom(checkoutSourceUrlText(cartInstructionsActions.sourceUrlSnapshot(), cart)) ?? '';
+    const withCheckout = (current: WizardDraft): WizardDraft => ({
+      ...current,
+      choices: choicesWithCartPins(current.choices, seed),
+      instructions: current.instructions.trim() === '' ? checkoutInstructions : current.instructions,
+      values: current.values.sourceUrl.trim() === '' ? { ...current.values, sourceUrl: checkoutSite } : current.values,
+    });
     if (stored !== null) {
       // A restored draft still takes what the cart holds now, or an image added to the cart after
       // the draft was started would never reach the run.
       const restoredDraft = draftForRecipes(stored, runnableRefs);
       const added = fromCart.filter((ref) => !restoredDraft.references.includes(ref)).slice(0, Math.max(0, MAX_REFERENCES - restoredDraft.references.length));
-      setDraft(added.length === 0 ? restoredDraft : { ...restoredDraft, references: [...restoredDraft.references, ...added] });
+      setDraft(withCheckout(added.length === 0 ? restoredDraft : { ...restoredDraft, references: [...restoredDraft.references, ...added] }));
       setCartReferencesAdded(added.length);
       setRestored(true);
-    } else if (fromCart.length > 0) {
+    } else {
       const references = fromCart.slice(0, MAX_REFERENCES);
-      setDraft((current) => ({ ...current, references }));
+      setDraft((current) => withCheckout({ ...current, references }));
       setCartReferencesAdded(references.length);
     }
     setLoaded(true);

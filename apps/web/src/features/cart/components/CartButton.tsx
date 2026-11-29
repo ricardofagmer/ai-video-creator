@@ -3,10 +3,11 @@
 import { cartConflicts } from '@studio/shared/recipes';
 import { Button, Dialog, Icon, buttonClassName, textLinkClassName } from '@studio/ui';
 import Link from 'next/link';
-import { useState, type ReactElement } from 'react';
+import { useEffect, useState, type ReactElement } from 'react';
 import { useWebMessages } from '@/lib/i18n/client';
 import { cartDestinations } from '../cart-bindings';
 import { cartActions, useCart } from '../cart-store';
+import { startCartSync } from '../cart-sync';
 import styles from './CartButton.module.css';
 import { CartCheckoutGroups } from './CartCheckoutGroups';
 import { CartItemTile } from './CartItemTile';
@@ -23,6 +24,8 @@ export function CartButton(): ReactElement {
   const t = useWebMessages();
   const texts = t.cart;
   const cart = useCart();
+  // The navbar cart is on every studio page, so it starts the one sync with the api's active order.
+  useEffect(() => startCartSync(), []);
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<CartView>('items');
   const checkout = view === 'checkout' && cart.length > 0;
@@ -84,13 +87,25 @@ export function CartButton(): ReactElement {
         type="submit"
         form={CART_PRESET_FORM_ID}
         data-intent={CART_PRESET_INTENT.run}
-        variant="primary"
+        variant="secondary"
         disabled={!canSave}
         aria-describedby={conflicts.length > 0 ? CONFLICT_LIST_ID : undefined}
       >
         <Icon name="plus" size="sm" />
         <span>{texts.preset.saveAndRun}</span>
       </Button>
+      {conflicts.length > 0 ? (
+        <Button variant="primary" disabled aria-describedby={CONFLICT_LIST_ID}>
+          <Icon name="sparkles" size="sm" />
+          <span>{texts.order.createVideo}</span>
+        </Button>
+      ) : (
+        // ADR 0013: the wizard takes the whole order (pins, references, instructions, site) to the session preset.
+        <Link href="/criar" onClick={close} className={buttonClassName({ variant: 'primary' })}>
+          <Icon name="sparkles" size="sm" />
+          <span>{texts.order.createVideo}</span>
+        </Link>
+      )}
     </>
   );
 

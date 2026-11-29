@@ -77,6 +77,18 @@ export const wizardPtBR = {
     willSaveVersion: (recipeName: string): string =>
       `Ao iniciar, uma nova versão rascunho de "${recipeName}" será salva com estas escolhas.`,
   },
+  /** ADR 0013: what the Claude Code session will receive, previewed at review. */
+  sessionPreview: {
+    card: 'O que o Claude Code vai receber',
+    loading: 'Montando a prévia do pedido…',
+    runIdPlaceholder: '(execução nova)',
+    summary: (count: number): string => (count === 1 ? '1 item do pedido entra no prompt, e é obrigatório.' : `${count} itens do pedido entram no prompt, e todos são obrigatórios.`),
+    excluded: (refs: string): string => `Ficam de fora (versão descontinuada ou material biométrico): ${refs}.`,
+    failed: (refs: string): string => `Não foi possível ler: ${refs}. Eles não aparecem na prévia.`,
+    conflicts: (refs: string): string => `Itens que não cabem juntos num vídeo: ${refs}. Deixe um de cada.`,
+    showPrompt: 'Ver o PROMPT.md',
+    showRules: 'Ver as regras (CLAUDE.md)',
+  },
   review: {
     ideaCard: 'Ideia',
     referencesCard: 'Referências',

@@ -65,3 +65,6 @@ export {
 } from './failure/agent-failure-policy';
 export { toAgentStageFailure } from './failure/agent-failure.mapper';
 export { MissingStageEstimateError, recipeDefaultPlan } from './failure/recipe-default-plan';
+// ADR 0013: the watcher's Claude Code session stage starts the same CLI the agent engine does.
+export { ClaudeCodeNotFoundError, childEnvironment as claudeCodeChildEnvironment, runClaudeCode, type ClaudeCodeProcessRequest, type ClaudeCodeProcessResult } from './adapters/claude-code-cli';
+export { readClaudeCodeResult } from './adapters/claude-code-envelope';

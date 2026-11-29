@@ -44,6 +44,7 @@ import {
   type WatcherStatusResponse,
 } from '@studio/shared/api';
 import { type AssetKind, type AssetStatus } from '@studio/shared/catalog';
+import { ActiveOrderSchema, SaveActiveOrderRequestSchema, type ActiveOrder, type SaveActiveOrderRequest } from '@studio/shared/orders';
 import { checkedBody, requestJson, requestNoContent, type ApiTransport } from './request';
 import { createAssetMultipart, saveAssetVersionMultipart, type CreateAssetUpload, type SaveAssetVersionUpload } from './upload';
 
@@ -88,6 +89,9 @@ export interface StudioClient {
   login(request: LoginRequest): Promise<SessionResponse>;
   logout(): Promise<void>;
   session(): Promise<SessionResponse>;
+  /** ADR 0013 phase 1: the studio's one active video order. */
+  getActiveOrder(): Promise<ActiveOrder>;
+  saveActiveOrder(order: SaveActiveOrderRequest): Promise<ActiveOrder>;
   searchAssets(params?: AssetSearchParams): Promise<AssetVersionPageView>;
   listAssetVersions(assetId: string, params?: PageParams): Promise<AssetVersionPageView>;
   getAssetVersion(assetId: string, version: number): Promise<AssetVersionView>;
@@ -132,6 +136,13 @@ export function createStudioClient(transport: ApiTransport): StudioClient {
       ),
     logout: () => requestNoContent(transport, { method: 'POST', path: apiPaths.logout() }),
     session: () => requestJson(transport, { method: 'GET', path: apiPaths.session() }, SessionResponseSchema),
+    getActiveOrder: () => requestJson(transport, { method: 'GET', path: apiPaths.activeOrder() }, ActiveOrderSchema),
+    saveActiveOrder: (order) =>
+      requestJson(
+        transport,
+        { method: 'PUT', path: apiPaths.activeOrder(), body: { kind: 'json', value: checkedBody(SaveActiveOrderRequestSchema, order) } },
+        ActiveOrderSchema,
+      ),
     searchAssets: (params = {}) =>
       requestJson(transport, { method: 'GET', path: apiPaths.assets(), query: { ...params } }, AssetVersionPageSchema),
     listAssetVersions: (assetId, params = {}) =>

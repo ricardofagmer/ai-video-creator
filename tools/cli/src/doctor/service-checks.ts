@@ -6,7 +6,7 @@ import { serviceSpec } from '../services/service-spec.js';
 import { type CliSettings } from '../settings/cli-settings.js';
 import { type DoctorCheck } from './doctor-check.js';
 import { loopbackUrl, probeLoopback, type HttpProbe } from './http-probe.js';
-import { probeNodeVersion, probeToolVersion, probeWatcherAgent } from './system-probes.js';
+import { probeNodeVersion, probeToolVersion, probeWatcherAgent, runReadOnly } from './system-probes.js';
 
 function downReason(reason: Extract<HttpProbe, { status: 'down' }>['reason']): string {
   return cliText().doctor.services.down[reason];
@@ -102,4 +102,18 @@ export async function checkNode(settings: CliSettings): Promise<DoctorCheck> {
     case 'failed':
       return { label, status: 'failed', detail: text.toolFailed };
   }
+}
+
+/**
+ * ADR 0013: the Claude Code CLI the "Claude Code" preset's session stage starts. A missing CLI is
+ * a warning, not a failure: only that preset needs it. Sign-in cannot be checked without a paid
+ * call, so the line says to check it.
+ */
+export async function checkClaudeCode(settings: CliSettings): Promise<DoctorCheck> {
+  const label = 'claude code';
+  const text = cliText().doctor.services;
+  const result = await runReadOnly(settings.claudeCodeBinary ?? 'claude', ['--version'], settings.childEnvironment);
+  if (result.status === 'failed') return { label, status: 'warning', detail: result.missing ? text.claudeCodeMissing : text.claudeCodeFailed };
+  const version = /\d+\.\d+\.\d+/.exec(result.stdout)?.[0] ?? text.toolVersionUnknown;
+  return { label, status: 'ok', detail: text.claudeCodeFound(version) };
 }

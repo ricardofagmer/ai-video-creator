@@ -13,11 +13,12 @@ import { QaExecutor } from './executors/qa.executor';
 import { ResearchExecutor } from './executors/research.executor';
 import { ScenesExecutor } from './executors/scenes.executor';
 import { ScriptExecutor } from './executors/script.executor';
+import { SessionExecutor } from './executors/session.executor';
 import { VerifyExecutor } from './executors/verify.executor';
 import { type StageDependencies } from './shared/stage-dependencies';
 
 /**
- * The fourteen R1-14 executors in A5 order. The planner's deterministic fallback needs every
+ * The fourteen R1-14 executors plus `session` (ADR 0013), in A5 order. The planner's deterministic fallback needs every
  * enabled stage's estimate, so `plan` receives an estimator over the same instances; estimates have
  * no side effects and never throw (C6).
  */
@@ -28,6 +29,7 @@ export function createStageExecutors(dependencies: StageDependencies): readonly 
     new PlanExecutor(dependencies, estimateStages),
     new ResearchExecutor(dependencies),
     new VerifyExecutor(dependencies),
+    new SessionExecutor(dependencies),
     new ScriptExecutor(dependencies),
     new CaptureExecutor(dependencies),
     new ScenesExecutor(dependencies),

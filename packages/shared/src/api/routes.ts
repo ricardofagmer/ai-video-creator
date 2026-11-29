@@ -202,10 +202,13 @@ export const apiRouteSegments = {
   installPair: 'pair',
   /** C1 rev 1: last segment of `GET /install/status` (portal bearer token). */
   installStatus: 'status',
+  /** ADR 0013 phase 1: `GET` and `PUT /orders/active`, the studio's one active video order. */
+  activeOrder: 'orders/active',
 };
 
 export const apiPaths = {
   health: (): string => '/health',
+  activeOrder: (): string => '/orders/active',
   login: (): string => '/auth/login',
   logout: (): string => '/auth/logout',
   session: (): string => '/auth/session',
