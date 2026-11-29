@@ -14,6 +14,8 @@ coverage/
 *.pem
 *.p12
 credentials*
+# Source code, not secrets: the api's pairing throttle lives in a folder named credentials
+!apps/api/src/install/credentials/
 
 # Runtime data lives in ~/Library/Application Support/VideoStudio/ (D5); never in the repo
 /runs/

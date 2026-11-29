@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start -H 127.0.0.1 -p ${ENGINEOS_VIDEO_CREATOR_WEB_PORT:-4310}",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "tsx --test \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@studio/shared": "workspace:*",
@@ -26,6 +27,7 @@
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",
     "eslint": "^9.0.0",
+    "tsx": "^4.20.0",
     "typescript": "^5.8.3"
   }
 }
