@@ -94,7 +94,7 @@ describe('studio invocation (R3-AC-25.5)', () => {
     assert.equal(spawned.command, config.nodeBinary);
     assert.deepEqual(spawned.args, [config.cliMain, 'start']);
     assert.equal(spawned.shell, false);
-    assert.deepEqual(Object.keys(spawned.env).sort(), ['HOME', 'LANG', 'PATH', 'TMPDIR', 'ENGINEOS_VIDEO_CREATOR_API_PORT', 'ENGINEOS_VIDEO_CREATOR_HOME', 'ENGINEOS_VIDEO_CREATOR_WEB_PORT']);
+    assert.deepEqual(Object.keys(spawned.env).sort(), ['ENGINEOS_VIDEO_CREATOR_API_PORT', 'ENGINEOS_VIDEO_CREATOR_HOME', 'ENGINEOS_VIDEO_CREATOR_WEB_PORT', 'HOME', 'LANG', 'PATH', 'TMPDIR']);
     assert.equal(spawned.env['ENGINEOS_VIDEO_CREATOR_HOME'], config.dataHome);
     assert.equal(spawned.env['ENGINEOS_VIDEO_CREATOR_WEB_PORT'], '4310');
     assert.equal(spawned.env['ENGINEOS_VIDEO_CREATOR_API_PORT'], '4311');

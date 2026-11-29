@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { type MetricBatchIngestSummary } from '@studio/core/metrics';
 import { DataHome } from '@studio/core/paths';
+import { DEVELOPMENT_RUNTIME } from '@studio/core/runtime';
 import { type PublishSyncSummary, type RequestPublishResult } from '@studio/core/platforms';
 import { type DisconnectResult, type GateChangeRequest, type PlatformView, type PlatformsView, type RunPublishView } from '@studio/shared/api';
 import { type CapabilityStatus, type Platform, type RevokeOutcome } from '@studio/shared/platforms';
@@ -210,7 +211,7 @@ export async function createTempStudio(): Promise<TempStudio> {
   const dataHome = new DataHome(root);
   const printer = new CapturingPrinter();
   const dependencies: CommandDependencies = {
-    settings: { dataHome, ports: { web: 4310, api: 4311 }, studioRoot: root, childEnvironment: {}, keyVariablesSet: [], homeDirectory: root },
+    settings: { dataHome, ports: { web: 4310, api: 4311 }, studioRoot: root, childEnvironment: {}, keyVariablesSet: [], homeDirectory: root, runtime: DEVELOPMENT_RUNTIME },
     printer,
     signal: new AbortController().signal,
   };
