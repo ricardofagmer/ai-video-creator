@@ -103,7 +103,9 @@ async function runnableRecipe(runs: RunsUnderTest): Promise<RecipeVersionView> {
 }
 
 function fixtureBrief(): Brief {
-  return fixtures.run().run.brief;
+  // The fixture brief has a site address; since the site-capture question, a brief with one needs
+  // the owner's answer, and "use" gives the run its pictures.
+  return { ...fixtures.run().run.brief, siteCapture: 'use' };
 }
 
 describe('runs (ticket 07)', () => {
@@ -190,10 +192,11 @@ describe('runs (ticket 07)', () => {
       await assert.rejects(runs.drafts.create({ recipeRef: recipe.ref, brief: fixtureBrief(), createdBy: 'cli' }), RecipeNotRunnableError);
     });
 
-    it('refuses a brief without the inputs the recipe requires', async () => {
+    it('refuses a brief with more key messages than the recipe allows', async () => {
+      // Owner decision 2026-11-24: only this input stops a run; a missing site address or no key
+      // messages never does, whatever an older preset's `inputs.required` says.
       const recipe = await runnableRecipe(runs);
-      const brief: Brief = { ...fixtureBrief() };
-      delete brief.sourceUrl;
+      const brief: Brief = { ...fixtureBrief(), keyMessages: ['um', 'dois', 'três', 'quatro', 'cinco', 'seis'] };
 
       await assert.rejects(runs.drafts.create({ recipeRef: recipe.ref, brief, createdBy: 'cli' }), BriefInputsMissingError);
     });
