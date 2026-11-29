@@ -15,6 +15,7 @@ const MIN_PORT = 1024;
 const MAX_PORT = 65535;
 const LEFTOVER_PLACEHOLDER = /__[A-Z_]+__/;
 /** Control characters are not valid XML 1.0 text and never belong in a path or a version. */
+// eslint-disable-next-line no-control-regex -- matching control characters is the point of this pattern.
 const CONTROL_CHARACTER = /[\u0000-\u001f\u007f]/;
 const SEMVER_LIKE = /^[0-9A-Za-z.+-]{1,64}$/;
 

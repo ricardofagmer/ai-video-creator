@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import { DataHome } from '@studio/core/paths';
+import { DEVELOPMENT_RUNTIME } from '@studio/core/runtime';
 import { type CommandDependencies } from '../commands/command-dependencies.js';
 import { toErrorReport } from '../errors/error-report.js';
 import { ExitCode } from '../errors/exit-codes.js';
@@ -52,6 +53,7 @@ async function createCliHome(prefix: string): Promise<CliHome> {
     childEnvironment: {},
     keyVariablesSet: [],
     homeDirectory: join(root, 'home'),
+    runtime: DEVELOPMENT_RUNTIME,
   };
   return { root, settings, close: () => rm(root, { recursive: true, force: true }) };
 }
@@ -168,8 +170,10 @@ const leafCommands: readonly LeafCommand[] = [
   leaf('catalog embed', { flags: ['--all', '--stale'] }),
   leaf('catalog search', { flags: ['--limit', '--semantic'], requiredOptions: [{ flag: '--semantic', value: 'abertura' }] }),
   leaf('secrets set', { positionals: ['not-a-secret-name'] }),
-  leaf('passphrase set'),
+  leaf('passphrase set', { flags: ['--stdin'] }),
   leaf('passphrase status'),
+  leaf('portal pair'),
+  leaf('portal disconnect'),
   leaf('models status'),
   leaf('models verify'),
   leaf('models fetch'),
@@ -216,6 +220,7 @@ const commandGroups: Readonly<Record<string, readonly string[]>> = {
     'passphrase',
     'pause',
     'platforms',
+    'portal',
     'reject',
     'resume',
     'run',
@@ -230,6 +235,7 @@ const commandGroups: Readonly<Record<string, readonly string[]>> = {
   catalog: ['embed', 'import', 'rescore', 'search', 'seed'],
   secrets: ['set'],
   passphrase: ['set', 'status'],
+  portal: ['disconnect', 'pair'],
   models: ['fetch', 'status', 'verify'],
   schedules: ['delete', 'list', 'pause', 'resume', 'show'],
   metrics: ['import', 'sync'],

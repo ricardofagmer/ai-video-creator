@@ -3,7 +3,14 @@ import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { DataHome } from '@studio/core/paths';
-import { FakeHyperframesProcessPort, sandboxProfile, type HyperframesProcessPort, type HyperframesProcessRequest } from '@studio/hyperframes';
+import { DEVELOPMENT_RUNTIME } from '@studio/core/runtime';
+import {
+  FakeHyperframesProcessPort,
+  sandboxProfile,
+  type HyperframesProcessPort,
+  type HyperframesProcessRequest,
+  type PictureProbe,
+} from '@studio/hyperframes';
 import {
   HYPERFRAMES_CHROME_VERSION,
   HYPERFRAMES_FORMAT_VERSION,
@@ -21,8 +28,7 @@ import {
   type HyperframesCommandPorts,
   type HyperframesEventPort,
   type HyperframesSystemPort,
-  type PictureProbe,
-  type PictureProbeRead,
+  type ProbeOutput,
   type SandboxDenial,
   type SandboxLogRead,
 } from './hyperframes-ports.js';
@@ -89,6 +95,7 @@ export async function createHyperframesStudio(): Promise<HyperframesTestStudio> 
       childEnvironment: { PATH: `${toolsDirectory}:/usr/bin:/bin` },
       keyVariablesSet: [],
       homeDirectory,
+      runtime: DEVELOPMENT_RUNTIME,
     },
     printer,
     signal: new AbortController().signal,
@@ -128,6 +135,15 @@ export class ScriptedProcessPort implements HyperframesProcessPort {
   }
 }
 
+/** What the fake ffprobe answers: a picture, or no answer at all. */
+export type PictureProbeRead = { status: 'read'; probe: PictureProbe } | { status: 'unavailable' };
+
+/** ffprobe's `-of json` output for one video stream, as `checkPicture` reads it. */
+function ffprobeJson(probe: PictureProbe): string {
+  const stream = { codec_name: probe.codec, pix_fmt: probe.pixelFormat, width: probe.width, height: probe.height, avg_frame_rate: `${probe.fps}/1` };
+  return JSON.stringify({ streams: [stream], format: { duration: String(probe.durationS) } });
+}
+
 export function goodProbe(): PictureProbe {
   return { codec: 'h264', pixelFormat: 'yuv420p', width: 1080, height: 1920, fps: 30, durationS: 30 };
 }
@@ -152,9 +168,10 @@ export class FakeSystemPort implements HyperframesSystemPort {
     return this.logRead;
   }
 
-  async probePicture(file: string): Promise<PictureProbeRead> {
-    this.probedFiles.push(file);
-    return this.probeRead;
+  // The picture check passes the file last, after ffprobe's options.
+  async readProbe(_program: string, args: readonly string[]): Promise<ProbeOutput> {
+    this.probedFiles.push(args.at(-1) ?? '');
+    return this.probeRead.status === 'read' ? { status: 'read', stdout: ffprobeJson(this.probeRead.probe) } : { status: 'unavailable' };
   }
 
   async pause(): Promise<void> {
