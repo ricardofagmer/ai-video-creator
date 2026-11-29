@@ -229,11 +229,11 @@ async function writeSyntheticRoot(root: string, options: SyntheticRootOptions): 
     if (options.prompt === 'valid') await writeFile(join(root, PROMPTS_FOLDER, 'coverage-writer.md'), '# Coverage writer\n\nWrite a short tour.\n', 'utf8');
   }
   if (options.recipe) {
-    const base = fixtures.recipe();
     // The binding leaves out contentHash: the recipe seeder pins it from the seeded prompt version.
     await writeJson(join(root, RECIPES_FOLDER, RECIPE_FILE), {
       recipeId: 'coverage-seed-recipe',
-      definition: { ...base.definition, bindings: [{ slot: 'prompt:writer', ref: `${PROMPT_ASSET_ID}@1` }] },
+      // Stages are switched off as for a recipe bound to the writer prompt alone.
+      definition: { ...fixtures.recipeDefinitionWith([{ slot: 'prompt:writer', ref: `${PROMPT_ASSET_ID}@1`, contentHash: '' }]), bindings: [{ slot: 'prompt:writer', ref: `${PROMPT_ASSET_ID}@1` }] },
     });
   }
 }

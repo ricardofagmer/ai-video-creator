@@ -106,4 +106,12 @@ describe('C10 rev 5 reason-to-status mapping (SPEC 0006 section 4.4)', () => {
     assert.equal(mapped.reason, 'metrics-file-too-large');
     assert.equal(mapped.code, 'validation');
   });
+
+  it('answers the body parser refusal of an oversized body with 413, never 500', () => {
+    const tooLarge = Object.assign(new Error('request entity too large'), { type: 'entity.too.large', status: 413, statusCode: 413, expose: true });
+    const mapped = mapError(tooLarge);
+    assert.equal(mapped.statusCode, 413);
+    assert.equal(mapped.reason, 'payload-too-large');
+    assert.equal(mapped.message, 'Request body too large');
+  });
 });

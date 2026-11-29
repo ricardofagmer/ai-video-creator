@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
-import { spawn, spawnSync } from 'node:child_process';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { isProcessAlive } from '@studio/shared/run-files';
 import { ServiceProcessMismatchError } from '../errors/service.errors.js';
-import { serviceState, startService, stopService } from './service-manager.js';
+import { readCommandLine } from './process-identity.js';
+import { launch, serviceState, startService, stopService } from './service-manager.js';
 import { readPidFile, writePidFile } from './service-pid-file.js';
 import { type ServiceSpec } from './service-spec.js';
 
@@ -17,10 +17,12 @@ import { type ServiceSpec } from './service-spec.js';
  * recorded entry file is never signalled.
  *
  * The manager reads command lines with `/bin/ps`, which a command sandbox may refuse; the suite is
- * skipped there rather than reported as passing.
+ * skipped there rather than reported as passing. Children start through the manager's own
+ * `launch`, so this file imports no child-process module (SPEC 2026-11-21 section 8.3).
  */
 
-const psPermitted = spawnSync('/bin/ps', ['-p', String(process.pid)], { stdio: 'ignore' }).status === 0;
+const SEARCH_PATH = { PATH: '/usr/bin:/bin' };
+const psPermitted = (await readCommandLine(process.pid, SEARCH_PATH)) !== null;
 
 /** A port nothing is started on: no test here launches a service or probes a listener. */
 const UNUSED_PORT = 4311;
@@ -40,20 +42,12 @@ async function entryFile(folder: string): Promise<string> {
 }
 
 /** Detached, as `studio start` launches a service, so the pid is its own process group. */
-function startIdle(entryPath: string): Promise<number> {
-  return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [entryPath], { detached: true, stdio: 'ignore', shell: false });
-    child.once('error', reject);
-    child.once('spawn', () => {
-      if (child.pid === undefined) {
-        reject(new Error('spawned child has no pid'));
-        return;
-      }
-      started.push(child.pid);
-      child.unref();
-      resolve(child.pid);
-    });
-  });
+async function startIdle(entryPath: string): Promise<number> {
+  const { child, pid } = await launch({ ...spec('idle', entryPath), processLog: join(root, `idle-${started.length}.process.log`) });
+  started.push(pid);
+  // Exit listeners are not needed: the test signals or kills the pid itself.
+  child.removeAllListeners();
+  return pid;
 }
 
 function spec(name: string, entryPath: string): ServiceSpec {
@@ -63,7 +57,7 @@ function spec(name: string, entryPath: string): ServiceSpec {
     entryPath,
     args: [entryPath],
     cwd: root,
-    env: { PATH: '/usr/bin:/bin' },
+    env: { ...SEARCH_PATH },
     port: UNUSED_PORT,
     healthPath: '/health',
     pidFile: join(root, `${name}.pid.json`),

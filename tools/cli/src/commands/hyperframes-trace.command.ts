@@ -32,6 +32,9 @@ export async function hyperframesTraceCommand(ports: HyperframesCommandPorts, de
   if (!ports.terminal.isInteractive()) throw new TerminalRequiredError(COMMAND_NAME);
   return withHyperframesErrors(async () => {
     const dataHomeRoot = settings.dataHome.root;
+    // The system port answers for the sandbox (the same check the render runs), before any gate
+    // reads files or any process starts: a trace without the sandbox would prove nothing.
+    if (!ports.system.sandboxExecExists()) throw renderRuntimeRefusalError('sandbox-unavailable');
     const checked = await checkRenderRuntime(renderRuntimeRequest(settings, 'trace'));
     if (checked.status === 'refused') throw renderRuntimeRefusalError(checked.reason);
     const files = await readHyperframesEngineFiles(dataHomeRoot);
