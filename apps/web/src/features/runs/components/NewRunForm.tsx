@@ -6,7 +6,7 @@ import { BRIEF_INSTRUCTIONS_MAX, type CompositionConflict } from '@studio/shared
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState, type FormEvent, type ReactElement } from 'react';
-import { runReferencesFromCart } from '@/features/cart/cart-bindings';
+import { cartRunReferences } from '@/features/cart/cart-bindings';
 import { cartInstructionsActions } from '@/features/cart/cart-instructions-store';
 import { checkoutSourceUrlFrom, checkoutSourceUrlText } from '@/features/cart/cart-source-url';
 import { CART_QUERY, cartActions } from '@/features/cart/cart-store';
@@ -91,7 +91,7 @@ export function NewRunForm({ recipes, preselectedRef, templates }: NewRunFormPro
       }
     }
     const pinned = new Set((selected?.recipe.bindings ?? []).map((binding) => binding.ref));
-    const fromCart = runReferencesFromCart(cartActions.snapshot(), pinned).slice(0, MAX_RUN_REFERENCES);
+    const fromCart = cartRunReferences(cartActions.snapshot(), pinned).slice(0, MAX_RUN_REFERENCES);
     if (fromCart.length === 0) return;
     setReferences(fromCart);
     setCartReferencesAdded(fromCart.length);

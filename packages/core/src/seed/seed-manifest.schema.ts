@@ -164,6 +164,8 @@ export const SeedPromptFileSchema = z
     textFile: RelativePathSchema,
     mimeType: z.enum(['text/markdown', 'text/plain']).default('text/markdown'),
     variables: PromptDetailsSchema.shape.variables,
+    /** Who the text is written for (ADR 0013); omitted: `claude-code`. */
+    audience: PromptDetailsSchema.shape.audience,
     /** Omitted: `created-here` by the manifest owner. */
     provenance: ProvenanceSchema.optional(),
     notes: assetVersionBaseShape.notes.default(''),

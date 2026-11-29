@@ -23,7 +23,7 @@ export const sessionBehaviour: MockStageBehaviour = {
     const refs = [...new Set(context.stageBrief.bindings.map((binding) => binding.ref))];
     return [
       bytesWrite('session-video', mockMediaBytes('session')),
-      jsonWrite('session-report', SessionReportSchema, { format: 1, renderEngine: 'mock', used: refs.map((ref) => ({ ref, how: 'Simulado.' })), notes: 'Simulado.' }),
+      jsonWrite('session-report', SessionReportSchema, { format: 1, renderEngine: 'mock', used: refs.map((ref) => ({ ref, how: 'Simulado.' })), unused: [], notes: 'Simulado.' }),
       jsonWrite('session-script', SessionScriptSchema, { format: 1, scenes: [{ sceneId: 'scene-1', narration: context.brief.topic, visual: 'Simulado.', refs }] }),
       jsonWrite('session-manifest', SessionManifestSchema, {
         format: 1,

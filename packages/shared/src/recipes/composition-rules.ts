@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { AssetKindSchema, AssetRefSchema, type AssetKind, type AssetRef, type AssetStatus } from '../catalog/asset-kind';
+import { AssetKindSchema, AssetRefSchema, type AssetKind } from '../catalog/asset-kind';
 import { type TemplateDetails } from '../catalog/kind-details';
 import { type Recipe } from './recipe';
 import { musicChoiceOf } from './recipe-parts';
@@ -64,32 +64,6 @@ export const COMPOSITION_CONFLICTS_MAX = 20;
 
 /** The recipe fields the rules read. */
 export type RecipeCompositionFacts = Pick<Recipe, 'graph' | 'bindings' | 'format'>;
-
-export interface CartCompositionItem {
-  kind: AssetKind;
-  ref: AssetRef;
-  status: AssetStatus;
-  /** True for an `ai-model` that is a voice; the recipe's one `ai-model` slot is the voice. */
-  voice?: boolean;
-}
-
-/** An `ai-model` only competes for the voice slot when it is a voice (an avatar model does not). */
-function competesForSlot(item: CartCompositionItem): boolean {
-  return item.kind !== 'ai-model' || item.voice === true;
-}
-
-/**
- * Two or more active items of a single-slot kind. Only active versions can be pinned, so drafts
- * and deprecated rows never compete for the slot.
- */
-export function cartConflicts(items: readonly CartCompositionItem[]): CompositionConflict[] {
-  const conflicts: CompositionConflict[] = [];
-  for (const kind of singleSlotKinds) {
-    const refs = items.filter((item) => item.kind === kind && item.status === 'active' && competesForSlot(item)).map((item) => item.ref);
-    if (refs.length > 1) conflicts.push({ rule: 'duplicate-kind', kind, refs });
-  }
-  return conflicts;
-}
 
 function canvasText(canvas: { width: number; height: number }): string {
   return `${canvas.width}x${canvas.height}`;

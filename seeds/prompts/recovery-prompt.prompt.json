@@ -5,6 +5,7 @@
   "tags": ["prompt", "recovery"],
   "textFile": "recovery-prompt.md",
   "mimeType": "text/markdown",
+  "audience": "internal-agent",
   "variables": [
     { "name": "failedStageId", "type": "string", "description": "RecoveryPacket.inputs.failedStep.stageId: the stage of the failed step (A5 stage id).", "required": true, "default": null },
     { "name": "failedStep", "type": "string", "description": "RecoveryPacket.inputs.failedStep.step: one of brief, preflight, snapshot, execute, verify, archive, record.", "required": true, "default": null },

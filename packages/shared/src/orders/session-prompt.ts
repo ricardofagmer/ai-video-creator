@@ -182,6 +182,7 @@ export function renderSessionRules(facts: Pick<SessionPackageFacts, 'format'>): 
     ),
     '',
     '`used` holds one entry for every item of `manifest.json`, each saying where and how it is in the video. `renderEngine` names what rendered the video.',
+    'If an item truly cannot be used, add it to `unused` as `{ "ref": "...", "why": "..." }` with the reason in one sentence. That still stops the delivery: the owner reads the reason and decides.',
   ].join('\n')}\n`;
 }
 
@@ -206,7 +207,7 @@ export function renderMissingItemsPrompt(missing: readonly Pick<SessionManifestI
   return `${[
     '# Items missing from the video',
     '',
-    'These required items are not accounted for in `output/report.json`. Put each one in the video as its instruction says, render `output/final.mp4` again and rewrite the report with every item:',
+    'These required items are not accounted for in `output/report.json`. Put each one in the video as its instruction says, render `output/final.mp4` again and rewrite the report with every item. Only if one truly cannot be used, list it in `unused` with why:',
     '',
     ...missing.map((item) => `- \`${item.ref}\` ${item.name}: ${item.instruction}`),
   ].join('\n')}\n`;

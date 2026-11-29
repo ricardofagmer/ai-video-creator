@@ -1,11 +1,10 @@
 'use client';
 
-import { cartConflicts } from '@studio/shared/recipes';
 import { Button, Dialog, Icon, buttonClassName, textLinkClassName } from '@studio/ui';
 import Link from 'next/link';
 import { useEffect, useState, type ReactElement } from 'react';
 import { useWebMessages } from '@/lib/i18n/client';
-import { cartDestinations } from '../cart-bindings';
+import { cartConflictsOf, cartPlacements } from '../cart-bindings';
 import { cartActions, useCart } from '../cart-store';
 import { startCartSync } from '../cart-sync';
 import styles from './CartButton.module.css';
@@ -29,9 +28,9 @@ export function CartButton(): ReactElement {
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<CartView>('items');
   const checkout = view === 'checkout' && cart.length > 0;
-  const destinations = cartDestinations(cart);
+  const placements = cartPlacements(cart);
   // Two active voices (or templates, brand kits, songs) cannot make one video: no recipe from this cart.
-  const conflicts = cartConflicts(cart);
+  const conflicts = cartConflictsOf(cart);
   const [formState, setFormState] = useState<CartPresetFormState>('loading');
   const canSave = conflicts.length === 0 && formState === 'idle';
 
@@ -164,7 +163,7 @@ export function CartButton(): ReactElement {
         ) : (
           <ul className={tileStyles.grid}>
             {cart.map((item) => (
-              <CartItemTile key={item.ref} item={item} destination={destinations.get(item.ref)} onNavigate={close} />
+              <CartItemTile key={item.ref} item={item} placement={placements.get(item.ref)} onNavigate={close} />
             ))}
           </ul>
         )}

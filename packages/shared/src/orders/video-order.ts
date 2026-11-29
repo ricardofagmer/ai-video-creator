@@ -97,6 +97,47 @@ export function orderRoleOf(version: OrderRoleSource, slot: string | null = null
   }
 }
 
+const alternativeRoles: Partial<Record<OrderRole, OrderRole>> = {
+  visual: 'style-reference',
+  'style-reference': 'visual',
+  music: 'sound',
+  sound: 'music',
+  prompt: 'reference-text',
+  'reference-text': 'prompt',
+};
+
+/**
+ * The roles the owner may give an item whose default role is `role` (ADR 0013 phase 4), the default
+ * first. A role only changes how the session is told to use the item, never what it may read: a
+ * still can be shown or matched for style, a track can be the bed or an effect, a text can be
+ * followed or used as source material.
+ */
+export function rolesFrom(role: OrderRole): readonly OrderRole[] {
+  const other = alternativeRoles[role];
+  return other === undefined ? [role] : [role, other];
+}
+
+/** The roles the owner may give one version, the default first. */
+export function allowedRolesOf(version: OrderRoleSource): readonly OrderRole[] {
+  return rolesFrom(orderRoleOf(version));
+}
+
+/**
+ * The role of one order item. An item bound to a recipe slot keeps the slot's role; a run item
+ * takes the owner's choice when that version allows it, else the default of its kind. A choice the
+ * version does not allow is ignored, not an error, so a stale choice never blocks a run.
+ */
+export function itemRoleOf(version: OrderRoleSource, slot: string | null, chosen: OrderRole | null = null): OrderRole {
+  if (slot !== null) return orderRoleOf(version, slot);
+  return chosen !== null && allowedRolesOf(version).includes(chosen) ? chosen : orderRoleOf(version);
+}
+
+/** Owner's role choices for run items, by ref (ADR 0013 phase 4); absent means the default role. */
+export const OrderRoleChoicesSchema = z
+  .record(AssetRefSchema, OrderRoleSchema)
+  .refine((choices) => Object.keys(choices).length <= 50, { message: 'at most 50 role choices' });
+export type OrderRoleChoices = z.infer<typeof OrderRoleChoicesSchema>;
+
 function isVoiceModel(details: { modelType: string; provider: string }): boolean {
   return details.modelType === 'voice-clone' || details.provider === 'elevenlabs' || details.provider === 'local-voice';
 }

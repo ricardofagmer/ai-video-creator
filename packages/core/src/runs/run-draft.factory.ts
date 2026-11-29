@@ -1,4 +1,5 @@
 import { type AssetRef } from '@studio/shared/catalog';
+import { type OrderRoleChoices } from '@studio/shared/orders';
 import { type Brief, type Recipe } from '@studio/shared/recipes';
 import {
   emptyTotals,
@@ -32,6 +33,8 @@ export interface DraftRunFacts {
   recipe: RunRecipe;
   brief: Brief;
   references: readonly AssetRef[];
+  /** The owner's role choices for some references (ADR 0013 phase 4); null or absent: none. */
+  roles?: OrderRoleChoices | null;
   /** SPEC 0003 section 5.3: set on both arms of an A/B comparison only. */
   comparison: RunComparisonLink | null;
   /** SPEC 0006 section 4.3: set exactly when `createdBy` is `watcher`; absent otherwise. */
@@ -108,6 +111,7 @@ export function buildDraftRun(facts: DraftRunFacts): RunFile {
   };
   // Absent, not null, on an ordinary run: every rev 4 run folder keeps validating (C3).
   if (facts.comparison !== null) run.comparison = facts.comparison;
+  if (facts.roles !== undefined && facts.roles !== null) run.roles = { ...facts.roles };
   if (schedule !== null) run.schedule = schedule;
   return run;
 }

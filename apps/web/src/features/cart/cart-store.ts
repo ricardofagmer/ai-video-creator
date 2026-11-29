@@ -2,6 +2,7 @@
 
 import { type AssetVersionView } from '@studio/shared/api';
 import { AssetKindSchema, type AssetKind } from '@studio/shared/catalog';
+import { OrderRoleSchema, type OrderRole } from '@studio/shared/orders';
 import { useSyncExternalStore } from 'react';
 import { cartInstructionsActions } from './cart-instructions-store';
 
@@ -17,6 +18,8 @@ export interface CartItem {
   siteUrl?: string;
   /** A voice the api can make a sample of, so checkout offers "Ouvir"; absent on other items and on items saved before. */
   voice?: boolean;
+  /** The version's default role (ADR 0013 phase 2); absent on rows saved before roles were kept. */
+  role?: OrderRole;
 }
 
 /** Same cap as C10 `CreateRunRequest.references`; a bigger cart could never be used in one run. */
@@ -42,7 +45,8 @@ function isCartItem(value: unknown): value is CartItem {
     'sensitivity' in value &&
     typeof value.sensitivity === 'string' &&
     (!('siteUrl' in value) || value.siteUrl === undefined || typeof value.siteUrl === 'string') &&
-    (!('voice' in value) || value.voice === undefined || typeof value.voice === 'boolean')
+    (!('voice' in value) || value.voice === undefined || typeof value.voice === 'boolean') &&
+    (!('role' in value) || value.role === undefined || OrderRoleSchema.safeParse(value.role).success)
   );
 }
 

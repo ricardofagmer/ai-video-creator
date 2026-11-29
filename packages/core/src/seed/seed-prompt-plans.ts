@@ -25,7 +25,7 @@ async function planPrompt(manifest: SeedManifest, root: string, fileName: string
       provenance: prompt.provenance ?? { source: { type: 'created-here' }, author: manifest.owner, capturedAt: null },
       sensitivity: 'normal',
       notes: prompt.notes,
-      details: { variables: prompt.variables },
+      details: { variables: prompt.variables, ...(prompt.audience === undefined ? {} : { audience: prompt.audience }) },
     },
     content: {
       source: 'import-file',

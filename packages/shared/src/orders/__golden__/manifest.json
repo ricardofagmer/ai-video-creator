@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "runId": "01M880HAN9K1B55ZWS4BYWQV3W",
+  "items": [
+    {
+      "ref": "logo@1",
+      "kind": "image",
+      "role": "visual",
+      "name": "Item logo@1",
+      "files": [
+        "assets/logo-1.png"
+      ],
+      "instruction": "Show this image on screen in at least one scene. Files: `assets/logo-1.png`."
+    },
+    {
+      "ref": "writer@2",
+      "kind": "prompt",
+      "role": "prompt",
+      "name": "Item writer@2",
+      "files": [],
+      "instruction": "Follow these instructions. Its full text is below."
+    },
+    {
+      "ref": "hook-skill@1",
+      "kind": "skill",
+      "role": "skill",
+      "name": "Item hook-skill@1",
+      "files": [
+        ".claude/skills/hook-skill"
+      ],
+      "instruction": "This skill is installed in .claude/skills/hook-skill. Load it and follow its method while you make the video."
+    },
+    {
+      "ref": "ref-video@1",
+      "kind": "reference",
+      "role": "style-reference",
+      "name": "Item ref-video@1",
+      "files": [
+        "assets/ref-video-1.png"
+      ],
+      "instruction": "Match the style its analysis describes (`analyses/ref-video-1.md`): pacing, framing, look. Never copy its content. Files: `assets/ref-video-1.png`."
+    },
+    {
+      "ref": "voice@1",
+      "kind": "ai-model",
+      "role": "voice",
+      "name": "Item voice@1",
+      "files": [],
+      "instruction": "All narration is spoken in this voice. You never call it yourself: write the narration in output/script.json and the studio voices it into voice/."
+    }
+  ],
+  "analyses": [
+    "analyses/ref-video-1.md"
+  ]
+}

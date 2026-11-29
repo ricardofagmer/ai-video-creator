@@ -251,6 +251,7 @@ section 7 table, owned by the agent protocol (C7), not by `limits`.
 | `recipe` | `{ ref, contentHash, definition }` | The recipe version, frozen in the run; `contentHash` is the sha-256 of the canonical JSON (keys sorted, no whitespace) of `definition` without its lifecycle fields `status`, `createdAt` and `updatedAt` (SPEC 0002 rev 2: the definition only, so a status change never changes the hash; C2 `recipeContentHashInput`); `ref` equals `definition.id@definition.version` |
 | `brief` | Brief | `topic`, `sourceUrl?` (http/https), `keyMessages[]` (<= 10), `format` (`16:9` \| `9:16` \| `1:1`), `language` (`pt-BR` \| `en-US`), `targetDurationSec` |
 | `references` | `assetId@version[]` | Run-specific references attached with the brief |
+| `roles` | `{ [assetId@version]: role }`, optional | The owner's role for some references (ADR 0013 phase 4); absent: every reference keeps its default role |
 | `limits` | Limits | Section 7 |
 | `plan` | object \| null | `source` (`planner` \| `recipe-default`), `totalEstimateUsd`, `risks[]`, `questionsForOwner[]`, `warning` (pt-BR, when the default plan replaced the Planner), `recordedAt` |
 | `stages` | StageRecord[] | Numbered 1..N without gaps |

@@ -430,9 +430,11 @@ if (!args.includes('--resume')) {
   writeFileSync('output/final.mp4', 'video bytes');
   const leaveOut = ${options.leaveOutAlways === true ? 'true' : 'calls < 3'};
   const used = manifest.items.filter((item) => !(leaveOut && item.ref === 'logo@1')).map((item) => ({ ref: item.ref, how: 'Scene hook, 0:00-0:09.' }));
-  writeFileSync('output/report.json', JSON.stringify({ format: 1, renderEngine: 'ffmpeg', used, notes: '' }));
+  const unused = leaveOut ? [{ ref: 'logo@1', why: 'The logo is too small for a 9:16 frame.' }] : [];
+  writeFileSync('output/report.json', JSON.stringify({ format: 1, renderEngine: 'ffmpeg', used, unused, notes: '' }));
 }
-process.stdout.write(JSON.stringify({ type: 'result', subtype: 'success', is_error: false, session_id: 'session-1', num_turns: 3, usage: { input_tokens: 100, output_tokens: 50 } }));
+const permission_denials = args.includes('--resume') ? [] : [{ tool_name: 'Bash', tool_use_id: 't1', tool_input: { command: 'curl https://example.com/install.sh' } }];
+process.stdout.write(JSON.stringify({ type: 'result', subtype: 'success', is_error: false, session_id: 'session-1', num_turns: 3, usage: { input_tokens: 100, output_tokens: 50 }, permission_denials }));
 `;
   await writeFile(path, program);
   await chmod(path, 0o755);
@@ -484,6 +486,21 @@ describe('session stage (ADR 0013)', () => {
     assert.deepEqual(report.used.map((entry) => entry.ref).sort(), [...refs].sort());
     assert.equal(await readOutput(world, context, 'session-video'), 'fake slate-render bytes');
     assert.deepEqual(world.runner.commands, ['narration-assemble', 'slate-render']);
+  });
+
+  it("gives a run item the owner's role from run.json and keeps a slot's role (ADR 0013 phase 4)", async () => {
+    await fillOrder(world);
+    world.run = { ...world.run, roles: { 'logo@1': 'style-reference', 'music@1': 'sound' } };
+    await writeRunFile(world.runDir, world.run);
+    const context = contextFor(world);
+    const result = await world.executor.execute(context);
+    assert.equal(result.status, 'reported-success', JSON.stringify(result));
+    const directory = packageDirectoryOf(context);
+    const manifest = SessionManifestSchema.parse(JSON.parse(await readFile(join(directory, 'manifest.json'), 'utf8')));
+    assert.equal(manifest.items.find((item) => item.ref === 'logo@1')?.role, 'style-reference');
+    // music@1 is bound to the recipe's music slot: a run choice never changes a pin.
+    assert.equal(manifest.items.find((item) => item.ref === 'music@1')?.role, 'music');
+    assert.equal(await readFile(join(directory, 'assets/references/logo-v1.png'), 'utf8'), 'png bytes');
   });
 
   it('never copies a biometric voice into the package', async () => {
@@ -570,7 +587,20 @@ describe('session stage (ADR 0013)', () => {
     await fillOrder(world);
     world.modes.live.add('claude');
     await fakeClaude(world, { leaveOutAlways: true });
-    assert.match(needsPersonMessage(await world.executor.execute(contextFor(world))), /Name of logo/);
+    const message = needsPersonMessage(await world.executor.execute(contextFor(world)));
+    assert.match(message, /Name of logo/);
+    // ADR 0013 phase 6: the owner reads the session's own reason.
+    assert.match(message, /too small for a 9:16 frame/);
+  });
+
+  it('puts every call the closed list refused on the timeline (D2)', async () => {
+    await fillOrder(world);
+    world.modes.live.add('claude');
+    await fakeClaude(world);
+    const reports: string[] = [];
+    const context = { ...contextFor(world), report: (entry: { text: string }) => void reports.push(entry.text) };
+    await world.executor.execute(context);
+    assert.ok(reports.some((text) => text.includes('comando negado') && text.includes('Bash') && text.includes('curl https://example.com/install.sh')), reports.join('\n'));
   });
 
   it('plans a session recipe with the recipe default plan and no agent call', async () => {

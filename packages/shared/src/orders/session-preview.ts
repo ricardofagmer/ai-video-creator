@@ -2,7 +2,7 @@ import { type AssetStatus, type Sensitivity } from '../catalog/asset-kind';
 import { assetFactLines, type AssetFactSource } from './asset-facts';
 import { packagePathOf, referenceAnalysisPathOf, type PackagePlacement } from './package-paths';
 import { renderSessionPrompt, renderSessionRules, useInstruction, type SessionPackageFacts, type SessionPackageItem } from './session-prompt';
-import { includedItems, orderRoleOf, resolveOrder, type OrderConflict, type OrderExclusion, type OrderRoleSource } from './video-order';
+import { includedItems, itemRoleOf, resolveOrder, type OrderConflict, type OrderExclusion, type OrderRole, type OrderRoleSource } from './video-order';
 
 /**
  * One picked catalog version as the package needs it (ADR 0013): its facts, where it lands, its
@@ -22,6 +22,13 @@ export interface PackageItemSource {
   text: string | null;
   /** A kept analysis of this item exists and goes in `analyses/`. */
   hasAnalysis: boolean;
+  /** The owner's role for a run reference (phase 4); null or absent: the default. */
+  chosenRole?: OrderRole | null;
+}
+
+/** The role of one source: the slot's, the owner's allowed choice, or the kind's default. */
+export function sourceRoleOf(source: PackageItemSource): OrderRole {
+  return itemRoleOf(source.version, source.slot, source.chosenRole ?? null);
 }
 
 /** The package item of one source with its role already decided. */
@@ -32,7 +39,16 @@ export function packageItemOf(source: PackageItemSource, role: SessionPackageIte
   const analysis = source.hasAnalysis ? referenceAnalysisPathOf(source.ref) : null;
   // A biometric version shows nothing of itself; its ref and role are enough.
   const details = version.sensitivity === 'biometric' ? [] : assetFactLines(version);
-  return { ref: source.ref, kind: version.kind, role, name: version.name, files, instruction: useInstruction(role, files, analysis), details, text: source.text, analysis };
+  return { ref: source.ref, kind: version.kind, role, name: version.name, files, instruction: instructionOf(version, role, files, analysis), details, text: source.text, analysis };
+}
+
+/** A prompt written for an internal agent's packet names fields the session does not have. */
+const INTERNAL_AGENT_NOTE =
+  ' It was written for an internal agent: where it names packet fields (`WriterPacket.inputs...`, `claimId`), take its intent from the brief and the files here instead.';
+
+function instructionOf(version: PackageVersion, role: SessionPackageItem['role'], files: readonly string[], analysis: string | null): string {
+  const base = useInstruction(role, files, analysis);
+  return version.kind === 'prompt' && version.details.audience === 'internal-agent' ? `${base}${INTERNAL_AGENT_NOTE}` : base;
 }
 
 export type SessionPreview =
@@ -44,7 +60,7 @@ export function previewSession(input: Omit<SessionPackageFacts, 'items' | 'siteA
   const candidates = input.sources.map((source) => ({
     ref: source.ref,
     kind: source.version.kind,
-    role: orderRoleOf(source.version, source.slot),
+    role: sourceRoleOf(source),
     status: source.version.status,
     sensitivity: source.version.sensitivity,
     source,

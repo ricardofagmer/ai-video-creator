@@ -5,13 +5,11 @@ import Link from 'next/link';
 import { type ReactElement } from 'react';
 import { useWebMessages } from '@/lib/i18n/client';
 import { StudioGlyph } from '@/features/common/components/StudioGlyph';
-import { type CartDestination } from '../cart-bindings';
+import { type CartGroup, type CartPlacement } from '../cart-bindings';
 import { cartKindArtwork } from '../cart-kind-artwork';
 import { catalogHrefOf } from '../cart-item';
 import { cartActions, type CartItem } from '../cart-store';
 import styles from './CartItemTile.module.css';
-
-type CartTag = 'recipe' | 'writer' | 'reference' | 'notActive' | 'unused';
 
 const toneClasses = {
   sunset: styles.toneSunset,
@@ -21,43 +19,27 @@ const toneClasses = {
   dusk: styles.toneDusk,
 } as const;
 
-const tagTones: Record<CartTag, BadgeTone> = {
-  recipe: 'active',
-  writer: 'info',
-  reference: 'neutral',
-  notActive: 'warning',
-  unused: 'neutral',
+const tagTones: Record<CartGroup, BadgeTone> = {
+  pin: 'active',
+  item: 'info',
+  excluded: 'neutral',
 };
-
-/** The one word a tile shows about where its item goes; a version that is not active says so instead. */
-function tagOf(item: CartItem, destination: CartDestination | undefined): CartTag | null {
-  if (destination === 'slot') return 'recipe';
-  if (destination === 'writer-skill') return 'writer';
-  if (destination === 'unused') return 'unused';
-  if (destination === 'reference') return item.status === 'active' ? 'reference' : 'notActive';
-  return null;
-}
 
 interface CartItemTileProps {
   item: CartItem;
-  destination: CartDestination | undefined;
+  placement: CartPlacement | undefined;
   /** Closes the cart when the owner follows the link to the catalog page. */
   onNavigate: () => void;
 }
 
-/** One cart item as a compact poster tile: kind, name, where it goes and the remove button. */
-export function CartItemTile({ item, destination, onNavigate }: CartItemTileProps): ReactElement {
+/** One cart item as a compact poster tile: kind, name, its place in the order and the remove button. */
+export function CartItemTile({ item, placement, onNavigate }: CartItemTileProps): ReactElement {
   const t = useWebMessages();
   const texts = t.cart;
-  const tag = tagOf(item, destination);
+  const tag = placement?.group ?? null;
   const artwork = cartKindArtwork[item.kind];
-  const hints: Record<CartTag, string> = {
-    recipe: texts.destinationHints.slot,
-    writer: texts.skill,
-    reference: texts.destinationHints.reference,
-    notActive: texts.notActive,
-    unused: item.sensitivity === 'biometric' ? texts.biometric : texts.destinationHints.unused,
-  };
+  // The tooltip names the role, or why the item is left out.
+  const hint = placement === undefined ? '' : placement.group === 'excluded' ? texts.exclusions[placement.reason] : texts.roles[placement.role];
   return (
     <li className={`${styles.tile} ${toneClasses[artwork.tone]}`}>
       <div className={styles.head}>
@@ -71,11 +53,11 @@ export function CartItemTile({ item, destination, onNavigate }: CartItemTileProp
       </Link>
       <div className={styles.foot}>
         {tag !== null && (
-          <span className={styles.tag} title={hints[tag]}>
+          <span className={styles.tag} title={hint}>
             <Badge tone={tagTones[tag]} className={styles.tagBadge}>
               {texts.tags[tag]}
             </Badge>
-            <span className="visually-hidden">{hints[tag]}</span>
+            <span className="visually-hidden">{hint}</span>
           </span>
         )}
         <Button

@@ -1,5 +1,6 @@
 import { type AssetVersionView } from '@studio/shared/api';
 import { formatAssetRef } from '@studio/shared/catalog';
+import { orderRoleOf } from '@studio/shared/orders';
 import { siteLinkOf } from '@/features/catalog/site-link-draft';
 import { isVoiceVersion } from '@/features/voices/voice-asset';
 import { type CartItem } from './cart-store';
@@ -15,6 +16,7 @@ export function cartItemOf(version: AssetVersionView): CartItem {
     sensitivity: version.sensitivity,
     ...(siteLink === null ? {} : { siteUrl: siteLink.href }),
     ...(isVoiceVersion(version) ? { voice: true } : {}),
+    role: orderRoleOf(version),
   };
 }
 

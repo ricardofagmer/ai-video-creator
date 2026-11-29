@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { QueryBus } from '@nestjs/cqrs';
 import { type AssetRef } from '@studio/shared/catalog';
+import { type OrderRoleChoices } from '@studio/shared/orders';
 import {
   isPicture,
   missingBriefInputs,
@@ -97,6 +98,7 @@ export class RunDraftService {
       recipe: { ref: resolved.ref, contentHash: resolved.contentHash, definition },
       brief: fields.brief,
       references: fields.references,
+      roles: rolesForReferences(fields.roles, fields.references),
       comparison: arm?.comparison ?? null,
       now: new Date(),
     });
@@ -240,4 +242,10 @@ export class RunDraftService {
       return 'stale';
     }
   }
+}
+
+/** The role choices of the run's own references; a choice for any other ref is dropped. */
+function rolesForReferences(roles: OrderRoleChoices | undefined, references: readonly AssetRef[]): OrderRoleChoices | null {
+  const kept = Object.entries(roles ?? {}).filter(([ref]) => references.includes(ref));
+  return kept.length === 0 ? null : Object.fromEntries(kept);
 }

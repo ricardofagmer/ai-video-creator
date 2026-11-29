@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { AssetRefSchema } from '@studio/shared/catalog';
+import { OrderRoleChoicesSchema } from '@studio/shared/orders';
 import { BriefSchema, RecipeRefSchema } from '@studio/shared/recipes';
 import { CorrelationIdSchema, RunCreatedBySchema, RunScheduleLinkSchema } from '@studio/shared/run-format';
 import { type InputIssue } from '../catalog';
@@ -16,6 +17,8 @@ export const CreateRunDraftInputSchema = z
       .max(50)
       .refine((refs) => new Set(refs).size === refs.length, { message: 'a reference is attached at most once' })
       .default([]),
+    /** The owner's role for some references (ADR 0013 phase 4); keys outside `references` are dropped. */
+    roles: OrderRoleChoicesSchema.optional(),
     /** Defaults to the brief topic, cut to the C3 title limit. */
     title: z.string().trim().min(1).max(200).optional(),
     /** C3 `RunCreatedBySchema`; `watcher` only with `schedule` (SPEC 0006 section 4.3). */
