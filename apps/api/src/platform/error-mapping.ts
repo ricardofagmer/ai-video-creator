@@ -293,7 +293,20 @@ export function mapError(error: unknown): MappedError {
     return { ...target, reason: `run-file-${error.code}`, expected: target.statusCode < 500 };
   }
   if (error instanceof HttpException) return mapHttpException(error);
+  if (isBodyTooLarge(error)) {
+    return { statusCode: 413, code: 'validation', reason: 'payload-too-large', message: 'Request body too large', expected: true };
+  }
   return { statusCode: 500, code: 'internal', reason: 'internal-error', message: 'Internal error', expected: false };
+}
+
+/**
+ * The JSON body parser's refusal of a body over `JSON_BODY_LIMIT` (`type: 'entity.too.large'`,
+ * status 413). Nest turns the parser's malformed-JSON error into a 400 but passes this one through
+ * unmapped, so without this branch an oversized body answered 500.
+ */
+function isBodyTooLarge(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null) return false;
+  return Reflect.get(error, 'type') === 'entity.too.large' && Reflect.get(error, 'status') === 413;
 }
 
 function baseOf(error: ApiError): MappedError {
