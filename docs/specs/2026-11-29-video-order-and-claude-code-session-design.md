@@ -87,6 +87,21 @@ Every phase ends with its tests run.
    and shows in the review with the reason, nothing imports the five agents, and CI runs the web
    tests.
 
+## Status (2026-11-29, after #18 and #19)
+
+| Phase | State | What is in `main` | What is missing |
+|---|---|---|---|
+| 0 | Done | ADR 0013, glossary, ADR 0011 accepted, cart spec corrected | — |
+| 1 | Partly | `GET`/`PUT /orders/active` keep cart items, instructions and site in `<data home>/orders/active.json`; the browser cart syncs with it | Prisma table (a JSON file was used); `brief` and `musicChoice` in the order; the wizard draft (`studio.wizard.v1`) is still browser-only |
+| 2 | Partly | `resolveOrder` in `packages/shared/src/orders/`, used by the watcher and the wizard preview; table tests in `orders.test.ts` | The web still routes with `cartDestinations`, `fillSlotsFromCart`, `runReferencesFromCart`, `choicesWithPipelinePins`; no boundary test |
+| 3 | Partly | Package built by the watcher (`apps/watcher/src/stages/session/`), every item in `PROMPT.md` with role and use instruction, files copied, symbolic link above 500 MB | Not in `packages/core/src/handoff/`; folder is `handoffs/<runId>/…`, not `<orderId>-v<n>`; no golden-file test |
+| 4 | Partly | Wizard pins the cart's template, voice, brand kit and music, reads checkout texts, starts on a session preset, previews `PROMPT.md` and `CLAUDE.md`; `CartVideoPrompt` removed | Roles not editable in the wizard; the cart still says "Adicionar ao carrinho" |
+| 5 | Built, not proven | `session` stage: script turn, watcher voices it (ElevenLabs or clone), build turn, use check with one extra turn; closed tool list; deadline and turn limit; `final.mp4` imported as the stage output | A real run on the Mac; denied commands are not logged (the result's permission denials are not read); `studio voice speak` and `studio render` do not exist (turns and `ffmpeg` stand in) |
+| 6 | Not started | — | Unused asset shown in the review with its reason; retire the five agents and their caps (`OWNER_REFERENCES_MAX`, `WRITER_SKILLS_MAX`); prompts' `audience` field. CI now has a web test script. |
+
+Blocking `main` outside this plan: `apps/api/src/install/credentials/pair-throttle.ts` was never
+committed (a `credentials*` ignore rule hid it); the api does not build until it is.
+
 ## Non-goals
 
 - Windows, the portal and the installer.
@@ -100,5 +115,3 @@ Every phase ends with its tests run.
 - Organization account (ADR 0011): owner to confirm.
 - Shared usage limit with the owner's interactive work: one session at a time, pause on limit.
 - "Used" is declared by the session: check what can be proven, quote the rest in the review.
-</content>
-</invoke>
